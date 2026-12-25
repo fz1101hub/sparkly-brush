@@ -89,7 +89,7 @@ export const itCore = {
   "home.timer.activeZonePrompt": "Spazzola: {zone}",
   "home.timer.inactiveZonePrompt": "Ogni zona riceve la stessa attenzione",
   "home.timer.stopManualLabel": "Termina timer manuale",
-  "home.timer.startManualLabel": "Avvia timer manuale di due minuti",
+  "home.timer.startManualLabel": "Avvia il timer manuale",
   "home.timer.stopSession": "Termina sessione",
   "home.timer.saving": "Salvataggio in corso…",
   "home.timer.savePrevious": "Salva prima la sessione precedente",
@@ -116,7 +116,7 @@ export const itCore = {
     "Nessun account: storico e progressi restano su questo telefono.",
   "onboarding.dialogLabel":
     "Onboarding Sparkly Brush, pagina {current} di {total}",
-  "onboarding.slide1.eyebrow": "BENVENUTO",
+  "onboarding.slide1.eyebrow": "TI DIAMO IL BENVENUTO",
   "onboarding.slide1.title": "Un piccolo amico che cresce con il sorriso",
   "onboarding.slide1.body":
     "Ogni sessione aiuta il tuo Brushling a guadagnare XP, esplorare l’isola e trovare nuovi amici.",
@@ -177,8 +177,7 @@ export const itCore = {
     "{evolvedName} è più forte e {hatchedName} ti aspetta nella schermata Creature.",
   "sessionReward.hatchedMessage":
     "{name} ora è disponibile nella schermata Creature. Continua l'avventura per scoprire altri premi.",
-  "sessionReward.completedMessage":
-    "Hai dato al tuo sorriso due minuti di super potere. Il tuo Brushling è diventato più forte!",
+  "sessionReward.completedMessage": "Hai dato al tuo sorriso una carica di super potere. Il tuo Brushling è diventato più forte!",
   "sessionReward.interruptedMessage":
     "La prossima volta prova ad arrivare fino alla fine: il tuo Brushling ti aspetta.",
   "sessionReward.dismissLabel": "Chiudi ricompensa e continua",

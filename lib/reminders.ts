@@ -1,7 +1,7 @@
 import type { TranslationKey, TranslationParams } from "@/lib/i18n";
 import { LocalizedError } from "@/lib/localized-error";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
-import { planReminders, type DoneToday, type PlannedReminder } from "@/lib/reminder-plan";
+import { plannedDays, planReminders, type DoneToday, type PlannedReminder } from "@/lib/reminder-plan";
 
 /** Two daily local notifications per child (from PR #10); nothing leaves the phone. */
 export type ReminderSettings = {
@@ -87,7 +87,7 @@ export function validateReminders(value: ReminderSettings): ReminderSettings {
 }
 
 /** The dated reminders of the next days, leaving out today's brushings already done (voce 59). */
-export function reminderPlan(profileId: string, settings: ReminderSettings, now: number, doneToday?: DoneToday): PlannedReminder[] {
+export function reminderPlan(profileId: string, settings: ReminderSettings, now: number, doneToday?: DoneToday, children = 1): PlannedReminder[] {
   return planReminders(
     profileId,
     {
@@ -99,6 +99,7 @@ export function reminderPlan(profileId: string, settings: ReminderSettings, now:
     },
     now,
     doneToday,
+    plannedDays(children),
   );
 }
 
@@ -137,13 +138,14 @@ export const getReminderService = createProfileStore((profileId: string) => {
     },
     /**
      * Re-schedules what is saved, e.g. after a reinstall, a language change or a restore (which
-     * may ask for the notification permission on a new phone).
+     * may ask for the notification permission on a new phone). `children`: how many share the
+     * phone's limit of pending notifications.
      */
-    reconcile: (text: ReminderText, adapter: ReminderAdapter, requestPermission = false, doneToday?: DoneToday) =>
+    reconcile: (text: ReminderText, adapter: ReminderAdapter, requestPermission = false, doneToday?: DoneToday, children = 1) =>
       serialize(async () => {
         if (!adapter.available) return;
         const settings = await load();
-        await adapter.replace(profileId, settings, requestPermission, text, reminderPlan(profileId, settings, Date.now(), doneToday));
+        await adapter.replace(profileId, settings, requestPermission, text, reminderPlan(profileId, settings, Date.now(), doneToday, children));
       }),
     /** Stores a backup's settings without scheduling: `reconcile` schedules them afterwards. */
     restoreSettings: (settings: ReminderSettings) =>
@@ -152,17 +154,17 @@ export const getReminderService = createProfileStore((profileId: string) => {
         await storage.setItem(REMINDERS_KEY, JSON.stringify(next));
         listeners.forEach((listener) => listener(next));
       }),
-    save: (settings: ReminderSettings, text: ReminderText, adapter: ReminderAdapter, doneToday?: DoneToday) =>
+    save: (settings: ReminderSettings, text: ReminderText, adapter: ReminderAdapter, doneToday?: DoneToday, children = 1) =>
       serialize(async () => {
         const next = validateReminders(settings);
         if (next.enabled && !adapter.available) throw new LocalizedError("reminders.error.unavailable");
         const previous = await load().catch(() => ({ ...DEFAULT_REMINDERS }));
         try {
-          await adapter.replace(profileId, next, true, text, reminderPlan(profileId, next, Date.now(), doneToday));
+          await adapter.replace(profileId, next, true, text, reminderPlan(profileId, next, Date.now(), doneToday, children));
           await storage.setItem(REMINDERS_KEY, JSON.stringify(next));
         } catch (error) {
           try {
-            await adapter.replace(profileId, previous, false, text, reminderPlan(profileId, previous, Date.now(), doneToday));
+            await adapter.replace(profileId, previous, false, text, reminderPlan(profileId, previous, Date.now(), doneToday, children));
           } catch {
             throw new LocalizedError("reminders.error.rollbackFailed");
           }

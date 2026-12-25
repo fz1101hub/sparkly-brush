@@ -19,12 +19,14 @@ import { useBrush } from "@/contexts/brush-context";
 import { useContentWidth } from "@/hooks/use-content-width";
 import { useCreatureBraces, useNewSmile } from "@/contexts/braces-context";
 import { useBrushling } from "@/contexts/brushling-context";
+import { useSessionSeconds } from "@/contexts/extras-context";
 import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
 import { themeText } from "@/lib/app-themes";
 import { APPROVED_DESIGN, type ArtworkRegion } from "@/lib/approved-design";
 import { getEvolutionIndex } from "@/lib/brushlings";
 import { errorText } from "@/lib/localized-error";
+import { sessionLengthKey } from "@/lib/session-tips";
 import { useThemeContext } from "@/lib/theme-provider";
 import { ThemeScene } from "@/components/theme-scene";
 
@@ -45,6 +47,7 @@ export function ApprovedHome() {
   const [logoWidth, setLogoWidth] = useState(Math.min(width * 0.5, 222));
   const [contentTop, setContentTop] = useState<number | null>(null);
   const brush = useBrush();
+  const sessionSeconds = useSessionSeconds();
   const { selected, stats, walletCoins, missionCenter } = useBrushling();
   const braces = useCreatureBraces();
   const newSmile = useNewSmile();
@@ -94,7 +97,8 @@ export function ApprovedHome() {
         ? "home.timer.saving"
         : brush.hasPendingManualSession
           ? "home.timer.savePrevious"
-          : "home.startTwoMinutes",
+          : "home.startSession",
+    { duration: t(sessionLengthKey(sessionSeconds)) },
   );
   const headline = themeCopy.homeHeadline;
   const arcadeLast = headline[headline.length - 1] ?? "";

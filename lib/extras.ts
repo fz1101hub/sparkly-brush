@@ -70,6 +70,8 @@ export type Extras = {
   dentalRecords: DentalRecord[];
   /** Monthly regularity kept for the long-term chart (voce 63). */
   monthStats: MonthStat[];
+  /** Local days with a complete brushing: the smile streak is longer than the recent history. */
+  brushedDays: string[];
   /** Local notification on Sunday evening with the weekly summary (voce 31). */
   weeklySummary: boolean;
   /** Company during the session (voci 8, 7 e 9) and the episodes of the serial story heard. */
@@ -119,6 +121,7 @@ export const DEFAULT_EXTRAS: Extras = {
   clinic: EMPTY_CLINIC,
   dentalRecords: [],
   monthStats: [],
+  brushedDays: [],
   weeklySummary: false,
   creatureVoice: false,
   serialStory: false,
@@ -148,8 +151,11 @@ export function cleanCreatureName(value: string): string {
     .slice(0, MAX_NAME_LENGTH);
 }
 
-const dayKeys = (list: unknown): string[] => Array.isArray(list)
-  ? [...new Set(list.filter((day): day is string => typeof day === "string" && DAY_KEY.test(day)))].sort().slice(-104)
+/** Over two years, one short key a day. */
+export const MAX_BRUSHED_DAYS = 800;
+
+const dayKeys = (list: unknown, max = 104): string[] => Array.isArray(list)
+  ? [...new Set(list.filter((day): day is string => typeof day === "string" && DAY_KEY.test(day)))].sort().slice(-max)
   : [];
 
 export function normalizeExtras(raw: unknown): Extras {
@@ -216,6 +222,7 @@ export function normalizeExtras(raw: unknown): Extras {
         .slice(-MAX_DENTAL_RECORDS)
       : [],
     monthStats: normalizeMonthStats(value.monthStats),
+    brushedDays: dayKeys(value.brushedDays, MAX_BRUSHED_DAYS),
     weeklySummary: value.weeklySummary === true,
     creatureVoice: value.creatureVoice === true,
     serialStory: value.serialStory === true,

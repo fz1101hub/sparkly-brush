@@ -33,6 +33,28 @@ export function validateProfileName(
   return clean;
 }
 
+/** What the app can open at the next start; anything else must never be saved. */
+function isFamily(value: FamilyProfiles | null): value is FamilyProfiles {
+  return (
+    value?.version === 1 &&
+    Array.isArray(value.profiles) &&
+    value.profiles.length >= 1 &&
+    value.profiles.length <= MAX_FAMILY_PROFILES &&
+    value.profiles.every(
+      (p) =>
+        Boolean(p) &&
+        /^[a-z0-9-]{1,64}$/.test(p.id) &&
+        typeof p.name === "string" &&
+        Boolean(p.name.trim()) &&
+        [...p.name].length <= MAX_PROFILE_NAME_LENGTH &&
+        Number.isFinite(p.createdAt),
+    ) &&
+    new Set(value.profiles.map((p) => p.id)).size === value.profiles.length &&
+    value.profiles.some((p) => p.id === PRIMARY_PROFILE_ID) &&
+    value.profiles.some((p) => p.id === value.activeId)
+  );
+}
+
 /** @param defaultName name of the first profile when the family was never saved (translated). */
 export async function loadFamilyProfiles(defaultName: string): Promise<FamilyProfiles> {
   const raw = await AsyncStorage.getItem(FAMILY_KEY);
@@ -56,29 +78,11 @@ export async function loadFamilyProfiles(defaultName: string): Promise<FamilyPro
   } catch {
     throw new LocalizedError("family.profile.error.unreadable");
   }
-  if (
-    value?.version !== 1 ||
-    !Array.isArray(value.profiles) ||
-    value.profiles.length < 1 ||
-    value.profiles.length > MAX_FAMILY_PROFILES ||
-    value.profiles.some(
-      (p) =>
-        !p ||
-        !/^[a-z0-9-]{1,64}$/.test(p.id) ||
-        typeof p.name !== "string" ||
-        !p.name.trim() ||
-        [...p.name].length > MAX_PROFILE_NAME_LENGTH ||
-        !Number.isFinite(p.createdAt),
-    ) ||
-    new Set(value.profiles.map((p) => p.id)).size !== value.profiles.length ||
-    !value.profiles.some((p) => p.id === PRIMARY_PROFILE_ID) ||
-    !value.profiles.some((p) => p.id === value.activeId)
-  ) {
-    throw new LocalizedError("family.profile.error.unreadable");
-  }
+  if (!isFamily(value)) throw new LocalizedError("family.profile.error.unreadable");
   return value;
 }
 
 export async function saveFamilyProfiles(value: FamilyProfiles): Promise<void> {
+  if (!isFamily(value)) throw new LocalizedError("family.profile.error.unreadable");
   await AsyncStorage.setItem(FAMILY_KEY, JSON.stringify(value));
 }

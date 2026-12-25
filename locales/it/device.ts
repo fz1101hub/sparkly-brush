@@ -16,7 +16,7 @@ export const itDevice = {
   "device.disconnect": "Disconnetti",
   "device.searching": "Ricerca…",
   "device.searchConnect": "Cerca e collega",
-  "device.syncLatest": "Sincronizza ultima",
+  "device.syncLatest": "Sincronizza le ultime",
   "device.adapter": "Adattatore",
   "device.adapterState.unknown": "Sconosciuto",
   "device.adapterState.resetting": "Riavvio in corso",
@@ -102,8 +102,7 @@ export const itDevice = {
   "backup.shareDialogTitle": "Salva il backup completo di Sparkly Brush",
   "backup.invalidFile": "File backup non valido",
   "backup.invalidBackup": "Backup non valido",
-  "backup.legacyRestoreSuccess":
-    "Vecchio backup ripristinato. Progressi lifetime e sessioni disponibili sono stati importati.",
+  "backup.legacyRestoreSuccess": "Vecchio backup ripristinato. Sono stati importati i progressi totali e le sessioni disponibili.",
   "backup.restoreSuccess":
     "Ripristino completo: tutte le sessioni e i progressi sono tornati.",
   "backup.restoreFailed": "Ripristino non riuscito",
@@ -136,11 +135,10 @@ export const itDevice = {
   "backup.pickFileLabel": "Scegli un file .brushlings per il ripristino",
   "backup.pickFile": "Scegli file backup",
   "backup.verifiedComplete": "FILE COMPLETO VERIFICATO",
-  "backup.verifiedLegacy": "BACKUP LEGACY VERIFICATO",
+  "backup.verifiedLegacy": "VECCHIO BACKUP VERIFICATO",
   "backup.previewTitle": "{name} · {sessions} {sessions|sessione|sessioni}",
   "backup.createdAt": "{size} · creato il {date}.",
-  "backup.legacyOrigin":
-    "Origine legacy: tutti i progressi sono conservati, ma il vecchio codice conteneva solo {sessions} {sessions|riga consultabile|righe consultabili}.",
+  "backup.legacyOrigin": "Backup di una versione precedente: tutti i progressi sono conservati, ma il vecchio codice conteneva solo {sessions} {sessions|sessione consultabile|sessioni consultabili}.",
   "backup.replaceCompleteWarning":
     "Il ripristino sostituirà integralmente l’archivio reale di questo telefono.",
   "backup.restoreFileLabel":
@@ -166,7 +164,7 @@ export const itDevice = {
   "backup.legacyTitle": "Hai un vecchio codice backup?",
   "backup.legacyDescription":
     "I codici v1 e v2 restano importabili per non perdere dati creati dalle versioni precedenti.",
-  "backup.legacyCodeLabel": "Codice backup legacy",
+  "backup.legacyCodeLabel": "Vecchio codice di backup",
   "backup.legacyCodePlaceholder": "Incolla qui BRUSHLINGS-BACKUP-1/2:...",
   "backup.inspectCodeLabel": "Controlla codice backup",
   "backup.inspectCode": "Controlla vecchio codice",
@@ -179,8 +177,7 @@ export const itDevice = {
   "backup.restoreLegacyHint":
     "Sostituisce i progressi reali presenti su questo telefono",
   "backup.restoreBrushling": "Ripristina questo Brushling",
-  "backup.privacy":
-    "Il file contiene date e durata di tutte le sessioni e, se attiva, la modalità apparecchio. Non pubblicarlo online: conservalo come documento privato di famiglia.",
+  "backup.privacy": "Il file contiene date e durata di tutte le sessioni e i dati del bambino: progressi, premi, impostazioni, libretto dentale e note, messaggio vocale e, se attiva, la modalità apparecchio. Non pubblicarlo online: conservalo come documento privato di famiglia.",
 
   "hardware.status.passed": "Superato",
   "hardware.status.failed": "Fallito",
@@ -266,8 +263,7 @@ export const itDevice = {
   "hardware.test.offlineGap.success":
     "Le sessioni offline arrivano in ordine con orario ricostruito o dichiarato approssimato; il fallback live non viene riaccreditato.",
   "hardware.test.deduplication.title": "Deduplica manuale",
-  "hardware.test.deduplication.instruction":
-    "Premi Sincronizza ultima due volte dopo la stessa sessione.",
+  "hardware.test.deduplication.instruction": "Premi «Sincronizza le ultime» due volte dopo la stessa sessione.",
   "hardware.test.deduplication.success":
     "Storico, XP, monete e reward ledger non cambiano al secondo tentativo.",
   "hardware.test.demoCancel.title": "Demo durante scansione",

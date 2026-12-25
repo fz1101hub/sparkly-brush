@@ -5,7 +5,8 @@ import { useBrushling } from "@/contexts/brushling-context";
 import { useOptionalExtras } from "@/contexts/extras-context";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useFamilyHistories } from "@/hooks/use-family-histories";
-import { motivationUpdates } from "@/lib/motivation";
+import { useRestoreActive } from "@/hooks/use-restore-active";
+import { motivationUpdates, shareBossWins } from "@/lib/motivation";
 
 /**
  * Keeps the child's long-term records (lotto 4) up to date as the sessions arrive. They live with
@@ -18,7 +19,8 @@ export function MotivationTracker() {
   const { stats } = useBrushling();
   const children = useFamilyHistories();
   const today = useCurrentDayTimestamp();
-  const ready = Boolean(extrasContext?.ready) && historyReady && !demoMode;
+  const restoring = useRestoreActive();
+  const ready = Boolean(extrasContext?.ready) && historyReady && !demoMode && !restoring;
   const apply = extrasContext?.apply;
   const extras = extrasContext?.extras;
 
@@ -30,8 +32,11 @@ export function MotivationTracker() {
       completedSessions: stats.completedSessions,
       now: today,
     };
-    if (!Object.keys(motivationUpdates(extras, inputs)).length) return;
+    const updates = motivationUpdates(extras, inputs);
+    if (!Object.keys(updates).length) return;
     void apply((previous) => ({ ...previous, ...motivationUpdates(previous, inputs) }));
+    // The first of the list is the child on screen: the siblings' records have no provider open.
+    if (updates.bossWins) void shareBossWins(children.slice(1).map((child) => child.profileId), updates.bossWins).catch(() => undefined);
   }, [apply, children, extras, history, ready, stats.completedSessions, today]);
 
   return null;

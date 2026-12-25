@@ -9,6 +9,7 @@ import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
 import { toothpasteDoseKey } from "@/lib/dental-care";
+import { sessionLengthKey } from "@/lib/session-tips";
 
 type Step = { icon: ComponentProps<typeof MaterialIcons>["name"]; text: string };
 
@@ -24,7 +25,7 @@ export function BabysitterGuide() {
   const braces = useBraces();
   const steps: Step[] = [
     { icon: "phone-iphone", text: t("babysitter.step.open", { name: active.name }) },
-    { icon: "timer", text: t("babysitter.step.timer", { minutes: extras.sessionSeconds / 60 }) },
+    { icon: "timer", text: t("babysitter.step.timer", { duration: t(sessionLengthKey(extras.sessionSeconds)) }) },
     { icon: "water-drop", text: t("babysitter.step.paste", { dose: t(toothpasteDoseKey(extras.ageGroup)) }) },
     { icon: "do-not-disturb-on", text: t("babysitter.step.spit") },
     ...(braces.active ? [{ icon: "medical-services" as const, text: t("babysitter.step.braces") }] : []),

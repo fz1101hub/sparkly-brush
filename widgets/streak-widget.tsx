@@ -1,14 +1,12 @@
 import { FlexWidget, TextWidget } from "react-native-android-widget";
 
+import type { WidgetView } from "@/lib/widget-summary";
+
 /**
  * Home-screen widget on Android (voce 42): the child's streak and the next brushing. A tap opens
  * sparklybrush://start, which starts the guided timer. iOS needs a WidgetKit extension.
  */
-export type WidgetSummary = { name: string; streak: number; next: string; title: string; streakLabel: string; tap: string };
-
-export const EMPTY_WIDGET: WidgetSummary = { name: "", streak: 0, next: "", title: "Sparkly Brush", streakLabel: "", tap: "" };
-
-export function StreakWidget({ summary }: { summary: WidgetSummary }) {
+export function StreakWidget({ view }: { view: WidgetView }) {
   return (
     <FlexWidget
       clickAction="OPEN_URI"
@@ -23,10 +21,10 @@ export function StreakWidget({ summary }: { summary: WidgetSummary }) {
         justifyContent: "space-between",
       }}
     >
-      <TextWidget text={summary.name ? `${summary.title} · ${summary.name}` : summary.title} style={{ fontSize: 14, color: "#56617D", fontWeight: "700" }} />
-      <TextWidget text={`🔥 ${summary.streak} ${summary.streakLabel}`} style={{ fontSize: 26, color: "#17213A", fontWeight: "900" }} />
-      <TextWidget text={summary.next} style={{ fontSize: 14, color: "#17213A" }} />
-      <TextWidget text={summary.tap} style={{ fontSize: 12, color: "#2457D6", fontWeight: "700" }} />
+      <TextWidget text={view.title} style={{ fontSize: 14, color: "#56617D", fontWeight: "700" }} />
+      <TextWidget text={view.streak} style={{ fontSize: 26, color: "#17213A", fontWeight: "900" }} />
+      <TextWidget text={view.next} style={{ fontSize: 14, color: "#17213A" }} />
+      <TextWidget text={view.tap} style={{ fontSize: 12, color: "#2457D6", fontWeight: "700" }} />
     </FlexWidget>
   );
 }

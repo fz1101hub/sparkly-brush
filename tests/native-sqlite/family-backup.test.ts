@@ -65,7 +65,7 @@ describe("backup di famiglia su SQLite reale", () => {
     const day = 86_400_000;
     const start = new Date(2026, 9, 1, 9).getTime();
     expect(await family.runAutoBackupIfDue(start, "Bimbo")).toBe(false);
-    await family.saveAutoBackup({ enabled: true, lastAt: null, directoryUri: null });
+    await family.updateAutoBackup({ enabled: true });
     for (let week = 0; week < 6; week += 1) {
       expect(await family.runAutoBackupIfDue(start + week * 7 * day, "Bimbo")).toBe(true);
       expect(await family.runAutoBackupIfDue(start + week * 7 * day + day, "Bimbo")).toBe(false);

@@ -16,14 +16,31 @@ export async function restoreFamilyBackup(_backup: FamilyBackupFile, _defaultNam
   throw new Error(unavailable);
 }
 
-export type AutoBackupSettings = { enabled: boolean; lastAt: number | null; directoryUri: string | null };
+export class FamilyRestoreInterrupted extends Error {}
+
+export type AutoBackupSettings = { enabled: boolean; lastAt: number | null; directoryUri: string | null; copyFailed: boolean };
+export type AutoBackupFile = { uri: string; day: string };
+const NO_AUTO_BACKUP: AutoBackupSettings = { enabled: false, lastAt: null, directoryUri: null, copyFailed: false };
+
 export async function loadAutoBackup(): Promise<AutoBackupSettings> {
-  return { enabled: false, lastAt: null, directoryUri: null };
+  return NO_AUTO_BACKUP;
 }
-export async function saveAutoBackup(_settings: AutoBackupSettings): Promise<void> {}
-export async function runAutoBackupIfDue(_now: number, _defaultName: string): Promise<boolean> {
+export async function updateAutoBackup(_patch: Partial<AutoBackupSettings>): Promise<AutoBackupSettings> {
+  return NO_AUTO_BACKUP;
+}
+export async function runAutoBackupIfDue(_now: number, _defaultName: string, _force = false): Promise<boolean> {
   return false;
 }
 export async function chooseAutoBackupFolder(): Promise<string | null> {
   throw new Error(unavailable);
 }
+export async function listAutoBackups(): Promise<AutoBackupFile[]> {
+  return [];
+}
+export async function openAutoBackup(_uri: string): Promise<FamilyBackupFile> {
+  throw new Error(unavailable);
+}
+export async function shareAutoBackup(_uri: string, _dialogTitle: string): Promise<void> {
+  throw new Error(unavailable);
+}
+export async function deleteFamilyFiles(): Promise<void> {}

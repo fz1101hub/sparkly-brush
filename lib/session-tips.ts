@@ -1,3 +1,4 @@
+import type { TranslationKey } from "@/lib/i18n";
 import { localDateKey } from "@/lib/day-progress";
 import { QUIZ_QUESTIONS } from "@/lib/learning/quiz-content";
 import { contentLocale, type SupportedLocale } from "@/lib/locale-types";
@@ -30,8 +31,15 @@ export function extraStepOf(now: number): ExtraStep {
   return EXTRA_STEPS[dayNumber(now) % EXTRA_STEPS.length];
 }
 
+/** «1 minute», «1½ minutes» or «2 minutes»: the length the parent chose for the timer (voce 57). */
+export function sessionLengthKey(seconds: number): TranslationKey {
+  return seconds <= 60 ? "sessionLength.one" : seconds <= 90 ? "sessionLength.oneHalf" : "sessionLength.two";
+}
+
 /** A different quiz fact after each session, in the app language. */
 export function didYouKnow(sessionNumber: number, locale: SupportedLocale): string {
   const question = QUIZ_QUESTIONS[Math.abs(Math.floor(sessionNumber)) % QUIZ_QUESTIONS.length];
-  return question.text[contentLocale(locale)].fact;
+  const text = question.text[contentLocale(locale)];
+  // Many facts answer their question («False! …»): on their own they would make no sense.
+  return question.kind === "order" ? text.fact : `${text.question} ${text.fact}`;
 }

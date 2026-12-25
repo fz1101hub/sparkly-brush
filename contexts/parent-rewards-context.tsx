@@ -3,6 +3,7 @@ import { createContext, type PropsWithChildren, useCallback, useContext, useEffe
 import { useBrush } from "@/contexts/brush-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
+import { useRestoreActive } from "@/hooks/use-restore-active";
 import { localDateKey } from "@/lib/day-progress";
 import { computeLifetimeBrushlingStats } from "@/lib/lifetime-progress";
 import {
@@ -10,6 +11,7 @@ import {
   MAX_PARENT_REWARDS,
   parentRewardProgress,
   parentRewardProgressFromMetrics,
+  restartOpenRewards,
   type ParentReward,
   type ParentRewardProgress,
   type ParentRewardRequirement,
@@ -25,6 +27,8 @@ type ParentRewardsContextValue = {
   removeReward: (id: string) => Promise<void>;
   markDelivered: (id: string) => Promise<void>;
   restoreRewards: (rewards: ParentReward[]) => Promise<void>;
+  /** To call after the history was cleared. */
+  restartAfterHistoryReset: () => Promise<void>;
 };
 
 const ParentRewardsContext = createContext<ParentRewardsContextValue | null>(null);
@@ -34,6 +38,7 @@ export function ParentRewardsProvider({ children }: PropsWithChildren) {
   const store = useRef(getParentRewardsStorage());
   const { history, lifetimeProgress, demoMode } = useBrush();
   const today = useCurrentDayTimestamp();
+  const restoring = useRestoreActive();
   const [definitions, setDefinitions] = useState<ParentReward[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -56,12 +61,13 @@ export function ParentRewardsProvider({ children }: PropsWithChildren) {
 
   // A goal reached stays reached (a streak may break before the parent hands the reward over).
   useEffect(() => {
-    if (demoMode || !ready) return;
+    // During a restore the rewards are already the file's, but the totals are still the old ones.
+    if (demoMode || !ready || restoring) return;
     const reached = new Set(rewards.filter((reward) => reward.unlocked && reward.baseline && !reward.reachedAt).map((reward) => reward.id));
     if (!reached.size) return;
     const next = definitions.map((reward) => (reached.has(reward.id) ? { ...reward, reachedAt: Date.now() } : reward));
     void store.current.saveParentRewards(next).then(() => setDefinitions(next)).catch(() => undefined);
-  }, [definitions, demoMode, ready, rewards]);
+  }, [definitions, demoMode, ready, restoring, rewards]);
 
   const nextReward = useMemo(
     () => rewards.find((reward) => !reward.deliveredAt) ?? null,
@@ -113,13 +119,20 @@ export function ParentRewardsProvider({ children }: PropsWithChildren) {
     await store.current.saveParentRewards(restored);
   }, []);
 
-  const value = useMemo(() => ({ rewards, definitions, nextReward, ready, addReward, removeReward, markDelivered, restoreRewards }), [
+  const restartAfterHistoryReset = useCallback(async () => {
+    const next = restartOpenRewards(definitions, localDateKey(Date.now()));
+    setDefinitions(next);
+    await store.current.saveParentRewards(next);
+  }, [definitions]);
+
+  const value = useMemo(() => ({ rewards, definitions, nextReward, ready, addReward, removeReward, markDelivered, restoreRewards, restartAfterHistoryReset }), [
     addReward,
     definitions,
     markDelivered,
     nextReward,
     ready,
     removeReward,
+    restartAfterHistoryReset,
     restoreRewards,
     rewards,
   ]);

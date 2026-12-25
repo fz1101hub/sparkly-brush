@@ -25,8 +25,9 @@ export function nextWeekStart(start: number): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7).getTime();
 }
 
+/** A session whose time is unknown (the handle's clock had stopped) belongs to no week. */
 export function inWeek(session: BrushSession, start: number): boolean {
-  return session.startedAt >= start && session.startedAt < nextWeekStart(start);
+  return session.timeConfidence !== "approximate" && session.startedAt >= start && session.startedAt < nextWeekStart(start);
 }
 
 /** Weeks since Monday 5 January 1970, stable across time zones changes of the same calendar. */
@@ -106,7 +107,8 @@ export function challengeProgress(
 export const BOSS_BASE_HP = 1_680;
 export const BOSS_MIN_HP = 840;
 export const BOSS_STEP_HP = 280;
-/** How many past weeks are replayed to know how strong this week's boss is. */
+const BOSS_MAX_EASIER_WEEKS = 3;
+/** How many past weeks are shown next to this one. */
 const BOSS_LOOKBACK_WEEKS = 8;
 
 export type BossWeek = { weekKey: string; hp: number; damage: number; defeated: boolean };
@@ -120,19 +122,32 @@ export function bossDamage(histories: readonly (readonly BrushSession[])[], star
   );
 }
 
+/**
+ * The boss's strength in the week starting then: easier for each of the weeks just before in which
+ * the family did not brush the full amount. It depends only on those weeks, so a boss already
+ * shown (and maybe beaten) never changes strength as time goes by.
+ */
+export function bossHp(histories: readonly (readonly BrushSession[])[], start: number): number {
+  let easier = 0;
+  for (let week = previousWeekStart(start); easier < BOSS_MAX_EASIER_WEEKS; week = previousWeekStart(week)) {
+    const end = nextWeekStart(week);
+    // Weeks before the family started brushing do not make the boss weaker.
+    if (!histories.some((history) => history.some((session) => session.startedAt < end))) break;
+    if (bossDamage(histories, week) >= BOSS_BASE_HP) break;
+    easier += 1;
+  }
+  return Math.max(BOSS_MIN_HP, BOSS_BASE_HP - BOSS_STEP_HP * easier);
+}
+
 /** This week's boss and the previous ones, oldest first; the last one is the current week. */
 export function familyBossWeeks(histories: readonly (readonly BrushSession[])[], now: number): BossWeek[] {
   let start = weekStart(now);
   for (let index = 0; index < BOSS_LOOKBACK_WEEKS; index += 1) start = previousWeekStart(start);
   const weeks: BossWeek[] = [];
-  let previous: BossWeek | null = null;
   for (let index = 0; index <= BOSS_LOOKBACK_WEEKS; index += 1) {
-    const hp: number = previous && !previous.defeated ? Math.max(BOSS_MIN_HP, previous.hp - BOSS_STEP_HP) : BOSS_BASE_HP;
+    const hp = bossHp(histories, start);
     const damage = bossDamage(histories, start);
-    const week: BossWeek = { weekKey: localDateKey(start), hp, damage, defeated: damage >= hp };
-    weeks.push(week);
-    // Weeks before the family started brushing do not make the boss weaker.
-    if (previous || damage > 0) previous = week;
+    weeks.push({ weekKey: localDateKey(start), hp, damage, defeated: damage >= hp });
     start = nextWeekStart(start);
   }
   return weeks;

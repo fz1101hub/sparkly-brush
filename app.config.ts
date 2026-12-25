@@ -42,17 +42,22 @@ const config: ExpoConfig = {
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
       CFBundleAllowMixedLocalizations: true,
-      // The automatic family backups (voce 44) are in the app's documents: visible in Files.
-      UIFileSharingEnabled: true,
-      LSSupportsOpeningDocumentsInPlace: true,
+      // UIFileSharingEnabled stays off: the documents folder also holds the live databases, which
+      // the Files app could move or delete. The backup screen opens and shares the family files.
+      // The phone's own backup then has everything (sessions are in SQLite, the rest here).
+      RCTAsyncStorageExcludeFromBackup: false,
+      // For «Save image» in the share sheet of the postcard; `locales` has the translations.
+      NSPhotoLibraryAddUsageDescription: "Sparkly Brush saves the postcard to your photos only when you choose “Save Image”.",
       // NSBluetoothAlwaysUsageDescription comes from the react-native-ble-plx plugin below and
-      // is localized through `locales` (InfoPlist.strings) in the five supported languages.
+      // is localized through `locales` (InfoPlist.strings) in the supported languages.
     },
   },
   android: {
     adaptiveIcon: {
       backgroundColor: "#EAF4FF",
       foregroundImage: "./assets/images/android-icon-foreground.png",
+      // Themed icons (Android 13 and later): a white silhouette tinted by the system.
+      monochromeImage: "./assets/images/android-icon-monochrome.png",
     },
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
@@ -105,7 +110,9 @@ const config: ExpoConfig = {
     // Local reminders only: no push token or server is ever requested, so the push
     // entitlement that expo-notifications adds is removed (this plugin must come first).
     "./plugins/with-local-notifications-only",
-    "expo-notifications",
+    // Android shows only the outline of this icon: without it the coloured one is a white square.
+    ["expo-notifications", { icon: "./assets/images/notification-icon.png", color: "#2457D6" }],
+    "./plugins/with-optional-hardware",
     "./plugins/with-android-orientation-compat",
     // Long-press shortcut «Start brushing» (voce 43), opening sparklybrush://start.
     "./plugins/with-android-shortcuts",
@@ -124,7 +131,8 @@ const config: ExpoConfig = {
             targetCellHeight: 2,
             resizeMode: "horizontal|vertical",
             widgetCategory: "home_screen",
-            updatePeriodMillis: 1800000,
+            // Noon and midnight change the sentence: every three hours is enough and spares the battery.
+            updatePeriodMillis: 10800000,
           },
         ],
       },

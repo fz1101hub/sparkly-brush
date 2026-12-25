@@ -96,7 +96,7 @@ export function SessionCompanion({ ink }: { ink: string }) {
     >
       {stains.map((count, zone) => (
         <View key={zone} testID={`stains-zone-${zone}`} style={[styles.zone, { borderColor: ink }, zone === brush.activeZone && styles.activeZone]}>
-          <Text accessible={false} style={styles.emoji}>{count ? "🦠".repeat(count) : "✨"}</Text>
+          <Text accessible={false} style={styles.emoji}>{count ? "👾".repeat(count) : "✨"}</Text>
         </View>
       ))}
     </View>

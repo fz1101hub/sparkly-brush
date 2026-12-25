@@ -4,11 +4,13 @@
     "NSBluetoothAlwaysUsageDescription": "Sparkly Brush usa Bluetooth para conectarse a tu Philips Sonicare for Kids y registrar tus sesiones de cepillado.",
     "NSFaceIDUsageDescription": "Sparkly Brush usa Face ID solo para abrir el área de padres.",
     "NSMicrophoneUsageDescription": "Sparkly Brush usa el micrófono solo cuando grabas un mensaje para tu hijo o hija.",
-    "NSCameraUsageDescription": "Sparkly Brush usa la cámara frontal solo como espejo durante el cepillado: no hace fotos ni graba nada."
+    "NSCameraUsageDescription": "Sparkly Brush usa la cámara frontal solo como espejo durante el cepillado: no hace fotos ni graba nada.",
+    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush guarda la postal en tus fotos solo cuando eliges «Guardar imagen»."
   },
   "android": {
     "app_name": "Sparkly Brush",
     "shortcut_brush_short": "Cepillado",
-    "shortcut_brush_long": "Empezar a cepillarse"
+    "shortcut_brush_long": "Empezar a cepillarse",
+    "widget_streak_description": "Racha de sonrisas y próximo cepillado"
   }
 }

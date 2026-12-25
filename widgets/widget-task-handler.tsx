@@ -1,9 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { WidgetTaskHandlerProps } from "react-native-android-widget";
 
-import { EMPTY_WIDGET, StreakWidget, type WidgetSummary } from "./streak-widget";
+import { EMPTY_WIDGET, widgetView, type WidgetSummary } from "@/lib/widget-summary";
 
-export const WIDGET_SUMMARY_KEY = "brushlings.widget.v1";
+import { StreakWidget } from "./streak-widget";
+
+export const WIDGET_SUMMARY_KEY = "brushlings.widget.v2";
 
 async function loadSummary(): Promise<WidgetSummary> {
   try {
@@ -14,13 +16,13 @@ async function loadSummary(): Promise<WidgetSummary> {
   }
 }
 
-/** Runs headless when Android asks the widget to draw: it shows the last summary the app saved. */
+/** Runs headless when Android asks the widget to draw: it reads the last facts the app saved. */
 export async function widgetTaskHandler(props: WidgetTaskHandlerProps): Promise<void> {
   switch (props.widgetAction) {
     case "WIDGET_ADDED":
     case "WIDGET_UPDATE":
     case "WIDGET_RESIZED":
-      props.renderWidget(<StreakWidget summary={await loadSummary()} />);
+      props.renderWidget(<StreakWidget view={widgetView(await loadSummary(), Date.now())} />);
       break;
     default:
       break;

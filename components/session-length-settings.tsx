@@ -7,6 +7,7 @@ import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
 import { AGE_GROUPS, type AgeGroup } from "@/lib/dental-care";
 import { SESSION_SECONDS_OPTIONS, type SessionSeconds } from "@/lib/extras";
+import { sessionLengthKey } from "@/lib/session-tips";
 
 /** Parent setting (voce 57): a shorter timer for the youngest, growing to the full 2 minutes. */
 export function SessionLengthSettings() {
@@ -25,7 +26,7 @@ export function SessionLengthSettings() {
           onChange={(sessionSeconds) => void apply((previous) => ({ ...previous, sessionSeconds }))}
           options={SESSION_SECONDS_OPTIONS.map((seconds) => ({
             value: seconds,
-            label: t(seconds === 60 ? "sessionLength.one" : seconds === 90 ? "sessionLength.oneHalf" : "sessionLength.two"),
+            label: t(sessionLengthKey(seconds)),
           }))}
         />
       ) : null}

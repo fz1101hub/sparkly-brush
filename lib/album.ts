@@ -18,7 +18,7 @@ const COMMON: Record<CommonPage, [string, string][]> = {
   garden: [["sunflower", "🌻"], ["bee", "🐝"], ["ladybug", "🐞"], ["butterfly", "🦋"], ["mushroom", "🍄"], ["tulip", "🌷"]],
   space: [["rocket", "🚀"], ["moon", "🌙"], ["star", "⭐"], ["satellite", "🛰️"], ["alien", "👽"], ["earth", "🌍"]],
   food: [["apple", "🍎"], ["carrot", "🥕"], ["cheese", "🧀"], ["broccoli", "🥦"], ["strawberry", "🍓"], ["milk", "🥛"]],
-  smile: [["tooth", "🦷"], ["grin", "😁"], ["drop", "💧"], ["sparkles", "✨"], ["trophy", "🏆"], ["medal", "🎖️"]],
+  smile: [["tooth", "😬"], ["grin", "😁"], ["drop", "💧"], ["sparkles", "✨"], ["trophy", "🏆"], ["medal", "🎖️"]],
   village: [["house", "🏠"], ["school", "🏫"], ["books", "📚"], ["circus", "🎪"], ["mouse", "🐭"], ["tree", "🌳"]],
 };
 const RARE: [string, string][] = [["unicorn", "🦄"], ["dragon", "🐉"], ["rainbow", "🌈"], ["crown", "👑"], ["gem", "💎"], ["owl", "🦉"]];
@@ -35,7 +35,7 @@ export const GOLDEN_EGGS = [
   { id: "golden-eagle", emoji: "🦅", foundAt: 60, hatchAt: 65 },
 ] as const;
 
-export const BOSS_STICKER: Sticker = { id: "boss-germ", emoji: "🦠", page: "boss", kind: "boss" };
+export const BOSS_STICKER: Sticker = { id: "boss-germ", emoji: "👾", page: "boss", kind: "boss" };
 
 /** Common stickers in the order they arrive: one per page in turn, so every page grows. */
 export const COMMON_ORDER: Sticker[] = Array.from({ length: 6 }, (_, index) =>
@@ -51,7 +51,10 @@ export const ALL_STICKERS: Sticker[] = [...COMMON_ORDER, ...RARE_STICKERS, ...SE
 /** Stickers that depend on the day of a session, kept with the child's extras (and in the backup). */
 export type AlbumAwards = { rare: string[]; season: string[]; countedIds: string[] };
 export const EMPTY_AWARDS: AlbumAwards = { rare: [], season: [], countedIds: [] };
-const MAX_COUNTED_IDS = 300;
+const MAX_COUNTED_IDS = 600;
+const MAX_COUNTED_ID_LENGTH = 512;
+/** The same brushing gets a new id when the handle's record replaces the live one: its start stays. */
+const startKey = (session: BrushSession) => `t:${session.startedAt}`;
 
 const STICKER_IDS = new Set(ALL_STICKERS.map((sticker) => sticker.id));
 
@@ -65,7 +68,7 @@ export function normalizeAwards(raw: unknown): AlbumAwards {
     rare: ids(value.rare, "rare"),
     season: ids(value.season, "season"),
     countedIds: Array.isArray(value.countedIds)
-      ? value.countedIds.filter((id): id is string => typeof id === "string").slice(-MAX_COUNTED_IDS)
+      ? value.countedIds.filter((id): id is string => typeof id === "string" && id.length <= MAX_COUNTED_ID_LENGTH).slice(-MAX_COUNTED_IDS)
       : [],
   };
 }
@@ -77,7 +80,7 @@ export function normalizeAwards(raw: unknown): AlbumAwards {
 export function awardStickers(awards: AlbumAwards, sessions: readonly BrushSession[]): AlbumAwards | null {
   const counted = new Set(awards.countedIds);
   const fresh = sessions
-    .filter((session) => session.completed && !counted.has(session.id))
+    .filter((session) => session.completed && session.timeConfidence !== "approximate" && !counted.has(session.id) && !counted.has(startKey(session)))
     .sort((first, second) => first.startedAt - second.startedAt);
   if (!fresh.length) return null;
   const rare = [...awards.rare];
@@ -96,7 +99,7 @@ export function awardStickers(awards: AlbumAwards, sessions: readonly BrushSessi
   return {
     rare,
     season,
-    countedIds: [...awards.countedIds, ...fresh.map((session) => session.id)].slice(-MAX_COUNTED_IDS),
+    countedIds: [...awards.countedIds, ...fresh.flatMap((session) => [session.id, startKey(session)])].slice(-MAX_COUNTED_IDS),
   };
 }
 

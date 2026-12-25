@@ -60,14 +60,14 @@ export function HomeMotivation({ ink }: { ink: string }) {
       ) : null}
       {extras.calmMode ? (
         <Text testID="calm-schedule" accessibilityLabel={`${t("schedule.title")}: ${t(isEvening(now) ? "schedule.evening" : "schedule.morning")}`} style={[styles.schedule, { color: ink }]}>
-          {isEvening(now) ? "🌙 → 🪥 → 💦 → 😴" : "🪥 → 💦 → 🥣"}
+          {isEvening(now) ? "🌙 → 😁 → 💦 → 😴" : "😁 → 💦 → 🥣"}
         </Text>
       ) : null}
       {forgotten !== null ? (
-        <Text testID="home-forgotten-zone" style={[styles.text, { color: ink }]}>🦷 {t("zones.forgotten", { zone: t(ZONE_KEYS[forgotten]) })}</Text>
+        <Text testID="home-forgotten-zone" style={[styles.text, { color: ink }]}>😁 {t("zones.forgotten", { zone: t(ZONE_KEYS[forgotten]) })}</Text>
       ) : null}
       {onHoliday(extras.vacationUntil, localDateKey(today)) ? (
-        <Text testID="home-holiday" style={[styles.text, { color: ink, fontWeight: "800" }]}>🧳 {t("holiday.home")}</Text>
+        <Text testID="home-holiday" style={[styles.text, { color: ink, fontWeight: "800" }]}>🏖️ {t("holiday.home")}</Text>
       ) : null}
       {summary !== null ? (
         <Text testID="home-summary" style={[styles.text, { color: ink, fontWeight: "800" }]}>

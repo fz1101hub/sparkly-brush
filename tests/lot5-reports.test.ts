@@ -70,6 +70,7 @@ describe("rapporto per il dentista (voce 29)", () => {
       records: [{ id: "1", kind: "sealant", day: "2026-10-01", note: "<b>36</b>" }],
       t: t as never,
       formatDate: (value) => new Date(value).toISOString().slice(0, 10),
+      formatMonth: (month) => month,
     });
     expect(html).toContain("Studio &amp; Co");
     expect(html).not.toContain("<Sofia>");

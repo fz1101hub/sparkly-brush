@@ -102,6 +102,18 @@ export function parentRewardProgressFromMetrics(
   return { ...reward, progress: Math.min(progress, reward.target), unlocked: progress >= reward.target };
 }
 
+/**
+ * After «clear history» the counters start again from zero, and so does the way to the rewards
+ * still to reach: measured from the old totals they would need all the deleted brushings again.
+ */
+export function restartOpenRewards(rewards: readonly ParentReward[], dayKey: string): ParentReward[] {
+  return rewards.map((reward) => (
+    reward.baseline && !reward.reachedAt && !reward.deliveredAt
+      ? { ...reward, baseline: { completedSessions: 0, perfectDays: 0, dayKey } }
+      : reward
+  ));
+}
+
 export function rewardRequirementLabel(
   requirement: ParentRewardRequirement,
   target: number,
@@ -118,6 +130,7 @@ export function rewardRequirementLabel(
   return t("family.rewardRequirement.streak", params);
 }
 
+const MAX_REWARD_ID_LENGTH = 64;
 const REQUIREMENTS = new Set<ParentRewardRequirement>(["completed-sessions", "perfect-days", "streak"]);
 
 /** Accepts only well-formed rewards and clips them to the limits the UI and backups enforce. */
@@ -141,6 +154,7 @@ export function normalizeParentRewards(value: unknown): ParentReward[] {
     if (
       typeof raw.id !== "string"
       || !raw.id
+      || raw.id.length > MAX_REWARD_ID_LENGTH
       || !title
       || !REQUIREMENTS.has(raw.requirement as ParentRewardRequirement)
       || typeof raw.target !== "number"

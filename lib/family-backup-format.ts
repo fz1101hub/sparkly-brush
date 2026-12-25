@@ -1,4 +1,4 @@
-import { MAX_FAMILY_PROFILES, type ChildProfile, type FamilyProfiles } from "@/lib/family-profiles";
+import { MAX_FAMILY_PROFILES, MAX_PROFILE_NAME_LENGTH, type ChildProfile, type FamilyProfiles } from "@/lib/family-profiles";
 import { PRIMARY_PROFILE_ID } from "@/lib/profile-scope";
 
 /**
@@ -31,7 +31,9 @@ export function parseFamilyBackup(text: string): FamilyBackupFile {
   }
   const profiles = value.profiles.filter((profile): profile is ChildProfile =>
     Boolean(profile) && typeof profile.id === "string" && /^[a-z0-9-]{1,64}$/.test(profile.id)
-    && typeof profile.name === "string" && profile.name.trim().length > 0 && Number.isFinite(profile.createdAt));
+    && typeof profile.name === "string" && profile.name.trim().length > 0 && Number.isFinite(profile.createdAt))
+    // Longer than the app accepts: shortened, or the family list could not be opened any more.
+    .map((profile) => ({ id: profile.id, name: [...profile.name.trim()].slice(0, MAX_PROFILE_NAME_LENGTH).join("").trim(), createdAt: profile.createdAt }));
   const ids = new Set(profiles.map((profile) => profile.id));
   const children = value.children.filter((child): child is FamilyBackupChild =>
     Boolean(child) && typeof child.profileId === "string" && ids.has(child.profileId)
@@ -51,21 +53,29 @@ export function parseFamilyBackup(text: string): FamilyBackupFile {
 
 /**
  * The family after the restore: the children of the file come back with their ids and names; the
- * ones only on this phone stay, as long as the family does not grow past its limit.
+ * ones only on this phone stay. Beyond the family's limit the last ones of the file are left out
+ * (`skipped`, their names).
  */
-export function mergeFamilyProfiles(current: FamilyProfiles, backup: FamilyBackupFile): { family: FamilyProfiles; restored: string[] } {
+export function mergeFamilyProfiles(
+  current: FamilyProfiles,
+  backup: FamilyBackupFile,
+): { family: FamilyProfiles; restored: string[]; skipped: string[] } {
   const profiles = [...current.profiles];
   const restored: string[] = [];
+  const skipped: string[] = [];
   for (const child of backup.children) {
     const fromFile = backup.profiles.find((profile) => profile.id === child.profileId)!;
     const index = profiles.findIndex((profile) => profile.id === child.profileId);
     if (index >= 0) profiles[index] = { ...profiles[index], name: fromFile.name };
     else if (profiles.length < MAX_FAMILY_PROFILES) profiles.push({ ...fromFile });
-    else continue;
+    else {
+      skipped.push(fromFile.name);
+      continue;
+    }
     restored.push(child.profileId);
   }
   if (!profiles.some((profile) => profile.id === PRIMARY_PROFILE_ID)) {
     throw new Error("Il profilo principale manca");
   }
-  return { family: { ...current, profiles }, restored };
+  return { family: { ...current, profiles }, restored, skipped };
 }

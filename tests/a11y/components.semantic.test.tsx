@@ -103,7 +103,7 @@ describe("accessibility semantic contracts", () => {
       renderer.render(
         <TestLocaleProvider>
           <TimerRing elapsed={45} target={120} active />
-          <MouthZones activeZone={2} isActive />
+          <MouthZones activeZone={2} isActive targetSeconds={120} />
         </TestLocaleProvider>,
       );
     });

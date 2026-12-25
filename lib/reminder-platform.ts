@@ -19,14 +19,19 @@ export function subscribeReminderTap(
 export async function scheduleDentistReminder(
   _profileId: string,
   _at: number | null,
-  _text: { title: string; body: string },
+  _text: { title: string; body: string; channel: string },
 ): Promise<void> {}
 
 /** Web: the weekly summary stays in the parent area and on Today on Sunday evening. */
 export async function scheduleWeeklySummary(
   _profileId: string,
   _at: number | null,
-  _text: { title: string; body: string },
+  _text: { title: string; body: string; channel: string },
 ): Promise<void> {}
+
+/** Nothing to ask for: the reminders of the web version stay on the screen. */
+export async function requestNotifications(_channel: string): Promise<boolean> {
+  return true;
+}
 
 export async function cancelAllNotifications(): Promise<void> {}

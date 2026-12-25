@@ -43,8 +43,7 @@ export const itGame = {
   "game.explore.openRewards": "Apri premi e uova",
   "game.explore.inventoryEyebrow": "IL TUO ZAINO",
   "game.explore.inventoryTitle": "Premi e uova",
-  "game.explore.inventorySummary":
-    "{eggs} uova trovate · {brushlings} nuovi Brushlings nati",
+  "game.explore.inventorySummary": "{eggs} {eggs|uovo trovato|uova trovate} · {brushlings} {brushlings|nuovo Brushling nato|nuovi Brushlings nati}",
   "game.explore.islandMap": "Mappa dell’isola",
   "game.explore.islandMapDescription":
     "Completa le sessioni da due minuti per aprire nuovi luoghi e preparare futuri incontri, uova e premi.",
@@ -357,8 +356,7 @@ export const itGame = {
     "{evolved} è più forte e {hatched} ti aspetta nella schermata Creature.",
   "game.reward.hatchMessage":
     "{name} ora è disponibile nella schermata Creature. Continua l’avventura per scoprire altri premi.",
-  "game.reward.completedMessage":
-    "Hai dato al tuo sorriso due minuti di super potere. Il tuo Brushling è diventato più forte!",
+  "game.reward.completedMessage": "Hai dato al tuo sorriso una carica di super potere. Il tuo Brushling è diventato più forte!",
   "game.reward.attemptMessage":
     "La prossima volta prova ad arrivare fino alla fine: il tuo Brushling ti aspetta.",
   "game.reward.dismissLabel": "Chiudi ricompensa e continua",

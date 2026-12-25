@@ -85,6 +85,8 @@ type BrushlingContextValue = {
   dismissReward: () => void;
 };
 
+const INTERRUPTED_MESSAGE_WINDOW_MS = 10 * 60_000;
+
 const BrushlingContext = createContext<BrushlingContextValue | null>(null);
 
 export function BrushlingProvider({ children }: PropsWithChildren) {
@@ -203,7 +205,10 @@ export function BrushlingProvider({ children }: PropsWithChildren) {
     if (progressEvent.session.durationSeconds < 5 || !hasChosenStarter) return;
 
     const nextReward = computeLifetimeSessionReward(progressEvent, selectedId);
-    if (nextReward.xpEarned <= 0 && nextReward.coinsEarned <= 0) return;
+    // An interrupted brushing earns nothing, but gets its kind word: only right after it, not when
+    // an old record arrives from the handle.
+    const justNow = Date.now() - progressEvent.session.startedAt < INTERRUPTED_MESSAGE_WINDOW_MS;
+    if (nextReward.xpEarned <= 0 && nextReward.coinsEarned <= 0 && (nextReward.completed || !justNow)) return;
     // Consume this new durable session exactly once; the event is external state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReward(nextReward);

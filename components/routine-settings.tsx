@@ -117,12 +117,13 @@ export function HolidaySettings() {
   const [error, setError] = useState<string | null>(null);
   if (!ready) return null;
   const active = onHoliday(extras.vacationUntil, localDateKey(today));
+  const example = localDateKey(today + 7 * 86_400_000);
   const save = () => {
     const clean = until.trim();
     const [year, month, day] = clean.split("-").map(Number);
     const date = new Date(year, (month ?? 1) - 1, day ?? 1);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(clean) || date.getDate() !== day || clean < localDateKey(Date.now())) {
-      setError(t("holiday.invalid"));
+      setError(t("holiday.invalid", { example }));
       return;
     }
     setError(null);
@@ -146,7 +147,7 @@ export function HolidaySettings() {
             accessibilityLabel={t("holiday.untilLabel")}
             value={until}
             onChangeText={setUntil}
-            placeholder="2026-08-31"
+            placeholder={example}
             placeholderTextColor={colors.muted}
             maxLength={10}
             keyboardType="numbers-and-punctuation"

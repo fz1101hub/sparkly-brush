@@ -10,7 +10,7 @@ import { surfaceAt, type Surface } from "@/lib/session-tips";
 
 const SURFACES: readonly Surface[] = ["outer", "inner", "chewing"];
 /** For children who can't read yet (voce 40): pictures instead of words. */
-const SURFACE_ICONS: Record<Surface, string> = { outer: "😁", inner: "👅", chewing: "🦷" };
+const SURFACE_ICONS: Record<Surface, string> = { outer: "😁", inner: "👅", chewing: "🍎" };
 
 function clock(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));

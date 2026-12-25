@@ -8,7 +8,7 @@ import type { ParentChallenge } from "@/lib/parent-gate";
 /**
  * The parents' own lock (voce 65), an alternative to the multiplication that older children
  * learn quickly: a PIN of 4–6 digits and, where the phone has one, the fingerprint or Face ID.
- * Family-wide and kept on this phone only (not in the backup); only a salted hash is stored.
+ * Family-wide and not in the app's backup files; only a salted hash is stored.
  */
 export const PARENT_LOCK_KEY = "brushlings.parent-lock.v1";
 export const PIN_PATTERN = /^\d{4,6}$/;

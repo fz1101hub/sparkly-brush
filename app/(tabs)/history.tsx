@@ -18,7 +18,9 @@ import {
 } from "@/constants/accessibility-colors";
 import { useBrush } from "@/contexts/brush-context";
 import { useBrushling } from "@/contexts/brushling-context";
+import { useExtras } from "@/contexts/extras-context";
 import { useParentGate } from "@/contexts/parent-gate-context";
+import { useParentRewards } from "@/contexts/parent-rewards-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
@@ -30,6 +32,8 @@ export default function HistoryScreen() {
   const router = useRouter();
   const { history, lifetimeProgress, clearAllHistory, demoMode, setDemoMode } = useBrush();
   const { settlePurchasesAfterHistoryReset } = useBrushling();
+  const { restartAfterHistoryReset } = useParentRewards();
+  const { apply } = useExtras();
   const { t, formatDate, formatNumber } = useI18n();
   const runAction = useAsyncAction();
   const { requireParent } = useParentGate();
@@ -73,7 +77,11 @@ export default function HistoryScreen() {
         void (async () => {
           // Clear first: an interruption must never leave settled prices with the old earnings.
           await clearAllHistory();
-          if (!demoMode) await settlePurchasesAfterHistoryReset();
+          if (demoMode) return;
+          await settlePurchasesAfterHistoryReset();
+          await restartAfterHistoryReset();
+          // What was derived from the deleted sessions and shown as history: months and streak.
+          await apply((previous) => ({ ...previous, monthStats: [], brushedDays: [] }));
         })();
       },
     });

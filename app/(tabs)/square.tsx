@@ -12,6 +12,7 @@ import { useColors } from "@/hooks/use-colors";
 import type { TranslationKey } from "@/lib/i18n";
 import { BOSS_HP, bossHits, weekKey } from "@/lib/village";
 import { currentEvent, nextEvent } from "@/lib/village-events";
+import { previousWeekStart, weekStart } from "@/lib/weekly";
 
 /**
  * «Piazza del villaggio»: the plaque monster of the week, beaten by brushing (one hit for each
@@ -28,6 +29,12 @@ export default function SquareScreen() {
   const week = weekKey(today);
   const defeated = left === 0;
   const collected = village.state.bossWeeks.includes(week);
+  // Beaten on Sunday evening: its trophy can still be collected during the following week.
+  const lastWeek = previousWeekStart(weekStart(today));
+  const toCollect = [lastWeek, today]
+    .filter((moment) => bossHits(history, moment) >= BOSS_HP)
+    .map(weekKey)
+    .find((key) => !village.state.bossWeeks.includes(key));
   const event = currentEvent(today);
   const upcoming = nextEvent(today);
 
@@ -56,12 +63,12 @@ export default function SquareScreen() {
         <Text testID="square-boss-status" style={[villageStyles.body, { color: colors.foreground, fontWeight: "800" }]}>
           {defeated ? t("square.bossDefeated") : t("square.bossLeft", { count: left })}
         </Text>
-        {defeated && !collected ? (
+        {toCollect ? (
           <VillageButton
             testID="square-trophy"
             icon="emoji-events"
             label={t("square.collect")}
-            onPress={() => void village.apply((state) => (state.bossWeeks.includes(week) ? state : { ...state, bossWeeks: [...state.bossWeeks, week] }))}
+            onPress={() => void village.apply((state) => (state.bossWeeks.includes(toCollect) ? state : { ...state, bossWeeks: [...state.bossWeeks, toCollect] }))}
           />
         ) : null}
         <Text testID="square-trophies" style={[villageStyles.small, { color: colors.muted }]}>

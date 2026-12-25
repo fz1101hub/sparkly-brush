@@ -39,6 +39,8 @@ export type DentistReport = {
   eveningDays: number;
   perfectDays: number;
   longestStreak: number;
+  /** Complete brushings whose day the handle could not tell: counted, but on no day. */
+  undatedSessions: number;
   sessionsInPeriod: BrushSession[];
 };
 
@@ -49,7 +51,8 @@ export function dentistReport(history: readonly BrushSession[], now: number, day
     .sort((first, second) => first.startedAt - second.startedAt);
   const completed = sessions.filter((session) => session.completed);
   const byDay = new Map<string, { morning: boolean; evening: boolean }>();
-  for (const session of completed) {
+  const dated = completed.filter((session) => session.timeConfidence !== "approximate");
+  for (const session of dated) {
     const key = localDateKey(session.startedAt);
     const day = byDay.get(key) ?? { morning: false, evening: false };
     if (isMorning(session.startedAt)) day.morning = true;
@@ -76,6 +79,7 @@ export function dentistReport(history: readonly BrushSession[], now: number, day
     eveningDays: values.filter((day) => day.evening).length,
     perfectDays: values.filter((day) => day.morning && day.evening).length,
     longestStreak: longest,
+    undatedSessions: completed.length - dated.length,
     sessionsInPeriod: sessions,
   };
 }
@@ -128,7 +132,7 @@ export function parseClinicCode(code: string): ClinicHeader | null {
 export type MonthStat = { month: string; days: number; mornings: number; evenings: number; sessions: number };
 
 export function monthStat(history: readonly BrushSession[], month: string): MonthStat {
-  const completed = history.filter((session) => session.completed && localDateKey(session.startedAt).startsWith(`${month}-`));
+  const completed = history.filter((session) => session.completed && session.timeConfidence !== "approximate" && localDateKey(session.startedAt).startsWith(`${month}-`));
   const days = new Map<string, { morning: boolean; evening: boolean }>();
   for (const session of completed) {
     const key = localDateKey(session.startedAt);
@@ -154,7 +158,9 @@ export function daysInMonth(month: string): number {
 
 /** Merges the months seen in the recent history into the kept ones; a month only grows. */
 export function mergeMonthStats(kept: readonly MonthStat[], history: readonly BrushSession[], now: number): MonthStat[] {
-  const months = new Set(history.filter((session) => session.startedAt <= now).map((session) => localDateKey(session.startedAt).slice(0, 7)));
+  const months = new Set(history
+    .filter((session) => session.startedAt <= now && session.timeConfidence !== "approximate")
+    .map((session) => localDateKey(session.startedAt).slice(0, 7)));
   const byMonth = new Map(kept.map((stat) => [stat.month, stat]));
   for (const month of months) {
     const fresh = monthStat(history, month);
@@ -209,10 +215,12 @@ type ReportOptions = {
   records: readonly DentalRecord[];
   t: Translate;
   formatDate: (timestamp: number) => string;
+  /** «2026-10» as the reader writes it. */
+  formatMonth: (month: string) => string;
 };
 
 export function dentistReportHtml(report: DentistReport, options: ReportOptions): string {
-  const { childName, clinic, months, records, t, formatDate } = options;
+  const { childName, clinic, months, records, t, formatDate, formatMonth } = options;
   const percent = (value: number, total: number) => (total ? `${Math.round((value / total) * 100)}%` : "—");
   const clinicBlock = clinic.name
     ? `<div class="clinic"><strong>${escapeHtml(clinic.name)}</strong><br><span class="muted">${escapeHtml([clinic.address, clinic.phone].filter(Boolean).join(" · "))}</span></div>`
@@ -225,12 +233,13 @@ export function dentistReportHtml(report: DentistReport, options: ReportOptions)
     [t("report.row.evenings"), `${report.eveningDays} (${percent(report.eveningDays, report.days)})`],
     [t("report.row.perfect"), `${report.perfectDays}`],
     [t("report.row.streak"), t("stats.days", { count: report.longestStreak })],
+    ...(report.undatedSessions ? [[t("report.row.undated"), `${report.undatedSessions}`]] : []),
   ];
   const monthRows = months.slice(-12).map((stat) => {
     const total = daysInMonth(stat.month);
-    return `<tr><td>${escapeHtml(stat.month)}</td><td>${stat.mornings} / ${total}</td><td>${stat.evenings} / ${total}</td><td>${stat.sessions}</td></tr>`;
+    return `<tr><td>${escapeHtml(formatMonth(stat.month))}</td><td>${stat.mornings} / ${total}</td><td>${stat.evenings} / ${total}</td><td>${stat.sessions}</td></tr>`;
   }).join("");
-  const recordRows = records.map((record) => `<tr><td>${escapeHtml(record.day)}</td><td>${escapeHtml(t(`booklet.kind.${record.kind}`))}</td><td>${escapeHtml(record.note)}</td></tr>`).join("");
+  const recordRows = records.map((record) => `<tr><td>${escapeHtml(formatDate(new Date(`${record.day}T12:00:00`).getTime()))}</td><td>${escapeHtml(t(`booklet.kind.${record.kind}`))}</td><td>${escapeHtml(record.note)}</td></tr>`).join("");
   return page(t("report.title", { name: childName }), `
     ${clinicBlock}
     <h1>${escapeHtml(t("report.title", { name: childName }))}</h1>
@@ -253,7 +262,8 @@ export function dentistReportCsv(report: DentistReport, t: Translate): string {
       session.source === "manual" ? t("report.csv.timer") : t("report.csv.handle"),
     ];
   });
-  return [header, ...lines].map((line) => line.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  // The mark tells Excel on Windows that the file is UTF-8, or accents come out garbled.
+  return "\ufeff" + [header, ...lines].map((line) => line.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
 /** The board for the bathroom (voce 20): seven days, morning and evening boxes to colour. */

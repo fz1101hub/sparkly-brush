@@ -6,9 +6,11 @@ import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
+import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { localDateKey } from "@/lib/day-progress";
 import { DENTIST_NOTICE_DAYS, type DentistNoticeDays } from "@/lib/dental-care";
 import { MAX_NOTE_LENGTH } from "@/lib/extras";
+import { requestNotifications } from "@/lib/reminder-platform";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -38,20 +40,24 @@ function ParentCareForm() {
   const [note, setNote] = useState(extras.babysitterNote);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const today = useCurrentDayTimestamp();
+  // A date the check accepts, whenever it is read.
+  const example = localDateKey(today + 30 * 86_400_000);
   const input = [styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }];
 
   const saveVisit = () => {
     const clean = day.trim();
-    if (!isCalendarDay(clean) || clean < localDateKey(Date.now())) {
-      setError(t("dentist.invalid"));
+    if (!isCalendarDay(clean) || clean < localDateKey(today)) {
+      setError(t("dentist.invalid", { example }));
       setMessage(null);
       return;
     }
     setError(null);
     // The reminder lifecycle schedules the notification from the saved visit.
-    void apply((previous) => ({ ...previous, dentistVisit: { day: clean, noticeDays: notice } })).then(() =>
-      setMessage(t("dentist.saved")),
-    );
+    void apply((previous) => ({ ...previous, dentistVisit: { day: clean, noticeDays: notice } })).then(async () => {
+      const allowed = await requestNotifications(t("reminders.channel.normal"));
+      setMessage(allowed ? t("dentist.saved") : `${t("dentist.saved")} ${t("reminderSettings.permissionOff")}`);
+    });
   };
   const clearVisit = () => {
     setDay("");
@@ -64,13 +70,13 @@ function ParentCareForm() {
       <View testID="dentist-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("dentist.title")}</Text>
         <Text style={[styles.text, { color: colors.muted }]}>{t("dentist.text")}</Text>
-        <Text style={[styles.label, { color: colors.foreground }]}>{t("dentist.dateLabel")}</Text>
+        <Text style={[styles.label, { color: colors.foreground }]}>{t("dentist.dateLabel", { example })}</Text>
         <TextInput
           testID="dentist-date"
-          accessibilityLabel={t("dentist.dateLabel")}
+          accessibilityLabel={t("dentist.dateLabel", { example })}
           value={day}
           onChangeText={setDay}
-          placeholder="2026-11-15"
+          placeholder={example}
           placeholderTextColor={colors.muted}
           maxLength={10}
           keyboardType="numbers-and-punctuation"

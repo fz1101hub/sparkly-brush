@@ -20,7 +20,7 @@ import {
 /** Morning and evening local reminders for the active child (from PR #10). */
 export function ReminderSettings() {
   const colors = useColors();
-  const { active } = useFamily();
+  const { active, profiles } = useFamily();
   const { history, demoMode } = useBrush();
   const { t } = useI18n();
   const service = useRef(getReminderService(active.id));
@@ -95,6 +95,7 @@ export function ReminderSettings() {
         reminderText(t, active.name),
         reminderAdapter,
         doneTodayFrom(demoMode ? [] : history, Date.now()),
+        profiles.length,
       );
       setSettings(value);
       setSaved(true);

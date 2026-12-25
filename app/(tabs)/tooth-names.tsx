@@ -260,7 +260,7 @@ export default function ToothNamesScreen() {
             <Text style={[villageStyles.body, { color: colors.foreground }]}>
               {t("toothNames.repeatIntro", { language: t(LANGUAGE_NAME_KEYS[learning]) })}
             </Text>
-            <VillageButton testID="tooth-repeat-start" icon="play-arrow" label={t("toothNames.startGame")} onPress={startRepeat} />
+            <VillageButton testID="tooth-repeat-start" icon="play-arrow" label={t("toothNames.startRepeat")} onPress={startRepeat} />
           </VillageCard>
         ) : repeat.index < repeat.teeth.length ? (
           <>

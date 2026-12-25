@@ -1,7 +1,7 @@
 import { awardStickers } from "@/lib/album";
 import type { BrushSession } from "@/lib/brush-types";
-import { localDateKey } from "@/lib/day-progress";
-import type { Extras } from "@/lib/extras";
+import { localDateKey, sessionDateKey } from "@/lib/day-progress";
+import { getExtrasStorage, MAX_BRUSHED_DAYS, type Extras } from "@/lib/extras";
 import { isPerfectMonth, previousMonthKey } from "@/lib/milestones";
 import { mergeMonthStats } from "@/lib/reports";
 import { challengeOfWeek, challengeProgress, CHALLENGE_TARGETS, familyBossWeeks, previousWeekStart, weekStart } from "@/lib/weekly";
@@ -48,7 +48,26 @@ export function motivationUpdates(extras: Extras, inputs: MotivationInputs): Par
     if (completedSessions === 0) updates.discoveryStart = localDateKey(now);
     else updates.discoverySkipped = true;
   }
+  const known = new Set(extras.brushedDays);
+  const days = history
+    .filter((session) => session.completed && session.timeConfidence !== "approximate")
+    .map(sessionDateKey)
+    .filter((day) => !known.has(day));
+  if (days.length) updates.brushedDays = [...new Set([...extras.brushedDays, ...days])].sort().slice(-MAX_BRUSHED_DAYS);
   const monthStats = mergeMonthStats(extras.monthStats, history, now);
   if (JSON.stringify(monthStats) !== JSON.stringify(extras.monthStats)) updates.monthStats = monthStats;
   return updates;
+}
+
+/**
+ * The family beats the boss together: the win goes in every child's album, also of the ones whose
+ * profile nobody opens that week.
+ */
+export async function shareBossWins(profileIds: readonly string[], wins: readonly string[]): Promise<void> {
+  for (const id of profileIds) {
+    const storage = getExtrasStorage(id);
+    const extras = await storage.load();
+    const bossWins = [...new Set([...extras.bossWins, ...wins])].sort().slice(-MAX_KEYS);
+    if (bossWins.length !== extras.bossWins.length) await storage.save({ ...extras, bossWins });
+  }
 }

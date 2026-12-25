@@ -31,6 +31,9 @@ const EXACT_MESSAGES: Record<string, TranslationKey> = {
     "brush.client.nativeProtocolRequired",
   "Sincronizzazione disponibile solo su iOS e Android":
     "brush.client.syncNativeOnly",
+  "Stato del reset BLE non valido: dimentica e reimposta nuovamente il manico": "brush.client.resetStateInvalid",
+  "Il manico conserva ancora uno storico precedente: esegui prima il reset di fabbrica": "brush.client.resetRequired",
+  "Il contatore BLE non risulta azzerato: esegui prima il reset di fabbrica": "brush.client.resetRequired",
   "Autorizzazione Bluetooth non concessa": "brush.client.permissionDenied",
   "Bluetooth spento: attivalo e riprova": "brush.client.poweredOff",
   "Bluetooth non supportato da questo dispositivo": "brush.client.bluetoothUnsupported",

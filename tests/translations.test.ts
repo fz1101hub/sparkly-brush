@@ -108,8 +108,8 @@ describe("plurali", () => {
     expect(translateDynamic("de", "game.collection.habitatSummary", { items: "1", coins: "1.234" }))
       .toBe("1 Gegenstand · 1.234 Münzen zum Ausgeben");
     // French uses the singular for 0 and 1.
-    expect(translateDynamic("fr", "game.explore.sessionCount", { count: 0 })).toBe("0 session");
-    expect(translateDynamic("fr", "game.explore.sessionCount", { count: "2" })).toBe("2 sessions");
+    expect(translateDynamic("fr", "game.explore.sessionCount", { count: 0 })).toBe("0 séance");
+    expect(translateDynamic("fr", "game.explore.sessionCount", { count: "2" })).toBe("2 séances");
     expect(translateDynamic("es", "game.explore.sessionsUntilZone", { sessions: 1, zone: "Isla" }))
       .toBe("Falta 1 sesión completa para alcanzar Isla.");
   });

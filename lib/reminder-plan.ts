@@ -9,6 +9,14 @@ import { isEvening, isMorning, localDateKey, sameLocalDay } from "@/lib/day-prog
  */
 export const PLANNED_DAYS = 6;
 
+/**
+ * iOS keeps 64 pending notifications for the whole app and silently drops the others: with many
+ * children fewer days are planned for each. A few places stay free for visits and summaries.
+ */
+export function plannedDays(children: number): number {
+  return Math.max(1, Math.min(PLANNED_DAYS, Math.floor(54 / (Math.max(1, children) * 3))));
+}
+
 export type ReminderSlot = "morning" | "evening" | "lastCall";
 export type PlannedReminder = { id: string; slot: ReminderSlot; at: number };
 
@@ -25,7 +33,10 @@ export type DoneToday = { morning: boolean; evening: boolean };
 
 /** Today's completed brushings in the morning and evening windows of the daily missions. */
 export function doneTodayFrom(history: readonly BrushSession[], now: number): DoneToday {
-  const today = history.filter((session) => session.completed && sameLocalDay(session.startedAt, now));
+  const today = history.filter((session) => (
+    // A time the handle could not tell must not silence tonight's reminder.
+    session.completed && session.timeConfidence !== "approximate" && sameLocalDay(session.startedAt, now)
+  ));
   return {
     morning: today.some((session) => isMorning(session.startedAt)),
     evening: today.some((session) => isEvening(session.startedAt)),

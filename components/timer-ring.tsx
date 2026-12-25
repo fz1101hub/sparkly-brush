@@ -85,7 +85,7 @@ export function TimerRing({ elapsed, target, active, size = 230 }: TimerRingProp
       </Text>
       {theme.id === "arcade" ? (
         <Text accessible={false} style={{ color: d.ink, fontFamily: "BrushlingsBody", fontSize: 16, marginTop: 3 }}>
-          {t(active ? "timerRing.remaining" : "timerRing.together")}
+          {t(active ? "timerRing.remaining" : "together.toggle")}
         </Text>
       ) : null}
     </View>

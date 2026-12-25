@@ -198,7 +198,7 @@ export const EPISODES: readonly Episode[] = [
     fr: { title: "Le géant Caramello", parts: [
       "Des nuages descendit un gentil géant en barbe à papa.",
       "« Je suis Caramello. Je souffle le vent parce que je me sens seul. »",
-      "Flarello lui offrit une pomme croquante : « Goûte, c’est doux et c’est bon pour toi. »",
+      "Flarello lui offrit une pomme croquante : « Goûte, c’est sucré et c’est bon pour toi. »",
       "Le géant sourit, et une de ses dents brilla comme de l’or. Était-ce le Sourire d’Or ?",
     ] },
     es: { title: "El gigante Caramelo", parts: [

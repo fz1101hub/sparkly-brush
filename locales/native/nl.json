@@ -2,13 +2,15 @@
   "ios": {
     "CFBundleDisplayName": "Sparkly Brush",
     "NSBluetoothAlwaysUsageDescription": "Sparkly Brush gebruikt Bluetooth om verbinding te maken met je Philips Sonicare for Kids en het poetsen te registreren.",
-    "NSFaceIDUsageDescription": "Sparkly Brush gebruikt Face ID alleen om het oudergedeelte te openen.",
+    "NSFaceIDUsageDescription": "Sparkly Brush gebruikt Face ID alleen om de ouderomgeving te openen.",
     "NSMicrophoneUsageDescription": "Sparkly Brush gebruikt de microfoon alleen als je een bericht voor je kind opneemt.",
-    "NSCameraUsageDescription": "Sparkly Brush gebruikt de camera aan de voorkant alleen als spiegel tijdens het poetsen: er worden geen foto’s gemaakt en niets opgenomen."
+    "NSCameraUsageDescription": "Sparkly Brush gebruikt de camera aan de voorkant alleen als spiegel tijdens het poetsen: er worden geen foto’s gemaakt en niets opgenomen.",
+    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush bewaart de ansichtkaart alleen in je foto’s als je ‘Bewaar afbeelding’ kiest."
   },
   "android": {
     "app_name": "Sparkly Brush",
     "shortcut_brush_short": "Tandenpoetsen",
-    "shortcut_brush_long": "Begin met tandenpoetsen"
+    "shortcut_brush_long": "Begin met tandenpoetsen",
+    "widget_streak_description": "Glimlachreeks en volgende poetsbeurt"
   }
 }

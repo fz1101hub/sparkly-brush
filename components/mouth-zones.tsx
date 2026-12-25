@@ -23,11 +23,14 @@ export function MouthZones({
   isActive,
   size = 215,
   showSteps = false,
+  targetSeconds,
 }: {
   activeZone: number;
   isActive: boolean;
   size?: number;
   showSteps?: boolean;
+  /** The whole session: each zone gets a quarter of what the parent chose. */
+  targetSeconds: number;
 }) {
   const { theme } = useThemeContext();
   const { t } = useI18n();
@@ -97,9 +100,9 @@ export function MouthZones({
           <Text style={{ color: design.ink, fontFamily: "BrushlingsBody", fontSize: 18, lineHeight: 24 }}>
             {isActive
               ? theme.id === "adventure"
-                ? t("mouthZones.brushFor", { seconds: 30 })
+                ? t("mouthZones.brushFor", { seconds: Math.round(targetSeconds / 4) })
                 : t("mouthZones.zoneOf", { zone: zone + 1, total: zones.length })
-              : t("mouthZones.perZone", { seconds: 30 })}
+              : t("mouthZones.perZone", { seconds: Math.round(targetSeconds / 4) })}
           </Text>
         ) : null}
       </View>

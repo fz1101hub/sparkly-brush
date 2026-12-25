@@ -1662,6 +1662,7 @@ export const getBrushStorage = createProfileStore(buildProfileStorage);
 type ProfileStorage = ReturnType<typeof getBrushStorage>;
 export const initializeHistoryStorage: ProfileStorage["initializeHistoryStorage"] = (...args) => getBrushStorage().initializeHistoryStorage(...args);
 export const loadHistoryBundle: ProfileStorage["loadHistoryBundle"] = (...args) => getBrushStorage().loadHistoryBundle(...args);
+export const loadSessionsSince: ProfileStorage["loadSessionsSince"] = (...args) => getBrushStorage().loadSessionsSince(...args);
 export const loadHistory: ProfileStorage["loadHistory"] = (...args) => getBrushStorage().loadHistory(...args);
 export const saveSessionWithLifetime: ProfileStorage["saveSessionWithLifetime"] = (...args) => getBrushStorage().saveSessionWithLifetime(...args);
 export const saveDeviceFallbackWithLifetime: ProfileStorage["saveDeviceFallbackWithLifetime"] = (...args) => getBrushStorage().saveDeviceFallbackWithLifetime(...args);

@@ -141,6 +141,7 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
             {displayEvolution.title}
           </Text>
 
+          {reward.xpEarned > 0 || reward.coinsEarned > 0 ? (
           <View style={styles.rewardRow}>
             <View
               style={[
@@ -174,6 +175,7 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
               </Text>
             </View>
           </View>
+          ) : null}
 
           {discovery ? (
             <View style={[styles.discoveryCard, { backgroundColor: celebration ? "#FFFFFF14" : "#F7F8FC" }]}>

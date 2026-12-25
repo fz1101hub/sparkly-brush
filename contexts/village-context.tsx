@@ -52,13 +52,14 @@ const VillageContext = createContext<VillageContextValue | null>(null);
 export function VillageProvider({ children }: PropsWithChildren) {
   // Captured at mount: a late write after a child switch must stay in this child's records.
   const store = useRef(getVillageStorage());
-  const { history } = useBrush();
+  const { history, demoMode } = useBrush();
   const { locale } = useI18n();
   const today = useCurrentDayTimestamp();
   const [state, setState] = useState<VillageState>(DEFAULT_VILLAGE);
   const [ready, setReady] = useState(false);
   const current = useRef<VillageState>(DEFAULT_VILLAGE);
   const historyRef = useRef(history);
+  const demoRef = useRef(demoMode);
   const writes = useRef<Promise<unknown>>(Promise.resolve());
   // Minute clock for the evening rest (the day timestamp alone does not see bedtime come).
   const [now, setNow] = useState(() => Date.now());
@@ -79,7 +80,10 @@ export function VillageProvider({ children }: PropsWithChildren) {
     historyRef.current = history;
   }, [history]);
 
+  // Simulated brushings give simulated energy: what the demo does to the village is never saved, and
+  // the real one is read again when the demo ends.
   useEffect(() => {
+    demoRef.current = demoMode;
     let active = true;
     void store.current
       .load()
@@ -94,7 +98,7 @@ export function VillageProvider({ children }: PropsWithChildren) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [demoMode]);
 
   /** Writes one change at a time, on the latest state; shown only once saved. */
   const commit = useCallback(<T,>(change: (previous: VillageState) => { next: VillageState; result: T }) => {
@@ -102,7 +106,7 @@ export function VillageProvider({ children }: PropsWithChildren) {
       const { next, result } = change(current.current);
       if (next !== current.current) {
         const normalized = normalizeVillage(next);
-        await store.current.save(normalized);
+        if (!demoRef.current) await store.current.save(normalized);
         current.current = normalized;
         setState(normalized);
       }

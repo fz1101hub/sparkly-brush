@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Switch, TextInput, View, type DimensionValue } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
@@ -13,9 +13,12 @@ import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { CREATURE_EMOJI } from "@/lib/avatar";
+import { getBrushStorage } from "@/lib/brush-storage";
+import type { BrushSession } from "@/lib/brush-types";
 import { localDateKey } from "@/lib/day-progress";
 import { showMessage } from "@/lib/dialogs";
 import { canSharePostcard, sharePostcard } from "@/lib/postcard-capture";
+import { PRIMARY_PROFILE_ID } from "@/lib/profile-scope";
 import { canSharePdf, printHtml, sharePdf, shareTextFile } from "@/lib/print";
 import {
   CERTIFICATE_DAYS,
@@ -32,6 +35,7 @@ import {
   type CertificateId,
   type ReportPeriod,
 } from "@/lib/reports";
+import { requestNotifications } from "@/lib/reminder-platform";
 import { inWeek, weekStart } from "@/lib/weekly";
 
 
@@ -66,6 +70,8 @@ export function ReportsCenter() {
   const [clinic, setClinic] = useState(extras.clinic);
   const postcard = useRef<View>(null);
   const name = family?.active.name ?? "";
+  const profileId = family?.active.id ?? PRIMARY_PROFILE_ID;
+  const [notificationsOff, setNotificationsOff] = useState(false);
   const emoji = CREATURE_EMOJI[selectedId];
   const real = demoMode ? [] : history;
   const fail = () => showMessage(t("common.actionFailedTitle"), t("common.actionFailedMessage"));
@@ -78,8 +84,22 @@ export function ReportsCenter() {
   const months = extras.monthStats.slice(-12);
   const input = [styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }];
 
+  // The report covers up to three months, the live history about two: the rest comes from the archive.
+  const [archive, setArchive] = useState<BrushSession[]>([]);
+  useEffect(() => {
+    let active = true;
+    const from = today - (Math.max(...REPORT_PERIODS) + 1) * 86_400_000;
+    void getBrushStorage(profileId).loadSessionsSince(from).then((sessions) => {
+      if (active) setArchive(sessions);
+    }, () => undefined);
+    return () => {
+      active = false;
+    };
+  }, [history, profileId, today]);
+  const sessions = demoMode ? [] : archive.length ? archive : history;
+
   // The clock of the latest minute: a session saved just now is in the report.
-  const report = () => dentistReport(real, Math.max(now, real[0]?.startedAt ?? 0), period);
+  const report = () => dentistReport(sessions, Math.max(now, real[0]?.startedAt ?? 0), period);
   const reportHtml = () => dentistReportHtml(report(), {
     childName: name,
     clinic: extras.clinic,
@@ -87,6 +107,10 @@ export function ReportsCenter() {
     records: extras.dentalRecords,
     t,
     formatDate: longDate,
+    formatMonth: (key) => {
+      const [year, month] = key.split("-").map(Number);
+      return formatDate(new Date(year, month - 1, 1).getTime(), { month: "long", year: "numeric" });
+    },
   });
 
   return (
@@ -102,9 +126,14 @@ export function ReportsCenter() {
             style={{ minHeight: 44, minWidth: 48 }}
             accessibilityLabel={t("summary.notify")}
             value={extras.weeklySummary}
-            onValueChange={(weeklySummary) => void apply((previous) => ({ ...previous, weeklySummary }))}
+            onValueChange={(weeklySummary) => {
+              void apply((previous) => ({ ...previous, weeklySummary }));
+              if (weeklySummary) void requestNotifications(t("reminders.channel.normal")).then((allowed) => setNotificationsOff(!allowed));
+              else setNotificationsOff(false);
+            }}
           />
         </View>
+        {notificationsOff ? <Text accessibilityLiveRegion="polite" style={[styles.text, { color: colors.error }]}>{t("reminderSettings.permissionOff")}</Text> : null}
       </Card>
 
       <Card testID="month-chart" title={t("chart.title")}>
@@ -155,7 +184,7 @@ export function ReportsCenter() {
               secondary
               icon="picture-as-pdf"
               label={t("print.pdf")}
-              onPress={() => void sharePdf(reportHtml(), `rapporto-${localDateKey(Date.now())}.pdf`, t("report.cardTitle")).catch(fail)}
+              onPress={() => void sharePdf(reportHtml(), `${t("report.fileName")}-${localDateKey(Date.now())}.pdf`, t("report.cardTitle")).catch(fail)}
             />
           ) : null}
           <VillageButton
@@ -163,7 +192,7 @@ export function ReportsCenter() {
             secondary
             icon="table-chart"
             label={t("print.csv")}
-            onPress={() => void shareTextFile(dentistReportCsv(report(), t), `spazzolate-${localDateKey(Date.now())}.csv`, "text/csv", t("report.cardTitle")).catch(fail)}
+            onPress={() => void shareTextFile(dentistReportCsv(report(), t), `${t("report.csvFileName")}-${localDateKey(Date.now())}.csv`, "text/csv", t("report.cardTitle")).catch(fail)}
           />
         </View>
       </Card>

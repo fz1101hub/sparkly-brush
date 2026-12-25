@@ -11,6 +11,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { AppHeader } from "@/components/app-header";
 import { FamilyPicker } from "@/components/family-picker";
 import { ParentGuard } from "@/components/parent-guard";
+import { PrivacyCard } from "@/components/privacy-card";
 import { QuickGuide } from "@/components/quick-guide";
 import { ReminderSettings } from "@/components/reminder-settings";
 import { SessionLengthSettings } from "@/components/session-length-settings";
@@ -268,6 +269,8 @@ export default function SettingsScreen() {
             {t("family.settings.audioNote")}
           </Text>
         </View>
+
+        <PrivacyCard />
       </ScrollView>
       </ParentGuard>
     </ScreenContainer>

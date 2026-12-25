@@ -206,7 +206,7 @@ export function ApprovedSession() {
                 textAlign: "center",
               }}
             >
-              {preReader ? `🪥 ${CREATURE_EMOJI[selected.id]}` : t("session.brushWith", { name })}
+              {preReader ? `😁 ${CREATURE_EMOJI[selected.id]}` : t("session.brushWith", { name })}
             </Text>
           </Pressable>
           <View style={{ width: 24 }} />
@@ -226,6 +226,7 @@ export function ApprovedSession() {
             isActive={brush.isActive}
             size={mouthSize}
             showSteps={showSteps}
+            targetSeconds={brush.activeTarget}
           />
           <SessionExtras ink={d.ink} />
         </View>

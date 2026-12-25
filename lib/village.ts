@@ -189,7 +189,7 @@ export function weekKey(now: number): string {
 /** Completed sessions this week, each one a hit on the plaque boss. */
 export function bossHits(history: readonly BrushSession[], now: number): number {
   const week = weekKey(now);
-  return history.filter((session) => session.completed && weekKey(session.startedAt) === week).length;
+  return history.filter((session) => session.completed && session.timeConfidence !== "approximate" && weekKey(session.startedAt) === week).length;
 }
 
 export function withLostTooth(state: VillageState, id: string, now: number): VillageState {

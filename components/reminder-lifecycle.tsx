@@ -7,6 +7,7 @@ import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
+import { getBrushStorage } from "@/lib/brush-storage";
 import { errorText } from "@/lib/localized-error";
 import { doneTodayFrom } from "@/lib/reminder-plan";
 import { getReminderService, reminderText } from "@/lib/reminders";
@@ -32,15 +33,23 @@ export function ReminderLifecycle() {
   const doneMorning = done.morning;
   const doneEvening = done.evening;
 
+  const children = profiles.length;
+  // Every effect below also runs on a new day or in a new time zone (`today`): only a few days are
+  // planned at a time, and an app left open for a week would otherwise fall silent.
+
   // Also after a language change: the scheduled copy is written in the family language.
   useEffect(() => {
     for (const profile of profiles) {
       if (profile.id === activeId) continue;
-      void getReminderService(profile.id)
-        .reconcile(reminderText(t, profile.name), reminderAdapter)
-        .catch(() => {});
+      void (async () => {
+        // A sibling who already brushed is not reminded, whoever is using the phone now.
+        const sessions = await getBrushStorage(profile.id).loadHistoryBundle().then((bundle) => bundle.recentHistory, () => []);
+        await getReminderService(profile.id).reconcile(
+          reminderText(t, profile.name), reminderAdapter, false, doneTodayFrom(sessions, Date.now()), children,
+        );
+      })().catch(() => {});
     }
-  }, [activeId, locale, profiles, t]);
+  }, [activeId, children, locale, profiles, t, today]);
 
   // The dentist visit of the active child (voce 32): set in the family area or restored.
   const { extras } = useExtras();
@@ -52,8 +61,9 @@ export function ReminderLifecycle() {
     void scheduleDentistReminder(activeId, at, {
       title: t("dentist.notification.title", { name: activeName }),
       body: t("dentist.notification.body", { count: visitNotice ?? 0 }),
+      channel: t("reminders.channel.normal"),
     }).catch(() => {});
-  }, [activeId, activeName, locale, t, visitDay, visitNotice]);
+  }, [activeId, activeName, locale, t, today, visitDay, visitNotice]);
 
   // Weekly summary on Sunday evening (voce 31), only when the parent turned it on.
   const weeklySummary = extras.weeklySummary;
@@ -61,15 +71,16 @@ export function ReminderLifecycle() {
     void scheduleWeeklySummary(activeId, weeklySummary ? nextSummaryAt(Date.now()) : null, {
       title: t("summary.notification.title", { name: activeName }),
       body: t("summary.notification.body"),
+      channel: t("reminders.channel.normal"),
     }).catch(() => {});
-  }, [activeId, activeName, locale, t, weeklySummary]);
+  }, [activeId, activeName, locale, t, today, weeklySummary]);
 
   // The active child's reminders skip what is already brushed today (voce 59).
   useEffect(() => {
     void getReminderService(activeId)
-      .reconcile(reminderText(t, activeName), reminderAdapter, false, { morning: doneMorning, evening: doneEvening })
+      .reconcile(reminderText(t, activeName), reminderAdapter, false, { morning: doneMorning, evening: doneEvening }, children)
       .catch(() => {});
-  }, [activeId, activeName, doneEvening, doneMorning, locale, t]);
+  }, [activeId, activeName, children, doneEvening, doneMorning, locale, t, today]);
 
   useEffect(
     () =>

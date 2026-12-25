@@ -20,6 +20,34 @@ NO_BACKGROUND_SERVICE = {
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
 }
+# Permissions that Android asks the user for (or that Google Play reviews one by one). Only these
+# may be in the APK: a library that adds another one must not slip through unnoticed.
+ASKED_BY_THE_APP = LOCATION | {
+    "android.permission.BLUETOOTH_SCAN",
+    "android.permission.BLUETOOTH_CONNECT",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.CAMERA",
+}
+SENSITIVE = {
+    "com.google.android.gms.permission.AD_ID",
+    *(
+        f"android.permission.{name}"
+        for name in (
+            "ACCEPT_HANDOVER ACCESS_BACKGROUND_LOCATION ACCESS_MEDIA_LOCATION ACCESS_ADSERVICES_AD_ID "
+            "ACCESS_ADSERVICES_ATTRIBUTION ACCESS_ADSERVICES_TOPICS ACTIVITY_RECOGNITION ANSWER_PHONE_CALLS "
+            "BIND_ACCESSIBILITY_SERVICE BLUETOOTH_ADVERTISE BODY_SENSORS BODY_SENSORS_BACKGROUND CALL_PHONE "
+            "GET_ACCOUNTS MANAGE_EXTERNAL_STORAGE NEARBY_WIFI_DEVICES PACKAGE_USAGE_STATS PROCESS_OUTGOING_CALLS "
+            "QUERY_ALL_PACKAGES READ_CALENDAR READ_CALL_LOG READ_CONTACTS READ_EXTERNAL_STORAGE "
+            "READ_MEDIA_AUDIO READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_MEDIA_VISUAL_USER_SELECTED "
+            "READ_PHONE_NUMBERS READ_PHONE_STATE READ_SMS RECEIVE_MMS RECEIVE_SMS RECEIVE_WAP_PUSH "
+            "REQUEST_INSTALL_PACKAGES SEND_SMS SYSTEM_ALERT_WINDOW USE_EXACT_ALARM USE_FULL_SCREEN_INTENT USE_SIP "
+            "UWB_RANGING WRITE_CALENDAR WRITE_CALL_LOG WRITE_CONTACTS WRITE_EXTERNAL_STORAGE"
+        ).split()
+    ),
+}
+# Hardware the app can do without: «required» would hide it from many tablets on Google Play.
+OPTIONAL_HARDWARE = ("bluetooth", "camera", "location", "microphone")
 NEVER_FOR_LOCATION = 0x00010000  # AOSP attrs_manifest.xml: usesPermissionFlags
 
 
@@ -62,8 +90,15 @@ def validate_manifest(path: Path) -> list[str]:
             limit = element.get(f"{ANDROID}maxSdkVersion")
             if limit is None or not limit.isdecimal() or int(limit) > 30:
                 errors.append(f"{name}: deve avere maxSdkVersion <= 30, trovato {limit!r}")
-    if "android.permission.ACCESS_BACKGROUND_LOCATION" in permissions:
-        errors.append("ACCESS_BACKGROUND_LOCATION non utilizzato dall'app")
+    for name in sorted(SENSITIVE - ASKED_BY_THE_APP):
+        if name in permissions:
+            errors.append(f"Permesso sensibile non utilizzato dall'app: {name}")
+    for feature in root.findall("uses-feature"):
+        name = feature.get(f"{ANDROID}name", "")
+        if name.startswith(tuple(f"android.hardware.{part}" for part in OPTIONAL_HARDWARE)) and (
+            feature.get(f"{ANDROID}required", "true") not in {"false", "0", "0x0"}
+        ):
+            errors.append(f"Hardware dichiarato obbligatorio: {name}")
 
     scan = permissions.get("android.permission.BLUETOOTH_SCAN", [])
     scan_flags = [element.get(f"{ANDROID}usesPermissionFlags") for element in scan]

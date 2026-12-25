@@ -31,6 +31,21 @@ class PackagedManifestTests(unittest.TestCase):
     def test_scoped_legacy_location_and_modern_ble_pass(self):
         self.assertEqual(self.check(VALID), [])
 
+    def test_permissions_a_library_may_add_are_rejected(self):
+        for name in ("com.google.android.gms.permission.AD_ID", "android.permission.READ_CONTACTS",
+                     "android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.WRITE_EXTERNAL_STORAGE"):
+            with self.subTest(name=name):
+                xml = VALID.replace("<application />", f'<uses-permission android:name="{name}" /><application />')
+                self.assertTrue(any(name in error for error in self.check(xml)))
+        used = VALID.replace("<application />", '<uses-permission android:name="android.permission.CAMERA" /><application />')
+        self.assertEqual(self.check(used), [])
+
+    def test_hardware_must_be_optional(self):
+        feature = '<uses-feature android:name="android.hardware.camera.autofocus"{} /><application />'
+        self.assertEqual(len(self.check(VALID.replace("<application />", feature.format("")))), 1)
+        optional = feature.format(' android:required="false"')
+        self.assertEqual(self.check(VALID.replace("<application />", optional)), [])
+
     def test_decoded_apk_numeric_never_for_location_passes(self):
         for encoded in ("0x00010000", "65536"):
             with self.subTest(encoded=encoded):

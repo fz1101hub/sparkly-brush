@@ -21,6 +21,36 @@ const isAllowed = (permission: Notifications.NotificationPermissionsStatus) =>
   permission.granted
   || permission.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
 
+async function allowed(ask: boolean): Promise<boolean> {
+  let permission = await Notifications.getPermissionsAsync();
+  if (!isAllowed(permission) && ask && permission.canAskAgain) {
+    permission = await Notifications.requestPermissionsAsync({
+      ios: { allowAlert: true, allowSound: true, allowBadge: false },
+    });
+  }
+  return isAllowed(permission);
+}
+
+/** Android drops a notification whose channel does not exist, and asks permission only once there is one. */
+async function createChannel(name: string): Promise<void> {
+  if (Platform.OS !== "android") return;
+  await Notifications.setNotificationChannelAsync(NORMAL_CHANNEL, {
+    name,
+    importance: Notifications.AndroidImportance.DEFAULT,
+    sound: "default",
+  });
+}
+
+/** For the options outside the daily reminders (dentist visit, weekly summary), when they are turned on. */
+export async function requestNotifications(channel: string): Promise<boolean> {
+  try {
+    await createChannel(channel);
+    return await allowed(true);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * This child's reminders: the daily ones of earlier versions and the dated ones planned since
  * 27 October 2026 (voce 59), all named after the profile.
@@ -43,12 +73,8 @@ export const reminderAdapter: ReminderAdapter = {
       await cancelAll(profileId);
       return;
     }
+    await createChannel(text.channel);
     if (Platform.OS === "android") {
-      await Notifications.setNotificationChannelAsync(NORMAL_CHANNEL, {
-        name: text.channel,
-        importance: Notifications.AndroidImportance.DEFAULT,
-        sound: "default",
-      });
       await Notifications.setNotificationChannelAsync(QUIET_CHANNEL, {
         name: text.quietChannel,
         importance: Notifications.AndroidImportance.LOW,
@@ -56,13 +82,7 @@ export const reminderAdapter: ReminderAdapter = {
         enableVibrate: false,
       });
     }
-    let permission = await Notifications.getPermissionsAsync();
-    if (!isAllowed(permission) && requestPermission && permission.canAskAgain) {
-      permission = await Notifications.requestPermissionsAsync({
-        ios: { allowAlert: true, allowSound: true, allowBadge: false },
-      });
-    }
-    if (!isAllowed(permission)) {
+    if (!(await allowed(requestPermission))) {
       await cancelAll(profileId);
       throw new LocalizedError("reminders.error.permissionDenied");
     }
@@ -118,12 +138,13 @@ export function subscribeReminderTap(
 export async function scheduleDentistReminder(
   profileId: string,
   at: number | null,
-  text: { title: string; body: string },
+  text: { title: string; body: string; channel: string },
 ): Promise<void> {
   const identifier = `brushlings-dentist-${profileId}`;
   await Notifications.cancelScheduledNotificationAsync(identifier).catch(() => undefined);
   if (at === null || at <= Date.now()) return;
-  if (!isAllowed(await Notifications.getPermissionsAsync())) return;
+  if (!(await allowed(false))) return;
+  await createChannel(text.channel);
   await Notifications.scheduleNotificationAsync({
     identifier,
     content: { title: text.title, body: text.body, data: { brushlingsProfile: profileId, quiet: false } },
@@ -135,12 +156,13 @@ export async function scheduleDentistReminder(
 export async function scheduleWeeklySummary(
   profileId: string,
   at: number | null,
-  text: { title: string; body: string },
+  text: { title: string; body: string; channel: string },
 ): Promise<void> {
   const identifier = `brushlings-weekly-${profileId}`;
   await Notifications.cancelScheduledNotificationAsync(identifier).catch(() => undefined);
   if (at === null || at <= Date.now()) return;
-  if (!isAllowed(await Notifications.getPermissionsAsync())) return;
+  if (!(await allowed(false))) return;
+  await createChannel(text.channel);
   await Notifications.scheduleNotificationAsync({
     identifier,
     content: { title: text.title, body: text.body, data: { brushlingsProfile: profileId, quiet: false } },

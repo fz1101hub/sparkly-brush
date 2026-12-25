@@ -85,7 +85,7 @@ export function FamilyBossCard() {
   return (
     <View testID="family-boss" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.row}>
-        <Text accessible={false} style={styles.emoji}>{week.defeated ? "🏆" : "🦠"}</Text>
+        <Text accessible={false} style={styles.emoji}>{week.defeated ? "🏆" : "👾"}</Text>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground, flex: 1 }]}>{t("boss.title")}</Text>
       </View>
       <Text style={[styles.text, { color: colors.muted }]}>{t("boss.text")}</Text>

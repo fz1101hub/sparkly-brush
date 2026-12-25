@@ -1,7 +1,7 @@
 import "@/global.css";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import { ActivityIndicator, BackHandler, Platform, StyleSheet, Text, View } from "react-native";
@@ -35,7 +35,7 @@ import { MotivationTracker } from "@/components/motivation-tracker";
 import { SessionNarrator } from "@/components/session-companion";
 import { ReminderLifecycle } from "@/components/reminder-lifecycle";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { isRestoreOperationActive, subscribeRestoreOperation } from "@/lib/history-operation";
+import { useRestoreActive } from "@/hooks/use-restore-active";
 
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -51,11 +51,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps) {
 
 function RestoreOperationOverlay() {
   const { t } = useI18n();
-  const active = useSyncExternalStore(
-    subscribeRestoreOperation,
-    isRestoreOperationActive,
-    isRestoreOperationActive,
-  );
+  const active = useRestoreActive();
 
   useEffect(() => {
     if (!active || Platform.OS === "web") return;
