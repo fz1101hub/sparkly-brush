@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { BrushlingAvatar } from "@/components/brushling-avatar";
@@ -29,6 +30,8 @@ export default function LibraryScreen() {
     setStory(next);
     setPage(0);
   };
+  // Tabs stay mounted: leaving the library, the story stops being read.
+  useFocusEffect(useCallback(() => stopSpeaking, []));
   const close = () => {
     stopSpeaking();
     setStory(null);

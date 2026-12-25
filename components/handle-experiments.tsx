@@ -72,7 +72,7 @@ export function ZoneTracker() {
     }
     if (seen.current) {
       const total = seconds.current;
-      void apply((current) => ({ ...current, zoneSeconds: { day: localDateKey(Date.now()), seconds: [0, 1, 2, 3].map((zone) => total[zone] ?? 0) } }));
+      void apply((current) => ({ ...current, zoneSeconds: { day: localDateKey(Date.now()), seconds: [0, 1, 2, 3].map((zone) => total[zone] ?? 0) } })).catch(() => undefined);
     }
     seconds.current = [];
     last.current = null;

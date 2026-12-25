@@ -1014,8 +1014,7 @@ export const pl = {
   "family.parent.rewardsTitle": "Nagrody rodzinne",
   "family.parent.rewardsDescription":
     "Twórz prawdziwe nagrody wybrane przez rodzica. Aplikacja tylko śledzi postępy; obietnica pozostaje sprawą rodzinną.",
-  "family.parent.rewardsLifetimeNote":
-    "Cele obejmują całą zarejestrowaną historię (w przypadku serii – najlepszą serię w historii). Nowo dodana nagroda może odblokować się od razu.",
+  "family.parent.rewardsLifetimeNote": "Liczenie zaczyna się od utworzenia nagrody: wcześniejsze szczotkowania się nie liczą.",
   "family.parent.newReward": "NOWA NAGRODA",
   "family.parent.rewardNameLabel": "Nazwa nagrody",
   "family.parent.rewardNamePlaceholder": "Na przykład wybór dzisiejszego filmu",
@@ -1588,7 +1587,7 @@ export const pl = {
   "reminders.notification.lastCallBody": "Wieczorne szczotkowanie wciąż czeka: dwie minuty i do łóżka.",
   "reminderSettings.lastCall": "Delikatne ostatnie przypomnienie",
   "reminderSettings.lastCallTime": "Godzina ostatniego przypomnienia",
-  "reminderSettings.lastCallNote": "Spełnione przypomnienia są pomijane: jeśli zęby są już umyte, przypomnienie na ten dzień nie przychodzi. Ostatnie przypomnienie przychodzi tylko wtedy, gdy brakuje wieczornego szczotkowania. Przypomnienia są planowane na kilka najbliższych dni i odnawiane przy każdym otwarciu aplikacji.",
+  "reminderSettings.lastCallNote": "Spełnione przypomnienia są pomijane: jeśli zęby są już umyte, przypomnienie na ten dzień nie przychodzi. Ostatnie przypomnienie przychodzi tylko wtedy, gdy brakuje wieczornego szczotkowania. Przypomnienia odnawiają się przy każdym otwarciu aplikacji: jeśli nie otworzysz jej przez około dwa tygodnie, ustaną, a przy wielu dzieciach wcześniej.",
   "goodnight.title": "{name} mówi dobranoc!",
   "goodnight.line1": "Czyste ząbki, słodkie sny. Do zobaczenia rano!",
   "goodnight.line2": "Teraz już bez jedzenia: tylko trochę wody, a potem do łóżka.",
@@ -2094,7 +2093,11 @@ export const pl = {
   "privacy.title": "Prywatność",
   "privacy.data": "Mycia, nagrody, ustawienia i notatki zostają w tym telefonie. Bez konta, bez serwera, bez reklam, bez statystyk: twórcy aplikacji nie otrzymują niczego.",
   "privacy.permissions": "Bluetooth służy tylko do szczoteczki, mikrofon tylko do nagrania wiadomości rodzica, a aparat tylko jako lusterko: nie robi zdjęć i niczego nie nagrywa. Powiadomienia wysyła sam telefon.",
-  "privacy.sharing": "Kopie zapasowe, raporty i pocztówki opuszczają telefon tylko wtedy, gdy je udostępnisz lub wybierzesz folder na automatyczną kopię.",
+  "privacy.sharing": "Kopie zapasowe, raporty i pocztówki opuszczają telefon tylko wtedy, gdy je udostępnisz lub wybierzesz folder na automatyczną kopię. Pliki nie są chronione hasłem: kto je otrzyma, może je odczytać.",
   "privacy.phoneBackup": "Jeśli w tym telefonie jest włączona kopia zapasowa Google lub iCloud, obejmuje też dane tej aplikacji: ustawisz to w ustawieniach telefonu.",
   "privacy.delete": "Aby usunąć wszystko, użyj „{action}” na tej stronie albo odinstaluj aplikację.",
+  "booklet.removeTitle": "Usunąć z książeczki?",
+  "booklet.removeMessage": "Wpis i jego notatka zostaną usunięte. Tego nie można cofnąć.",
+  "voiceMessage.deleteTitle": "Usunąć wiadomość?",
+  "voiceMessage.deleteMessage": "Nagranie zostanie usunięte z tego telefonu. Tego nie można cofnąć.",
 } as const satisfies TranslationCatalog;

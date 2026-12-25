@@ -32,15 +32,17 @@ const SELECTED_INK: Partial<Record<AppThemeId, string>> = {
 
 /** The approved four-destination bar (from PR #10); it hides while a session runs on Today. */
 export function ApprovedTabBar({ state, navigation }: BottomTabBarProps) {
-  const { theme } = useThemeContext();
+  const { theme, colors } = useThemeContext();
   const { isActive } = useBrush();
   const { t } = useI18n();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const activeRoute = state.routes[state.index].name;
   const d = APPROVED_DESIGN[theme.id];
   if (isActive && activeRoute === "index") return null;
   return (
+    // Behind the rounded corners the page goes on: the navigator's own background is always light.
+    <View style={{ backgroundColor: colors.background }}>
     <View
       accessibilityRole="tablist"
       style={{
@@ -102,7 +104,8 @@ export function ApprovedTabBar({ state, navigation }: BottomTabBarProps) {
               style={{
                 color,
                 fontFamily: "BrushlingsBody",
-                fontSize: 14,
+                // On the narrowest phones the longest name («Belohnungen») would break in two.
+                fontSize: width < 360 ? 12 : 14,
                 lineHeight: 20,
                 maxWidth: "100%",
                 flexShrink: 1,
@@ -114,6 +117,7 @@ export function ApprovedTabBar({ state, navigation }: BottomTabBarProps) {
           </Pressable>
         );
       })}
+    </View>
     </View>
   );
 }

@@ -27,6 +27,8 @@ vi.mock("react-native", async () => {
     };
   return {
     View: host("View"),
+    ScrollView: host("ScrollView"),
+    KeyboardAvoidingView: host("KeyboardAvoidingView"),
     Text: host("Text"),
     Pressable: host("Pressable"),
     Modal: host("Modal"),

@@ -1,6 +1,6 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useCallback, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 
 import { AppHeader } from "@/components/app-header";
 import { ApprovedHome } from "@/components/approved-home";
@@ -35,8 +35,12 @@ export default function TodayScreen() {
   const { profileReady, hasChosenStarter } = useBrushling();
   // «Buonanotte di 30 secondi» (voce 22): after closing the reward of an evening brushing.
   const [goodnight, setGoodnight] = useState(false);
+  const opening = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(opening.current), []);
   const rewardClosed = useCallback((completed: boolean) => {
-    if (completed && isEvening(Date.now())) setGoodnight(true);
+    if (!completed || !isEvening(Date.now())) return;
+    // iOS does not present a modal while another is still fading out.
+    opening.current = setTimeout(() => setGoodnight(true), Platform.OS === "ios" ? 600 : 0);
   }, []);
   const closeGoodnight = useCallback(() => setGoodnight(false), []);
 

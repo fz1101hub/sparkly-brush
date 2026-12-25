@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import { DesignText as Text } from "@/components/design-text";
 import { SessionCompanion } from "@/components/session-companion";
 import { SessionMirror } from "@/components/session-mirror";
 import { useBrush } from "@/contexts/brush-context";
@@ -22,8 +23,9 @@ function clock(seconds: number): string {
  * Under the mouth zones while brushing: the surface of the zone to brush now (voce 55: outside,
  * inside, on top, a third of the zone each) and «Spazziamo insieme» (voce 27), the grown-up's
  * own countdown next to the child's, and the mirror (voce 76) when the parent turned it on.
+ * `ink` and `paper` are the session's text and background: light on dark in the dark themes.
  */
-export function SessionExtras({ ink }: { ink: string }) {
+export function SessionExtras({ ink, paper }: { ink: string; paper: string }) {
   const runAction = useAsyncAction();
   const { t } = useI18n();
   const brush = useBrush();
@@ -45,7 +47,7 @@ export function SessionExtras({ ink }: { ink: string }) {
           const active = surface === current;
           return (
             <View key={surface} style={[styles.chip, { borderColor: ink, backgroundColor: active ? ink : "transparent" }]}>
-              <Text style={[styles.chipText, { color: active ? "#FFFFFF" : ink }]}>
+              <Text style={[styles.chipText, { color: active ? paper : ink }]}>
                 {extras.preReader ? SURFACE_ICONS[surface] : t(`surface.${surface}` as TranslationKey)}
               </Text>
             </View>

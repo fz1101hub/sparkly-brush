@@ -68,10 +68,18 @@ export default function ToothNamesScreen() {
     if (flipBack.current) clearTimeout(flipBack.current);
   }, []);
 
+  const paying = useRef(false);
+  /** A second tap while the first is being paid would spend the energy of another game. */
   const pay = async () => {
-    const paid = await village.spendEnergy();
-    setNoEnergy(!paid);
-    return paid;
+    if (paying.current) return false;
+    paying.current = true;
+    try {
+      const paid = await village.spendEnergy();
+      setNoEnergy(!paid);
+      return paid;
+    } finally {
+      paying.current = false;
+    }
   };
 
   const startFind = async () => {

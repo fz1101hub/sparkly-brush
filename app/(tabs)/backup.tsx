@@ -448,7 +448,7 @@ export default function BackupScreen() {
             onPress={goBack}
             style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
           >
-            <MaterialIcons name="arrow-back" size={22} color={colors.foreground} />
+            <MaterialIcons name="arrow-back" size={22} color={LIGHT_CARD_FOREGROUND} />
           </Pressable>
           <View style={styles.headerWrap}>
             <AppHeader

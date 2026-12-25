@@ -360,7 +360,6 @@ export default function CollectionScreen() {
                     styles.tagline,
                     { color: unlocked ? LIGHT_CARD_MUTED : colors.muted },
                   ]}
-                  numberOfLines={3}
                 >
                   {nextEvolution
                     ? t("game.collection.nextEvolution", {
@@ -402,7 +401,7 @@ export default function CollectionScreen() {
                   <Text
                     style={[
                       styles.selectButtonText,
-                      { color: isSelected ? "#FFFFFF" : colors.foreground },
+                      { color: isSelected ? "#FFFFFF" : unlocked ? colors.foreground : LIGHT_CARD_FOREGROUND },
                     ]}
                   >
                     {buttonLabel}
@@ -422,9 +421,9 @@ export default function CollectionScreen() {
           <MaterialIcons
             name="tips-and-updates"
             size={22}
-            color={colors.primary}
+            color={readableAccent("#2457D6")}
           />
-          <Text style={[styles.tipText, { color: colors.foreground }]}>
+          <Text style={[styles.tipText, { color: LIGHT_CARD_FOREGROUND }]}>
             {t("game.collection.tip")}
           </Text>
         </View>

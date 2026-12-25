@@ -95,9 +95,14 @@ export default function HardwareTestScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const saveRevisionRef = useRef(0);
+  const readFailedRef = useRef(false);
 
   const persistRun = useCallback(
     (next: HardwareValidationRun) => {
+      if (readFailedRef.current) {
+        setPersistenceError(t("hardware.loadFailed"));
+        return;
+      }
       const revision = saveRevisionRef.current + 1;
       saveRevisionRef.current = revision;
       setSaving(true);
@@ -126,8 +131,9 @@ export default function HardwareTestScreen() {
       })
       .catch(() => {
         if (!active) return;
-        const fallback = newRun();
-        setRun(fallback);
+        // Shown empty but not saved over the test already done, which could not be read this time.
+        readFailedRef.current = true;
+        setRun(newRun());
         setPersistenceError(t("hardware.loadFailed"));
       });
     return () => {
@@ -245,7 +251,7 @@ export default function HardwareTestScreen() {
               },
             ]}
           >
-            <Text style={styles.testNumberText}>{index + 1}</Text>
+            <Text style={[styles.testNumberText, { color: result.status === "passed" ? "#FFFFFF" : colors.primaryText }]}>{index + 1}</Text>
           </View>
           <View style={styles.testTitleWrap}>
             <Text style={[styles.testTitle, { color: colors.foreground }]}>
@@ -593,7 +599,6 @@ function Snapshot({ label, value }: { label: string; value: string }) {
         {label}
       </Text>
       <Text
-        numberOfLines={1}
         style={[styles.snapshotValue, { color: colors.foreground }]}
       >
         {value}

@@ -8,7 +8,9 @@ import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
+import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useColors } from "@/hooks/use-colors";
+import { confirmDestructive } from "@/lib/dialogs";
 import { localDateKey } from "@/lib/day-progress";
 import { DENTAL_RECORD_KINDS, MAX_DENTAL_NOTE, type DentalRecordKind } from "@/lib/extras";
 
@@ -33,7 +35,10 @@ export function DentalBooklet() {
   const { extras, apply } = useExtras();
   const { state } = useVillage();
   const [kind, setKind] = useState<DentalRecordKind>("visit");
-  const [day, setDay] = useState(() => localDateKey(Date.now()));
+  const today = localDateKey(useCurrentDayTimestamp());
+  const [typedDay, setDay] = useState<string | null>(null);
+  const day = typedDay ?? today;
+  const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const input = [styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }];
@@ -46,8 +51,12 @@ export function DentalBooklet() {
       return;
     }
     setError(null);
+    setSaving(true);
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    runAction(apply((previous) => ({ ...previous, dentalRecords: [...previous.dentalRecords, { id, kind, day: clean, note: note.trim() }] })).then(() => setNote("")));
+    runAction(apply((previous) => ({ ...previous, dentalRecords: [...previous.dentalRecords, { id, kind, day: clean, note: note.trim() }] })).then(() => {
+      setNote("");
+      setDay(null);
+    }).finally(() => setSaving(false)));
   };
 
   return (
@@ -93,7 +102,7 @@ export function DentalBooklet() {
           style={[input, styles.multiline]}
         />
         {error ? <Text testID="booklet-error" accessibilityLiveRegion="polite" style={[styles.text, { color: "#BE2D4C" }]}>{error}</Text> : null}
-        <VillageButton testID="booklet-save" icon="add" label={t("booklet.save")} onPress={add} />
+        <VillageButton testID="booklet-save" icon="add" label={t("booklet.save")} disabled={saving} onPress={add} />
       </View>
       {records.length ? records.map((record) => (
         <View key={record.id} testID={`booklet-record-${record.id}`} style={[styles.record, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -107,7 +116,13 @@ export function DentalBooklet() {
             testID="booklet-remove"
             accessibilityRole="button"
             accessibilityLabel={t("booklet.remove")}
-            onPress={() => runAction(apply((previous) => ({ ...previous, dentalRecords: previous.dentalRecords.filter((item) => item.id !== record.id) })))}
+            onPress={() => confirmDestructive({
+              title: t("booklet.removeTitle"),
+              message: t("booklet.removeMessage"),
+              cancelLabel: t("common.cancel"),
+              confirmLabel: t("booklet.remove"),
+              onConfirm: () => runAction(apply((previous) => ({ ...previous, dentalRecords: previous.dentalRecords.filter((item) => item.id !== record.id) }))),
+            })}
             style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
           >
             <MaterialIcons accessible={false} name="delete-outline" size={22} color="#B33A55" />

@@ -555,15 +555,15 @@ export default function DeviceScreen() {
                   {t("device.hardwareEyebrow")}
                 </Text>
                 <Text
-                  style={[styles.hardwareTitle, { color: colors.foreground }]}
+                  style={[styles.hardwareTitle, { color: LIGHT_CARD_FOREGROUND }]}
                 >
                   {t("device.hardwareTitle")}
                 </Text>
-                <Text style={[styles.hardwareText, { color: colors.muted }]}>
+                <Text style={[styles.hardwareText, { color: LIGHT_CARD_MUTED }]}>
                   {t("device.hardwareDescription")}
                 </Text>
               </View>
-              <MaterialIcons name="chevron-right" size={24} color={colors.muted} />
+              <MaterialIcons name="chevron-right" size={24} color={LIGHT_CARD_MUTED} />
             </Pressable>
             <Pressable
               testID="device-backup"
@@ -584,19 +584,19 @@ export default function DeviceScreen() {
                   {t("device.backupEyebrow")}
                 </Text>
                 <Text
-                  style={[styles.backupTitle, { color: colors.foreground }]}
+                  style={[styles.backupTitle, { color: LIGHT_CARD_FOREGROUND }]}
                 >
                   {t("device.backupTitle")}
                 </Text>
-                <Text style={[styles.backupText, { color: colors.muted }]}>
+                <Text style={[styles.backupText, { color: LIGHT_CARD_MUTED }]}>
                   {t("device.backupDescription")}
                 </Text>
               </View>
-              <MaterialIcons name="chevron-right" size={24} color={colors.muted} />
+              <MaterialIcons name="chevron-right" size={24} color={LIGHT_CARD_MUTED} />
             </Pressable>
 
             <View style={styles.diagnosticHeading}>
-              <View>
+              <View style={{ flex: 1 }}>
                 <Text
                   style={[styles.sectionTitle, { color: colors.foreground }]}
                 >
@@ -758,7 +758,7 @@ const styles = StyleSheet.create({
   hardwareCard: { borderWidth: 1, borderRadius: 21, padding: 13, flexDirection: "row", alignItems: "center", gap: 10 },
   hardwareIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: "#FFFFFFAA", alignItems: "center", justifyContent: "center" },
   hardwareCopy: { flex: 1 },
-  hardwareEyebrow: { color: "#14845B", fontSize: 9, lineHeight: 13, fontWeight: "900", letterSpacing: 0.8 },
+  hardwareEyebrow: { color: "#0F6B49", fontSize: 9, lineHeight: 13, fontWeight: "900", letterSpacing: 0.8 },
   hardwareTitle: { fontSize: 14, lineHeight: 19, fontWeight: "900" },
   hardwareText: { fontSize: 10, lineHeight: 15, marginTop: 2 },
   diagnosticHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
   sectionSubtitle: { fontSize: 11, lineHeight: 16, marginTop: 1 },
   liveBadge: { borderRadius: 99, backgroundColor: "#E1F7EF", flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 6 },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#11845B" },
-  liveText: { color: "#11845B", fontSize: 9, fontWeight: "900", letterSpacing: 0.8 },
+  liveText: { color: "#0F6B49", fontSize: 9, fontWeight: "900", letterSpacing: 0.8 },
   logRow: { flexDirection: "row", gap: 10, paddingVertical: 11, paddingHorizontal: 4 },
   logDot: { width: 8, height: 8, borderRadius: 4, marginTop: 5 },
   logCopy: { flex: 1 },

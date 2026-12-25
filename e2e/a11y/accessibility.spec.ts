@@ -285,6 +285,12 @@ test.describe("WCAG automatic audit of the six themes", () => {
       await page.getByTestId("family-nav-device").click();
       await expect(page.getByTestId("device-screen")).toBeVisible();
       await scan(page, testInfo, `${themeId}-device`);
+      // Screens with light cards on the theme's own background, where dark themes went wrong.
+      for (const route of ["explore", "missions", "habitat", "history", "backup", "hardware-test"]) {
+        await page.goto(`/${route}`);
+        await page.waitForTimeout(500);
+        await scan(page, testInfo, `${themeId}-${route}`);
+      }
     });
   }
 });

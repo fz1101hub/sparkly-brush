@@ -11,6 +11,7 @@ import { useSessionKeepAwake } from "@/hooks/use-session-keep-awake";
 import type { BrushSession } from "@/lib/brush-types";
 import { getBrushStorage } from "@/lib/brush-storage";
 import { manualTargetFor } from "@/lib/manual-session-storage";
+import { ZONE_KEYS } from "@/lib/session-tips";
 
 const ZONES = ["↗️", "↖️", "↙️", "↘️"];
 
@@ -129,7 +130,9 @@ export function SiblingsTogether() {
         <View testID="siblings-timer" style={[styles.timer, { borderColor: colors.border }]}>
           <SessionKeepAwake />
           <Text accessible={false} style={styles.zone}>{ZONES[zone]}</Text>
-          <Text accessibilityLiveRegion="polite" style={[styles.clock, { color: colors.foreground }]}>
+          {/* The zone is read when it changes; a clock read every second would cover everything else. */}
+          <Text testID="siblings-zone" accessibilityLiveRegion="polite" style={[styles.text, { color: colors.foreground }]}>{t("home.timer.activeZonePrompt", { zone: t(ZONE_KEYS[zone]) })}</Text>
+          <Text style={[styles.clock, { color: colors.foreground }]}>
             {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}
           </Text>
           {paused ? (

@@ -45,7 +45,7 @@ function CareStep({ seconds, timed }: { seconds: number; timed: boolean }) {
   }, [timed]);
   if (!timed) return null;
   return (
-    <Text testID="braces-step-timer" accessibilityLiveRegion="polite" style={[styles.timer, { color: colors.foreground }]}>
+    <Text testID="braces-step-timer" accessibilityLiveRegion={left > 0 ? "none" : "polite"} style={[styles.timer, { color: colors.foreground }]}>
       {left > 0 ? t("braces.secondsLeft", { seconds: left }) : t("braces.timeUp")}
     </Text>
   );

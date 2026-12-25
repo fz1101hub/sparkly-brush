@@ -53,11 +53,15 @@ describe("ParentRewardsProvider", () => {
     });
     expect(current.definitions[0].title).toHaveLength(MAX_PARENT_REWARD_TITLE_LENGTH);
 
-    for (let index = 1; index <= MAX_PARENT_REWARDS; index += 1) {
+    for (let index = 1; index < MAX_PARENT_REWARDS; index += 1) {
       await act(async () => {
         await current.addReward(`Premio ${index}`, "completed-sessions", 5);
       });
     }
+    // Told to the caller, so that a goal proposed by the child is not dropped in silence.
+    await act(async () => {
+      await expect(current.addReward("Uno di troppo", "completed-sessions", 5)).rejects.toThrow();
+    });
     expect(current.definitions).toHaveLength(MAX_PARENT_REWARDS);
     expect(JSON.parse(memory.get("sparkly-brush.parent-rewards.v1") ?? "[]")).toHaveLength(MAX_PARENT_REWARDS);
     await act(async () => renderer.unmount());

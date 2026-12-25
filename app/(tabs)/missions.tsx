@@ -124,7 +124,7 @@ export default function MissionsScreen() {
                   <MaterialIcons
                     name={mission.icon}
                     size={25}
-                    color={mission.completed ? "#FFFFFF" : colors.primary}
+                    color={mission.completed ? "#0B3B28" : "#2457D6"}
                   />
                 </View>
                 <View style={styles.missionCopy}>
@@ -220,7 +220,7 @@ export default function MissionsScreen() {
             <MaterialIcons
               name={today.allCompleted ? "card-giftcard" : "lock"}
               size={29}
-              color="#FFFFFF"
+              color={today.allCompleted ? "#5C4300" : LIGHT_CARD_MUTED}
             />
           </View>
           <View style={styles.chestCopy}>
@@ -245,7 +245,7 @@ export default function MissionsScreen() {
           </View>
         </View>
         <View style={styles.sectionHeading}>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               {t("game.missions.achievements")}
             </Text>
@@ -378,7 +378,7 @@ export default function MissionsScreen() {
             pressed && styles.pressed,
           ]}
         >
-          <MaterialIcons name="stars" size={27} color="#B98A00" />
+          <MaterialIcons name="stars" size={27} color="#8A6900" />
           <View style={styles.walletCopy}>
             <Text
               style={[styles.walletTitle, { color: LIGHT_CARD_FOREGROUND }]}

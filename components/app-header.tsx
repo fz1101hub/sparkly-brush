@@ -40,7 +40,7 @@ export function AppHeader({ eyebrow, title, connected }: { eyebrow: string; titl
           justifyContent: "center",
         }}
       >
-        <MaterialIcons name={isConnected ? "bluetooth-connected" : "electric-bolt"} size={28} color={isConnected ? colors.success : colors.primary} />
+        <MaterialIcons name={isConnected ? "bluetooth-connected" : "electric-bolt"} size={28} color={isConnected ? "#136B4D" : "#2457D6"} />
       </View>
     </View>
   );

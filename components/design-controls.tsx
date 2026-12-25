@@ -249,7 +249,8 @@ export function RoutinePills({
           ) : null}
           <Text
             style={{
-              color: underwater ? (complete ? "#FFFFFF" : "#073449") : d.ink,
+              // The done half is a light panel also in the starry theme, whose ink is light.
+              color: underwater ? (complete ? "#FFFFFF" : "#073449") : complete && theme.id === "cosmos" ? "#33213F" : d.ink,
               fontFamily: "BrushlingsBody",
               fontSize: 18,
             }}
@@ -264,7 +265,7 @@ export function RoutinePills({
                   ? "#A9FFE8"
                   : "#073449"
                 : complete
-                  ? "#087F87"
+                  ? theme.id === "arcade" ? "#89E2C3" : "#07676E"
                   : d.ink,
               fontFamily: "BrushlingsBlack",
               fontSize: 20,

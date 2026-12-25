@@ -69,7 +69,7 @@ export default function RewardsScreen() {
             { backgroundColor: "#FFF8E8", borderColor: "#F2D588" },
           ]}
         >
-          <MaterialIcons name="stars" size={34} color="#B98A00" />
+          <MaterialIcons name="stars" size={34} color="#8A6900" />
           <View style={styles.heroCopy}>
             <Text style={[styles.heroTitle, { color: LIGHT_CARD_FOREGROUND }]}>
               {t("game.rewards.completedAdventures", {

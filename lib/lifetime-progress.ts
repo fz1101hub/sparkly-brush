@@ -937,14 +937,12 @@ export function computeLifetimeProgressRewardDelta(
   const beforeAchievements = computeAchievementsFromMetrics(achievementMetrics(event.before));
   const afterAchievements = computeAchievementsFromMetrics(achievementMetrics(event.after));
 
-  const missionTitles = afterDay.missions
+  const missions = afterDay.missions
     .filter((mission) => mission.completed)
-    .filter((mission) => !beforeDay.missions.find((item) => item.id === mission.id)?.completed)
-    .map((mission) => mission.title);
-  const achievementTitles = afterAchievements
+    .filter((mission) => !beforeDay.missions.find((item) => item.id === mission.id)?.completed);
+  const achievements = afterAchievements
     .filter((achievement) => achievement.unlocked)
-    .filter((achievement) => !beforeAchievements.find((item) => item.id === achievement.id)?.unlocked)
-    .map((achievement) => achievement.title);
+    .filter((achievement) => !beforeAchievements.find((item) => item.id === achievement.id)?.unlocked);
   const beforeAchievementCoins = beforeAchievements
     .filter((achievement) => achievement.unlocked)
     .reduce((total, achievement) => total + achievement.rewardCoins, 0);
@@ -955,8 +953,10 @@ export function computeLifetimeProgressRewardDelta(
   const dailyBonusCoins = Math.max(0, event.after.dailyBonusCoins - event.before.dailyBonusCoins);
   const achievementBonusCoins = Math.max(0, afterAchievementCoins - beforeAchievementCoins);
   return {
-    missionTitles,
-    achievementTitles,
+    missionIds: missions.map((mission) => mission.id),
+    achievementIds: achievements.map((achievement) => achievement.id),
+    missionTitles: missions.map((mission) => mission.title),
+    achievementTitles: achievements.map((achievement) => achievement.title),
     dailyBonusCoins,
     achievementBonusCoins,
     chestUnlocked: afterDay.allCompleted && !beforeDay.allCompleted,

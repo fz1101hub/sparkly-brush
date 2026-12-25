@@ -155,7 +155,7 @@ export default function ExploreScreen() {
           ]}
         >
           <View style={styles.inventoryIcon}>
-            <MaterialIcons name="card-giftcard" size={28} color="#B98A00" />
+            <MaterialIcons name="card-giftcard" size={28} color="#8A6900" />
           </View>
           <View style={styles.inventoryCopy}>
             <Text style={[styles.inventoryEyebrow, { color: GOLD_TEXT }]}>
@@ -357,7 +357,7 @@ export default function ExploreScreen() {
                         name={egg.found ? "radio-button-unchecked" : "lock"}
                         size={45}
                         color={
-                          egg.found ? readableAccent(egg.accent) : "#858C9B"
+                          egg.found ? readableAccent(egg.accent) : LIGHT_CARD_MUTED
                         }
                       />
                     </View>
@@ -429,7 +429,7 @@ export default function ExploreScreen() {
             { backgroundColor: "#FFF8E8", borderColor: "#F2D588" },
           ]}
         >
-          <MaterialIcons name="card-giftcard" size={25} color="#B98A00" />
+          <MaterialIcons name="card-giftcard" size={25} color="#8A6900" />
           <View style={styles.futureCopy}>
             <Text
               style={[styles.futureTitle, { color: LIGHT_CARD_FOREGROUND }]}

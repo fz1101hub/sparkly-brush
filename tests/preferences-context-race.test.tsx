@@ -67,18 +67,18 @@ describe("PreferencesProvider hydration race", () => {
     });
     expect(ready).toBe(false);
 
-    await act(async () => chooseEnglish());
-    expect(current.language).toBe("en");
-
+    // The choice waits for the saved settings: it is added to them, not to the defaults.
     await act(async () => {
-      resolveLoad(mocks.defaults);
-      await Promise.resolve();
+      const chosen = chooseEnglish();
+      resolveLoad({ ...mocks.defaults, onboardingCompleted: true });
+      await chosen;
     });
 
     expect(ready).toBe(true);
-    expect(current.language).toBe("en");
+    expect(current).toMatchObject({ language: "en", onboardingCompleted: true });
     expect(mocks.save).toHaveBeenCalledWith({
       ...mocks.defaults,
+      onboardingCompleted: true,
       language: "en",
     });
     await act(async () => renderer.unmount());

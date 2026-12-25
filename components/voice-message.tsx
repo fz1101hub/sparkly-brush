@@ -8,8 +8,10 @@ import { VoiceRecorder } from "@/components/voice-recorder";
 import { useExtras } from "@/contexts/extras-context";
 import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { requestCamera } from "@/lib/camera-permission";
+import { confirmDestructive } from "@/lib/dialogs";
 import { playVoiceMessage, stopVoiceMessage } from "@/lib/voice-playback";
 import { VOICE_MAX_SECONDS } from "@/lib/voice-message";
 
@@ -39,6 +41,7 @@ function Row({ testID, label, hint, value, disabled, onChange }: {
  * when used, and neither sends anything anywhere.
  */
 export function MediaSettings() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, formatDate } = useI18n();
   const { active } = useFamily();
@@ -76,7 +79,13 @@ export function MediaSettings() {
               label={t("voiceMessage.delete")}
               onPress={() => {
                 stopVoiceMessage();
-                void apply((previous) => ({ ...previous, voiceMessage: null }));
+                confirmDestructive({
+                  title: t("voiceMessage.deleteTitle"),
+                  message: t("voiceMessage.deleteMessage"),
+                  cancelLabel: t("common.cancel"),
+                  confirmLabel: t("voiceMessage.delete"),
+                  onConfirm: () => runAction(apply((previous) => ({ ...previous, voiceMessage: null }))),
+                });
               }}
             />
           </View>
@@ -86,18 +95,18 @@ export function MediaSettings() {
             hint={t("voiceMessage.repeatHint", { name })}
             value={message.repeat}
             onChange={(repeat) =>
-              void apply((previous) => (previous.voiceMessage ? { ...previous, voiceMessage: { ...previous.voiceMessage, repeat } } : previous))
+              runAction(apply((previous) => (previous.voiceMessage ? { ...previous, voiceMessage: { ...previous.voiceMessage, repeat } } : previous)))
             }
           />
         </View>
       ) : null}
       <VoiceRecorder
         onRecorded={(recorded) =>
-          void apply((previous) => ({
+          runAction(apply((previous) => ({
             ...previous,
             // A new recording is heard again, with the parent's choice about repeating it kept.
             voiceMessage: { ...recorded, repeat: previous.voiceMessage?.repeat ?? false, heardAt: null },
-          }))
+          })))
         }
       />
       <Row
@@ -106,7 +115,7 @@ export function MediaSettings() {
         hint={t(Platform.OS === "web" ? "mirror.appOnly" : "mirror.settingHint")}
         value={extras.mirror && Platform.OS !== "web"}
         disabled={Platform.OS === "web"}
-        onChange={(mirror) => void setMirror(mirror)}
+        onChange={(mirror) => runAction(setMirror(mirror))}
       />
       {cameraDenied ? (
         <View testID="mirror-denied" accessibilityLiveRegion="polite" style={styles.panel}>

@@ -27,7 +27,7 @@ export function VoiceMessageReward({ onDark }: { onDark: boolean }) {
         previous.voiceMessage && previous.voiceMessage.recordedAt === message.recordedAt
           ? { ...previous, voiceMessage: { ...previous.voiceMessage, heardAt: at } }
           : previous,
-      );
+      ).catch(() => undefined); // Not saved: the message is simply offered again next time.
     }).catch(() => undefined);
   };
   return (

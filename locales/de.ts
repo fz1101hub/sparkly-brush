@@ -1027,8 +1027,7 @@ export const de = {
   "family.parent.rewardsTitle": "Familienbelohnungen",
   "family.parent.rewardsDescription":
     "Erstelle echte Belohnungen, die ein Elternteil auswählt. Die App hält nur den Fortschritt fest; das Versprechen bleibt Familiensache.",
-  "family.parent.rewardsLifetimeNote":
-    "Ziele zählen den gesamten bisherigen Verlauf (bei Serien den bisherigen Rekord). Eine neu angelegte Belohnung kann sofort freigeschaltet sein.",
+  "family.parent.rewardsLifetimeNote": "Gezählt wird ab dem Moment, in dem du die Belohnung anlegst: Früheres Putzen zählt nicht mit.",
   "family.parent.newReward": "NEUE BELOHNUNG",
   "family.parent.rewardNameLabel": "Name der Belohnung",
   "family.parent.rewardNamePlaceholder":
@@ -1609,7 +1608,7 @@ export const de = {
   "reminders.notification.lastCallBody": "Das Zähneputzen am Abend fehlt noch: zwei Minuten und dann ab ins Bett.",
   "reminderSettings.lastCall": "Sanfte letzte Erinnerung",
   "reminderSettings.lastCallTime": "Uhrzeit der letzten Erinnerung",
-  "reminderSettings.lastCallNote": "Erledigte Erinnerungen entfallen: Sind die Zähne schon geputzt, kommt die Erinnerung des Tages nicht. Die letzte Erinnerung kommt nur, wenn das Putzen am Abend fehlt. Die Erinnerungen werden für die nächsten Tage geplant und bei jedem Öffnen der App erneuert.",
+  "reminderSettings.lastCallNote": "Erledigte Erinnerungen entfallen: Sind die Zähne schon geputzt, kommt die Erinnerung des Tages nicht. Die letzte Erinnerung kommt nur, wenn das Putzen am Abend fehlt. Die Erinnerungen werden bei jedem Öffnen der App erneuert: Wird sie etwa zwei Wochen nicht geöffnet, hören sie auf, bei vielen Kindern früher.",
   "goodnight.title": "Gute Nacht von {name}!",
   "goodnight.line1": "Saubere Zähne, süße Träume. Bis morgen früh!",
   "goodnight.line2": "Jetzt nichts mehr essen: nur ein bisschen Wasser, dann ab ins Bett.",
@@ -2115,7 +2114,11 @@ export const de = {
   "privacy.title": "Datenschutz",
   "privacy.data": "Putzeinheiten, Belohnungen, Einstellungen und Notizen bleiben auf diesem Telefon. Kein Konto, kein Server, keine Werbung, keine Statistiken: Wer die App gemacht hat, erhält nichts.",
   "privacy.permissions": "Bluetooth dient nur der Zahnbürste, das Mikrofon nur der Aufnahme der Elternnachricht, die Kamera nur als Spiegel: Sie macht keine Fotos und nimmt nichts auf. Benachrichtigungen kommen vom Telefon selbst.",
-  "privacy.sharing": "Backups, Berichte und Postkarten verlassen das Telefon nur, wenn du sie teilst oder einen Ordner für das automatische Backup wählst.",
+  "privacy.sharing": "Backups, Berichte und Postkarten verlassen das Telefon nur, wenn du sie teilst oder einen Ordner für das automatische Backup wählst. Die Dateien sind nicht mit einem Passwort geschützt: Wer sie bekommt, kann sie lesen.",
   "privacy.phoneBackup": "Wenn auf diesem Telefon das Google- oder iCloud-Backup aktiv ist, enthält es auch die Daten dieser App: Das steuerst du in den Telefoneinstellungen.",
   "privacy.delete": "Um alles zu löschen, nutze „{action}“ auf dieser Seite oder deinstalliere die App.",
+  "booklet.removeTitle": "Aus dem Zahnpass entfernen?",
+  "booklet.removeMessage": "Der Eintrag und seine Notiz werden gelöscht. Das lässt sich nicht rückgängig machen.",
+  "voiceMessage.deleteTitle": "Nachricht löschen?",
+  "voiceMessage.deleteMessage": "Die Aufnahme wird von diesem Telefon gelöscht. Das lässt sich nicht rückgängig machen.",
 } as const satisfies TranslationCatalog;

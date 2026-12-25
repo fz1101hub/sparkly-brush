@@ -200,6 +200,8 @@ const styles = StyleSheet.create({
   header: { flex: 1 },
   card: { borderWidth: 1, borderRadius: 22, padding: 16, gap: 12 },
   button: {
+    // A long label wraps inside its row instead of leaving the screen.
+    maxWidth: "100%",
     minHeight: 52,
     borderRadius: 16,
     paddingHorizontal: 16,

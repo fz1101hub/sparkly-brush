@@ -261,7 +261,7 @@ export default function ParentDashboardScreen() {
                       : "radio-button-unchecked"
                   }
                   size={21}
-                  color={day.morningCompleted ? "#17633F" : LIGHT_CARD_MUTED}
+                  color={day.morningCompleted ? colors.success : colors.muted}
                 />
               </View>
               <View style={styles.slot}>
@@ -272,7 +272,7 @@ export default function ParentDashboardScreen() {
                       : "radio-button-unchecked"
                   }
                   size={21}
-                  color={day.eveningCompleted ? "#51369C" : LIGHT_CARD_MUTED}
+                  color={day.eveningCompleted ? colors.primary : colors.muted}
                 />
               </View>
               <Text style={[styles.slotValue, { color: colors.foreground }]}>
@@ -289,7 +289,7 @@ export default function ParentDashboardScreen() {
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}
           >
-            <MaterialIcons name="verified" size={23} color="#17633F" />
+            <MaterialIcons name="verified" size={23} color={colors.success} />
             <Text style={[styles.detailValue, { color: colors.foreground }]}>
               {formatPercentage(dashboard.completionRate)}
             </Text>
@@ -306,7 +306,7 @@ export default function ParentDashboardScreen() {
             <MaterialIcons
               name="schedule"
               size={23}
-              color={readableAccent("#2457D6")}
+              color={colors.primary}
             />
             <Text style={[styles.detailValue, { color: colors.foreground }]}>
               {formatDuration(dashboard.averageCompletedSeconds)}
@@ -324,7 +324,7 @@ export default function ParentDashboardScreen() {
             <MaterialIcons
               name="bluetooth"
               size={23}
-              color={readableAccent("#2457D6")}
+              color={colors.primary}
             />
             <Text style={[styles.detailValue, { color: colors.foreground }]}>
               {formatNumber(dashboard.deviceSessions)}
@@ -339,7 +339,7 @@ export default function ParentDashboardScreen() {
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}
           >
-            <MaterialIcons name="touch-app" size={23} color="#9A3F0D" />
+            <MaterialIcons name="touch-app" size={23} color={colors.warning} />
             <Text style={[styles.detailValue, { color: colors.foreground }]}>
               {formatNumber(dashboard.manualSessions)}
             </Text>
@@ -401,7 +401,7 @@ export default function ParentDashboardScreen() {
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
-          <Text style={[styles.builderEyebrow, { color: "#173F9F" }]}>
+          <Text style={[styles.builderEyebrow, { color: colors.primary }]}>
             {t("family.parent.newReward")}
           </Text>
           <TextInput
@@ -452,7 +452,7 @@ export default function ParentDashboardScreen() {
                   <MaterialIcons
                     name={icon}
                     size={18}
-                    color={selected ? "#173F9F" : LIGHT_CARD_MUTED}
+                    color={selected ? "#173F9F" : colors.muted}
                   />
                   <Text
                     style={[
@@ -651,7 +651,7 @@ export default function ParentDashboardScreen() {
           </View>
         ) : (
           <View style={[styles.emptyRewards, { borderColor: colors.border }]}>
-            <MaterialIcons name="redeem" size={25} color={LIGHT_CARD_MUTED} />
+            <MaterialIcons name="redeem" size={25} color={colors.muted} />
             <Text style={[styles.emptyRewardText, { color: colors.muted }]}>
               {t("family.parent.noRewards")}
             </Text>

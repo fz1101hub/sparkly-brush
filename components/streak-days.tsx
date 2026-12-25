@@ -8,6 +8,7 @@ import { useI18n } from "@/contexts/locale-context";
 import { useParentGate } from "@/contexts/parent-gate-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
+import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { localDateKey, parseLocalDateKey } from "@/lib/day-progress";
 import type { ProtectedReason } from "@/lib/extras";
 import type { TranslationKey } from "@/lib/i18n";
@@ -29,12 +30,14 @@ export function StreakDays() {
   const { t, formatDate } = useI18n();
   const { extras, apply, ready } = useExtras();
   const { requireParent } = useParentGate();
-  const [now] = useState(() => Date.now());
+  const now = useCurrentDayTimestamp();
   const dayOptions = Array.from({ length: 7 }, (_, offset) => {
     const date = new Date(now);
     return localDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - offset, 12).getTime());
   });
-  const [day, setDay] = useState(dayOptions[0]);
+  // How many days ago: after midnight «today» is the new day, not the one of when the tab was opened.
+  const [daysAgo, setDaysAgo] = useState(0);
+  const day = dayOptions[daysAgo];
   const [reason, setReason] = useState<ProtectedReason>("offline");
   const label = (key: string, index: number) =>
     index === 0 ? t("streakDays.today") : index === 1 ? t("streakDays.yesterday") : formatDate(parseLocalDateKey(key), { weekday: "short", day: "numeric" });
@@ -49,7 +52,7 @@ export function StreakDays() {
         label={t("streakDays.dayLabel")}
         testIDPrefix="streak-day"
         value={day}
-        onChange={setDay}
+        onChange={(key) => setDaysAgo(Math.max(0, dayOptions.indexOf(key)))}
         options={dayOptions.map((key, index) => ({ value: key, label: label(key, index) }))}
       />
       <Text style={[styles.label, { color: colors.foreground }]}>{t("streakDays.reasonLabel")}</Text>

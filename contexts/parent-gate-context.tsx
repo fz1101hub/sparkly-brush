@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Modal, Platform, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from "react-native";
 
 import { ParentChallengeCard } from "@/components/parent-challenge-card";
 import { useI18n } from "@/contexts/locale-context";
@@ -87,6 +87,8 @@ export function ParentGateProvider({ children }: PropsWithChildren) {
             accessibilityLabel={t("parentGate.title")}
             style={styles.backdrop}
           >
+            <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.center}>
             <ParentChallengeCard
               lock={lock}
               onCancel={() => setPending(null)}
@@ -97,6 +99,8 @@ export function ParentGateProvider({ children }: PropsWithChildren) {
                 action();
               }}
             />
+            </ScrollView>
+            </KeyboardAvoidingView>
           </View>
         </Modal>
       ) : null}
@@ -122,8 +126,7 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: "rgba(16, 22, 42, 0.72)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
   },
+  fill: { flex: 1 },
+  center: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 24 },
 });

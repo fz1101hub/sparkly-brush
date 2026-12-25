@@ -29,7 +29,7 @@ test.describe("rito della giornata e sessione", () => {
     await page.getByTestId("manual-start-stop").click();
     await page.clock.runFor(1_500);
     await expect(page.getByTestId("session-stains")).toBeVisible();
-    await expect(page.getByTestId("stains-zone-3")).toContainText("🦠🦠🦠");
+    await expect(page.getByTestId("stains-zone-3")).toContainText("👾👾👾");
     await page.clock.runFor(6_000);
     await expect(page.getByTestId("session-reward-modal")).toBeVisible({ timeout: 15_000 });
     await page.getByTestId("session-reward-dismiss").click();

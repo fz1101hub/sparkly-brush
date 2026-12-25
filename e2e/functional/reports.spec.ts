@@ -27,9 +27,9 @@ test.describe("stampe, rapporti e libretto dentale", () => {
     await page.goto("/parent");
     await page.getByTestId("family-nav-reports").click();
     await expect(page.getByTestId("reports-screen")).toBeVisible();
-    await expect(page.getByTestId("weekly-summary-count")).toContainText("1 spazzolate su 14");
+    await expect(page.getByTestId("weekly-summary-count")).toContainText("1 spazzolata su 14");
     await expect(page.getByTestId("month-2026-10")).toBeVisible();
-    await expect(page.getByTestId("report-summary")).toContainText("1 spazzolate complete");
+    await expect(page.getByTestId("report-summary")).toContainText("1 spazzolata completa");
 
     await page.getByTestId("clinic-name").fill("Studio Più Sorrisi");
     await page.getByTestId("clinic-phone").fill("02 123");
@@ -79,6 +79,11 @@ test.describe("stampe, rapporti e libretto dentale", () => {
     await expect(page.locator('[data-testid^="booklet-record-"]')).toContainText("Molari 36 e 46");
     await page.reload();
     await expect(page.locator('[data-testid^="booklet-record-"]')).toContainText("Sigillatura");
+    // The record goes only after the confirmation.
+    page.once("dialog", (dialog) => void dialog.dismiss());
+    await page.getByTestId("booklet-remove").click();
+    await expect(page.locator('[data-testid^="booklet-record-"]')).toBeVisible();
+    page.once("dialog", (dialog) => void dialog.accept());
     await page.getByTestId("booklet-remove").click();
     await expect(page.getByTestId("booklet-empty")).toBeVisible();
   });

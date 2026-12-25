@@ -228,7 +228,7 @@ export function ApprovedSession() {
             showSteps={showSteps}
             targetSeconds={brush.activeTarget}
           />
-          <SessionExtras ink={d.ink} />
+          <SessionExtras ink={d.ink} paper={background} />
         </View>
         <View style={{ flex: 1, minHeight: 4 }} />
         <View

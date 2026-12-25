@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
+import { DesignText as Text } from "@/components/design-text";
 import { useBrush } from "@/contexts/brush-context";
 import { useOptionalCreatureName, useOptionalExtras } from "@/contexts/extras-context";
 import { useBrushling } from "@/contexts/brushling-context";
@@ -8,9 +9,9 @@ import { useI18n } from "@/contexts/locale-context";
 import { EPISODES, heardAfter, nextEpisode } from "@/lib/learning/serial-story";
 import { stainsLeft, storyPartCue, voiceCue, ZONES } from "@/lib/session-companions";
 import { contentLocale } from "@/lib/locale-types";
-import { speak } from "@/lib/speech";
+import { ZONE_KEYS } from "@/lib/session-tips";
+import { speak, stopSpeaking } from "@/lib/speech";
 
-const ZONE_KEYS = ["timer.zone.upperRight", "timer.zone.upperLeft", "timer.zone.lowerLeft", "timer.zone.lowerRight"] as const;
 
 /**
  * Company during the two minutes (lotto 6): the creature's voice with the child's name (voce 8)
@@ -71,6 +72,8 @@ export function SessionNarrator() {
     const { elapsed, target } = last.current;
     previous.current = 0;
     episode.current = null;
+    // Paused or stopped half-way: the voice does not go on by itself over the pause.
+    if (elapsed > 0 && elapsed < target - 1) stopSpeaking();
     if (played === null || !apply || elapsed < target - 1) return;
     void apply((current) => ({ ...current, serialHeard: heardAfter(current.serialHeard, played) }));
   }, [apply, brush.isActive]);

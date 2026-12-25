@@ -72,7 +72,7 @@ export function SiblingHandleCard() {
           }}
           style={({ pressed }) => [styles.primary, { backgroundColor: colors.primary }, pressed && styles.pressed]}
         >
-          <Text style={styles.primaryText}>{t("device.sibling.switch", { name: owner.name })}</Text>
+          <Text style={[styles.primaryText, { color: colors.primaryText }]}>{t("device.sibling.switch", { name: owner.name })}</Text>
         </Pressable>
         <Pressable
           testID="device-sibling-dismiss"
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   primary: { minHeight: 44, borderRadius: 99, paddingHorizontal: 16, justifyContent: "center" },
-  primaryText: { color: "#FFFFFF", fontSize: 14, lineHeight: 20, fontWeight: "900" },
+  primaryText: { fontSize: 14, lineHeight: 20, fontWeight: "900" },
   secondary: { minHeight: 44, borderRadius: 99, borderWidth: 1, paddingHorizontal: 14, justifyContent: "center", alignSelf: "flex-start" },
   secondaryText: { fontSize: 14, lineHeight: 20, fontWeight: "800" },
   disabled: { opacity: 0.45 },

@@ -43,3 +43,6 @@ export function didYouKnow(sessionNumber: number, locale: SupportedLocale): stri
   // Many facts answer their question («False! …»): on their own they would make no sense.
   return question.kind === "order" ? text.fact : `${text.question} ${text.fact}`;
 }
+
+/** The four mouth zones in brushing order. */
+export const ZONE_KEYS = ["timer.zone.upperRight", "timer.zone.upperLeft", "timer.zone.lowerLeft", "timer.zone.lowerRight"] as const;

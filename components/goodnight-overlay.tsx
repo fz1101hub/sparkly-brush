@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { BrushlingAvatar } from "@/components/brushling-avatar";
+import { DesignText as Text } from "@/components/design-text";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useCreatureName } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
@@ -37,7 +38,7 @@ export function GoodnightOverlay({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal animationType="fade" transparent={false} visible onRequestClose={onClose} statusBarTranslucent>
-      <View testID="goodnight-overlay" style={styles.screen} accessibilityViewIsModal>
+      <ScrollView testID="goodnight-overlay" style={styles.night} contentContainerStyle={styles.screen} accessibilityViewIsModal>
         <Text accessible={false} importantForAccessibility="no" style={styles.moon}>
           🌙
         </Text>
@@ -51,7 +52,7 @@ export function GoodnightOverlay({ onClose }: { onClose: () => void }) {
           {t("goodnight.title", { name })}
         </Text>
         <Text style={styles.line}>{t(line)}</Text>
-        <Text accessibilityLiveRegion="polite" style={styles.count}>
+        <Text style={styles.count}>
           {t("goodnight.closing", { seconds: left })}
         </Text>
         <Pressable
@@ -62,13 +63,14 @@ export function GoodnightOverlay({ onClose }: { onClose: () => void }) {
         >
           <Text style={styles.buttonText}>{t("goodnight.close")}</Text>
         </Pressable>
-      </View>
+      </ScrollView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: NIGHT, alignItems: "center", justifyContent: "center", padding: 28, gap: 14 },
+  night: { flex: 1, backgroundColor: NIGHT },
+  screen: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 28, gap: 14 },
   moon: { fontSize: 44, lineHeight: 52 },
   creature: { alignItems: "center", justifyContent: "center" },
   zzz: { position: "absolute", right: -6, top: 4, fontSize: 30, lineHeight: 36 },

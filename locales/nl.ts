@@ -1013,8 +1013,7 @@ export const nl = {
   "family.parent.rewardsTitle": "Gezinsbeloningen",
   "family.parent.rewardsDescription":
     "Maak echte beloningen die een ouder kiest. De app houdt alleen de voortgang bij; de belofte blijft een zaak van het gezin.",
-  "family.parent.rewardsLifetimeNote":
-    "Doelen tellen de hele vastgelegde geschiedenis mee (bij reeksen de beste reeks ooit). Een nieuw toegevoegde beloning kan dus meteen ontgrendeld zijn.",
+  "family.parent.rewardsLifetimeNote": "Het tellen begint wanneer je de beloning aanmaakt: eerdere poetsbeurten tellen niet mee.",
   "family.parent.newReward": "NIEUWE BELONING",
   "family.parent.rewardNameLabel": "Naam van de beloning",
   "family.parent.rewardNamePlaceholder": "Bijvoorbeeld: de film van vanavond kiezen",
@@ -1587,7 +1586,7 @@ export const nl = {
   "reminders.notification.lastCallBody": "Het avondpoetsen wacht nog op je: twee minuten en dan naar bed.",
   "reminderSettings.lastCall": "Vriendelijke laatste oproep",
   "reminderSettings.lastCallTime": "Tijd van de laatste oproep",
-  "reminderSettings.lastCallNote": "Herinneringen die al zijn vervuld, worden overgeslagen: zijn de tanden al gepoetst, dan komt de herinnering van die dag niet. De laatste oproep komt alleen als het avondpoetsen nog ontbreekt. Herinneringen worden voor de komende dagen ingepland en elke keer dat je de app opent vernieuwd.",
+  "reminderSettings.lastCallNote": "Herinneringen die al zijn vervuld, worden overgeslagen: zijn de tanden al gepoetst, dan komt de herinnering van die dag niet. De laatste oproep komt alleen als het avondpoetsen nog ontbreekt. Herinneringen worden vernieuwd elke keer dat je de app opent: open je die ongeveer twee weken niet, dan stoppen ze, eerder bij veel kinderen.",
   "goodnight.title": "Welterusten van {name}!",
   "goodnight.line1": "Schone tanden, zoete dromen. Tot morgenochtend!",
   "goodnight.line2": "Nu niets meer eten: alleen nog een beetje water, en dan naar bed.",
@@ -2093,7 +2092,11 @@ export const nl = {
   "privacy.title": "Privacy",
   "privacy.data": "Poetsbeurten, beloningen, instellingen en notities blijven op deze telefoon. Geen account, geen server, geen reclame, geen statistieken: de makers van de app ontvangen niets.",
   "privacy.permissions": "Bluetooth is alleen voor de tandenborstel, de microfoon alleen om het bericht van de ouder op te nemen, de camera alleen als spiegel: die maakt geen foto’s en neemt niets op. Meldingen komen van de telefoon zelf.",
-  "privacy.sharing": "Back-ups, rapporten en ansichtkaarten verlaten de telefoon alleen als je ze deelt of een map kiest voor de automatische back-up.",
+  "privacy.sharing": "Back-ups, rapporten en ansichtkaarten verlaten de telefoon alleen als je ze deelt of een map kiest voor de automatische back-up. De bestanden zijn niet met een wachtwoord beveiligd: wie ze ontvangt, kan ze lezen.",
   "privacy.phoneBackup": "Als de back-up van Google of iCloud aanstaat op deze telefoon, bevat die ook de gegevens van deze app: dat regel je in de instellingen van de telefoon.",
   "privacy.delete": "Wil je alles verwijderen, gebruik dan ‘{action}’ op deze pagina of verwijder de app.",
+  "booklet.removeTitle": "Uit het boekje halen?",
+  "booklet.removeMessage": "De notitie en de bijbehorende tekst worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+  "voiceMessage.deleteTitle": "Bericht verwijderen?",
+  "voiceMessage.deleteMessage": "De opname wordt van deze telefoon verwijderd. Dit kan niet ongedaan worden gemaakt.",
 } as const satisfies TranslationCatalog;

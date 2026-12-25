@@ -1,6 +1,6 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useEffect, useState } from "react";
-import { Animated, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
 
 import { AnimatedBrushling } from "@/components/animated-brushling";
@@ -72,6 +72,7 @@ export function OnboardingOverlay() {
       >
         <View style={styles.orbOne} />
         <View style={styles.orbTwo} />
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Animated.View style={[styles.card, { opacity: fade }]}>
           <View style={styles.avatarHalo}>
             <AnimatedBrushling creature={bloopi} size={132} level={1} active />
@@ -139,13 +140,17 @@ export function OnboardingOverlay() {
             </Pressable>
           </View>
         </Animated.View>
+        </ScrollView>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "#EEF4FF", alignItems: "center", justifyContent: "center", padding: 22, overflow: "hidden" },
+  backdrop: { flex: 1, backgroundColor: "#EEF4FF", overflow: "hidden" },
+  // With large text or on a small phone the card is taller than the screen: its buttons stay reachable.
+  scroll: { flex: 1 },
+  scrollContent: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 22 },
   orbOne: { position: "absolute", width: 250, height: 250, borderRadius: 125, backgroundColor: "#D7E7FF", top: -70, right: -80 },
   orbTwo: { position: "absolute", width: 220, height: 220, borderRadius: 110, backgroundColor: "#FFF0D8", bottom: -60, left: -70 },
   card: {

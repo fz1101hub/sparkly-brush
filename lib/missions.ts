@@ -58,6 +58,9 @@ export type MissionCenter = {
   totalBonusCoins: number;
 };
 export type ProgressRewardDelta = {
+  /** To show them in the app's language; the titles are the Italian ones kept in the ledger. */
+  missionIds: DailyMissionId[];
+  achievementIds: AchievementId[];
   missionTitles: string[];
   achievementTitles: string[];
   dailyBonusCoins: number;
@@ -140,6 +143,14 @@ export function localizeAchievement(
     title: t(keys.title),
     description: t(keys.description),
   };
+}
+
+/** What a brushing completed, in the app's language. */
+export function progressRewardNames(delta: ProgressRewardDelta, t: Translator): string[] {
+  return [
+    ...delta.missionIds.map((id) => t(DAILY_MISSION_TEXT_KEYS[id].title)),
+    ...delta.achievementIds.map((id) => t(ACHIEVEMENT_TEXT_KEYS[id].title)),
+  ];
 }
 
 const DAILY_CHEST_REWARD = 12;
@@ -328,14 +339,12 @@ export function computeProgressRewardDelta(
   const afterDay = computeDailyMissionSummary(history, session.startedAt);
   const beforeAchievements = computeAchievements(beforeHistory);
   const afterAchievements = computeAchievements(history);
-  const missionTitles = afterDay.missions
+  const missions = afterDay.missions
     .filter((mission) => mission.completed)
-    .filter((mission) => !beforeDay.missions.find((before) => before.id === mission.id)?.completed)
-    .map((mission) => mission.title);
-  const achievementTitles = afterAchievements
+    .filter((mission) => !beforeDay.missions.find((before) => before.id === mission.id)?.completed);
+  const achievements = afterAchievements
     .filter((achievement) => achievement.unlocked)
-    .filter((achievement) => !beforeAchievements.find((before) => before.id === achievement.id)?.unlocked)
-    .map((achievement) => achievement.title);
+    .filter((achievement) => !beforeAchievements.find((before) => before.id === achievement.id)?.unlocked);
   const dailyBonusCoins = Math.max(
     0,
     afterDay.earnedCoins - beforeDay.earnedCoins,
@@ -351,8 +360,10 @@ export function computeProgressRewardDelta(
     afterAchievementCoins - beforeAchievementCoins,
   );
   return {
-    missionTitles,
-    achievementTitles,
+    missionIds: missions.map((mission) => mission.id),
+    achievementIds: achievements.map((achievement) => achievement.id),
+    missionTitles: missions.map((mission) => mission.title),
+    achievementTitles: achievements.map((achievement) => achievement.title),
     dailyBonusCoins,
     achievementBonusCoins,
     chestUnlocked: afterDay.allCompleted && !beforeDay.allCompleted,

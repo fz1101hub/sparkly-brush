@@ -33,11 +33,12 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
   const preferencesRef = useRef(DEFAULT_APP_PREFERENCES);
   const mutationRevisionRef = useRef(0);
   const loadFailedRef = useRef(false);
+  const loadingRef = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     let active = true;
     const startingRevision = mutationRevisionRef.current;
-    void store.current.loadAppPreferences()
+    loadingRef.current = store.current.loadAppPreferences()
       .then((loaded) => {
         if (!active || mutationRevisionRef.current !== startingRevision) return;
         preferencesRef.current = loaded;
@@ -71,8 +72,9 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
     }
   }, []);
 
-  /** Settings that could not be read at start are read again before one of them is changed. */
+  /** A change waits for the saved settings, read again if that failed: it must not replace them with the defaults. */
   const recoverLoad = useCallback(async () => {
+    await loadingRef.current;
     if (!loadFailedRef.current) return;
     preferencesRef.current = await store.current.loadAppPreferences();
     loadFailedRef.current = false;

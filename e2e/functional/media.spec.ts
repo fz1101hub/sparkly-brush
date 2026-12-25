@@ -18,6 +18,25 @@ async function brushOnce(page: Page) {
   await expect(page.getByTestId("session-reward-modal")).toBeVisible({ timeout: 15_000 });
 }
 
+/** A tenth of a second of silence (WAV): the message counts as heard only when it plays to the end. */
+const SHORT_SOUND = (() => {
+  const samples = 800;
+  const wav = Buffer.alloc(44 + samples, 128);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(36 + samples, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(8_000, 24);
+  wav.writeUInt32LE(8_000, 28);
+  wav.writeUInt16LE(1, 32);
+  wav.writeUInt16LE(8, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(samples, 40);
+  return wav.toString("base64");
+})();
+
 test.describe("messaggio vocale e specchio (lotto 10)", () => {
   test.beforeEach(async ({ context }) => {
     await context.clearCookies();
@@ -33,12 +52,12 @@ test.describe("messaggio vocale e specchio (lotto 10)", () => {
     await expect(page.getByTestId("mirror-setting").locator("input")).toBeDisabled();
 
     // A message as it arrives from a backup made on the phone.
-    await page.evaluate(() => {
+    await page.evaluate((audio) => {
       const key = "brushlings.extras.v1";
       const current = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, unknown>;
-      const voiceMessage = { audio: "AAAAGGZ0eXBNNEEg", mimeType: "audio/mp4", seconds: 6, recordedAt: Date.now(), repeat: false, heardAt: null };
+      const voiceMessage = { audio, mimeType: "audio/mp4", seconds: 6, recordedAt: Date.now(), repeat: false, heardAt: null };
       localStorage.setItem(key, JSON.stringify({ ...current, voiceMessage }));
-    });
+    }, SHORT_SOUND);
     await page.reload();
     await expect(page.getByTestId("voice-message-saved")).toContainText("6 s");
     await expect(page.getByTestId("voice-message-heard")).toContainText("non l’ha ancora ascoltato");
@@ -47,6 +66,10 @@ test.describe("messaggio vocale e specchio (lotto 10)", () => {
     await expect(page.getByTestId("reward-voice-message")).toContainText("C’è un messaggio per te");
     await page.getByTestId("reward-voice-play").click();
     await expect(page.getByTestId("reward-voice-play")).toContainText("Ascolta di nuovo");
+    // Heard only once it has played to the end.
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("brushlings.extras.v1") ?? "{}").voiceMessage?.heardAt ?? null))
+      .not.toBeNull();
     await page.getByTestId("session-reward-dismiss").click();
 
     await page.goto("/settings");
@@ -63,6 +86,7 @@ test.describe("messaggio vocale e specchio (lotto 10)", () => {
     await page.getByTestId("session-reward-dismiss").click();
 
     await page.goto("/settings");
+    page.once("dialog", (dialog) => void dialog.accept());
     await page.getByTestId("voice-delete").click();
     await expect(page.getByTestId("voice-message-saved")).toHaveCount(0);
   });

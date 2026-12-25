@@ -24,8 +24,8 @@ export default function StartScreen() {
 
   useEffect(() => {
     if (handled.current) return;
-    // Back to the tabs already on the stack (a deep link may open on top of them), else to Today.
-    const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
+    // Today, where the timer is: also when the app was open on another tab.
+    const leave = () => router.dismissTo("/");
     const timeout = setTimeout(() => {
       if (handled.current) return;
       handled.current = true;

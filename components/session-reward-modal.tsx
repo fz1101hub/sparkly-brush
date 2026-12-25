@@ -9,12 +9,15 @@ import { BrushlingAvatar } from "@/components/brushling-avatar";
 import { CelebrationBurst } from "@/components/celebration-burst";
 import { VoiceMessageReward } from "@/components/voice-message-reward";
 import { useAudioFeedback } from "@/contexts/audio-feedback-context";
+import { firstReadable, LIGHT_CARD_FOREGROUND, LIGHT_CARD_MUTED, readableAccent } from "@/constants/accessibility-colors";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useI18n } from "@/contexts/locale-context";
 import { usePreferences } from "@/contexts/preferences-context";
 import { useColors } from "@/hooks/use-colors";
 import { announce } from "@/lib/announce";
-import { getBrushling, getEvolution } from "@/lib/brushlings";
+import { getBrushling, getEvolution, localizeBrushling } from "@/lib/brushlings";
+import { localizeCollectibleItem, localizeEggDefinition } from "@/lib/game-inventory";
+import { progressRewardNames } from "@/lib/missions";
 import {
   celebrationShowsSelectedCreature,
   sessionCelebrationKind,
@@ -53,7 +56,11 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
   const showSelectedCreature = celebrationShowsSelectedCreature(celebrationKind);
   const displayCreature = showSelectedCreature ? selected : hatchedCreature ?? selected;
   const displayLevel = showSelectedCreature ? reward.level : 1;
-  const displayEvolution = getEvolution(displayCreature, displayLevel);
+  const displayEvolution = getEvolution(localizeBrushling(displayCreature, t), displayLevel);
+  const foundItem = discovery ? localizeCollectibleItem(discovery.item, t) : null;
+  // On the theme's own surface; the small panels below stay light in every theme.
+  const accentText = (creature: typeof selected) => (celebration ? "#BFE3FF" : firstReadable(colors.surface, creature.textAccent, creature.soft));
+  const panelText = celebration ? "#FFFFFF" : LIGHT_CARD_FOREGROUND;
   const close = () => {
     const completed = reward.completed;
     dismissReward();
@@ -97,7 +104,7 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
             <MaterialIcons name="star" size={28} color="#FFD65A" />
           </View>
 
-          <Text style={[styles.eyebrow, { color: celebration ? "#BFE3FF" : selected.accent }]}>
+          <Text style={[styles.eyebrow, { color: accentText(selected) }]}>
             {doubleSurprise
               ? t("sessionReward.doubleSurpriseEyebrow")
               : evolved
@@ -137,7 +144,7 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
           <Text style={[styles.creatureName, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
             {displayEvolution.name}
           </Text>
-          <Text style={[styles.creatureTitle, { color: celebration ? "#BFE3FF" : displayCreature.textAccent }]}>
+          <Text style={[styles.creatureTitle, { color: accentText(displayCreature) }]}>
             {displayEvolution.title}
           </Text>
 
@@ -157,18 +164,18 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
               <Text
                 style={[
                   styles.rewardValue,
-                  { color: celebration ? "#FFFFFF" : colors.foreground },
+                  { color: panelText },
                 ]}
               >
                 {t("sessionReward.xpEarned", { xp: reward.xpEarned })}
               </Text>
             </View>
             <View style={[styles.rewardPill, { backgroundColor: celebration ? "#FFFFFF18" : "#FFF7D7" }]}>
-              <MaterialIcons name="stars" size={21} color="#D69C00" />
+              <MaterialIcons name="stars" size={21} color={celebration ? "#FFD65A" : "#8A6900"} />
               <Text
                 style={[
                   styles.rewardValue,
-                  { color: celebration ? "#FFFFFF" : colors.foreground },
+                  { color: panelText },
                 ]}
               >
                 {t("sessionReward.coinsEarned", { coins: reward.coinsEarned })}
@@ -186,13 +193,13 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
                 <Text
                   style={[
                     styles.discoveryEyebrow,
-                    { color: celebration ? "#BFE3FF" : colors.muted },
+                    { color: celebration ? "#BFE3FF" : LIGHT_CARD_MUTED },
                   ]}
                 >
                   {t("sessionReward.discoveryEyebrow")}
                 </Text>
-                <Text style={[styles.discoveryTitle, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
-                  {discovery.item.name}
+                <Text style={[styles.discoveryTitle, { color: panelText }]}>
+                  {foundItem?.name}
                 </Text>
                 {discovery.eggFound ? (
                   <Text
@@ -201,19 +208,19 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
                       {
                         color: celebration
                           ? "#E9F5FF"
-                          : discovery.eggFound.accent,
+                          : readableAccent(discovery.eggFound.accent),
                       },
                     ]}
                   >
                     {t("sessionReward.eggFound", {
-                      name: discovery.eggFound.name,
+                      name: localizeEggDefinition(discovery.eggFound, t).name,
                     })}
                   </Text>
                 ) : null}
                 {discovery.eggHatched ? (
                   <Text style={[styles.discoveryExtra, { color: "#FFE68A" }]}>
                     {t("sessionReward.eggHatched", {
-                      name: discovery.eggHatched.name,
+                      name: localizeEggDefinition(discovery.eggHatched, t).name,
                     })}
                   </Text>
                 ) : null}
@@ -241,15 +248,15 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
                     coins: progressReward.totalBonusCoins,
                   })}
                 </Text>
-                <Text style={[styles.progressRewardTitle, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
+                <Text style={[styles.progressRewardTitle, { color: panelText }]}>
                   {progressReward.chestUnlocked
                     ? t("sessionReward.chestUnlocked")
                     : progressReward.achievementTitles.length
                       ? t("sessionReward.newBadge")
                       : t("sessionReward.missionCompleted")}
                 </Text>
-                <Text style={[styles.progressRewardText, { color: celebration ? "#E9F5FF" : colors.muted }]} numberOfLines={2}>
-                  {[...progressReward.missionTitles, ...progressReward.achievementTitles].join(" · ")}
+                <Text style={[styles.progressRewardText, { color: celebration ? "#E9F5FF" : LIGHT_CARD_MUTED }]}>
+                  {progressRewardNames(progressReward, t).join(" · ")}
                 </Text>
               </View>
             </View>
@@ -270,7 +277,7 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
               <Text
                 style={[
                   styles.levelText,
-                  { color: celebration ? "#FFFFFF" : colors.foreground },
+                  { color: panelText },
                 ]}
               >
                 {t("sessionReward.newLevel", { level: reward.level })}
@@ -351,11 +358,11 @@ const styles = StyleSheet.create({
     }),
   },
   stars: { flexDirection: "row", alignItems: "center", gap: 5 },
-  eyebrow: { fontSize: 10, lineHeight: 14, fontWeight: "900", letterSpacing: 1.4, marginTop: 6 },
+  eyebrow: { fontSize: 12, lineHeight: 16, textAlign: "center", fontWeight: "900", letterSpacing: 1.4, marginTop: 6 },
   title: { fontSize: 24, lineHeight: 30, fontWeight: "900", textAlign: "center", marginTop: 4 },
   avatarWrap: { marginTop: 8 },
   creatureName: { fontSize: 21, lineHeight: 26, fontWeight: "900", marginTop: 2 },
-  creatureTitle: { fontSize: 9, lineHeight: 13, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.8 },
+  creatureTitle: { fontSize: 11, lineHeight: 15, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.8 },
   rewardRow: { flexDirection: "row", gap: 10, marginTop: 13, width: "100%" },
   rewardPill: {
     flex: 1,
@@ -378,9 +385,9 @@ const styles = StyleSheet.create({
   },
   discoveryIcon: { width: 43, height: 43, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   discoveryCopy: { flex: 1 },
-  discoveryEyebrow: { fontSize: 8, lineHeight: 11, fontWeight: "900", letterSpacing: 0.8 },
+  discoveryEyebrow: { fontSize: 11, lineHeight: 15, fontWeight: "900", letterSpacing: 0.8 },
   discoveryTitle: { fontSize: 13, lineHeight: 18, fontWeight: "900" },
-  discoveryExtra: { fontSize: 9, lineHeight: 14, fontWeight: "800", marginTop: 2 },
+  discoveryExtra: { fontSize: 12, lineHeight: 17, fontWeight: "800", marginTop: 2 },
   progressRewardCard: {
     width: "100%",
     borderRadius: 18,
@@ -392,9 +399,9 @@ const styles = StyleSheet.create({
   },
   progressRewardIcon: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   progressRewardCopy: { flex: 1 },
-  progressRewardEyebrow: { fontSize: 8, lineHeight: 11, fontWeight: "900", letterSpacing: 0.7 },
+  progressRewardEyebrow: { fontSize: 11, lineHeight: 15, fontWeight: "900", letterSpacing: 0.7 },
   progressRewardTitle: { fontSize: 12, lineHeight: 17, fontWeight: "900" },
-  progressRewardText: { fontSize: 9, lineHeight: 13, marginTop: 1 },
+  progressRewardText: { fontSize: 12, lineHeight: 17, marginTop: 1 },
   levelBanner: {
     marginTop: 9,
     minHeight: 36,
@@ -406,7 +413,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   levelText: { fontSize: 12, lineHeight: 17, fontWeight: "900" },
-  message: { fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 11, fontWeight: "600" },
+  message: { fontSize: 14, lineHeight: 20, textAlign: "center", marginTop: 11, fontWeight: "600" },
   button: {
     width: "100%",
     minHeight: 52,

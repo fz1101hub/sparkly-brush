@@ -303,8 +303,9 @@ export default function HabitatScreen() {
                             style={[
                               styles.cost,
                               {
-                                color:
-                                  owned || affordable ? "#8A6900" : "#A14C4C",
+                                color: owned
+                                  ? "#8A6900"
+                                  : affordable ? colors.warning : colors.error,
                               },
                             ]}
                           >
@@ -369,7 +370,7 @@ export default function HabitatScreen() {
           <MaterialIcons
             name="home"
             size={22}
-            color={readableAccent("#2457D6")}
+            color={colors.primary}
           />
           <View style={styles.currentCopy}>
             <Text style={[styles.currentTitle, { color: colors.foreground }]}>

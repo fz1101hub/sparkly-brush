@@ -51,7 +51,7 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded)
   const { t } = useI18n();
   const recorder = useAudioRecorder(VOICE_RECORDING);
   const state = useAudioRecorderState(recorder, 250);
-  const [phase, setPhase] = useState<"idle" | "recording" | "saving">("idle");
+  const [phase, setPhase] = useState<"idle" | "starting" | "recording" | "saving">("idle");
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startedAt = useRef(0);
@@ -88,11 +88,15 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded)
   };
 
   const start = async () => {
+    // While the system asks for the microphone a second tap must not start another recording.
+    if (phase !== "idle") return;
+    setPhase("starting");
     setError(null);
     stopVoiceMessage();
     const permission = await requestRecordingPermissionsAsync().catch(() => null);
     if (!permission?.granted) {
       setError(t("voiceMessage.permissionDenied"));
+      setPhase("idle");
       return;
     }
     try {
@@ -105,6 +109,7 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded)
     } catch {
       await setAudioModeAsync(PLAYBACK_MODE).catch(() => undefined);
       setError(t("voiceMessage.error"));
+      setPhase("idle");
     }
   };
 
@@ -143,13 +148,13 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded)
     <View style={styles.stack}>
       {phase === "recording" ? (
         <>
-          <Text testID="voice-recording" accessibilityLiveRegion="polite" style={[styles.live, { color: colors.error }]}>
+          <Text testID="voice-recording" style={[styles.live, { color: colors.error }]}>
             {t("voiceMessage.recording", { seconds: elapsed, max: VOICE_MAX_SECONDS })}
           </Text>
           <VillageButton testID="voice-stop" icon="stop" label={t("voiceMessage.stop")} onPress={() => void finish()} />
         </>
       ) : (
-        <VillageButton testID="voice-record" icon="mic" label={t("voiceMessage.record")} disabled={phase === "saving"} onPress={() => void start()} />
+        <VillageButton testID="voice-record" icon="mic" label={t("voiceMessage.record")} disabled={phase !== "idle"} onPress={() => void start()} />
       )}
       {error ? <Text testID="voice-error" style={[styles.text, { color: colors.error }]}>{error}</Text> : null}
     </View>

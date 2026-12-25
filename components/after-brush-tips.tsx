@@ -5,6 +5,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useOptionalExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { localDateKey } from "@/lib/day-progress";
 import { toothpasteDoseKey } from "@/lib/dental-care";
 import { DEFAULT_EXTRAS } from "@/lib/extras";
@@ -20,6 +21,7 @@ export function AfterBrushTips({ completed, onDark }: { completed: boolean; onDa
   const { t, locale } = useI18n();
   const { stats } = useBrushling();
   const record = useOptionalExtras();
+  const runAction = useAsyncAction();
   const extras = record?.extras ?? DEFAULT_EXTRAS;
   const [now] = useState(() => Date.now());
   const today = localDateKey(now);
@@ -53,9 +55,9 @@ export function AfterBrushTips({ completed, onDark }: { completed: boolean; onDa
               accessibilityRole="button"
               accessibilityLabel={`${t("extraStep.question")} ${t("extraStep.done")}`}
               onPress={() =>
-                void record.apply((previous) =>
+                runAction(record.apply((previous) =>
                   previous.extraStepDays.includes(today) ? previous : { ...previous, extraStepDays: [...previous.extraStepDays, today] },
-                )
+                ))
               }
               style={({ pressed }) => [styles.button, { borderColor: ink }, pressed && { opacity: 0.8 }]}
             >

@@ -1,5 +1,4 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useRouter } from "expo-router";
 import { type ComponentProps, useState } from "react";
 import { View } from "react-native";
 
@@ -8,6 +7,7 @@ import { VillageButton, VillageCard, VillageScreen, villageStyles } from "@/comp
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
+import { useBack } from "@/hooks/use-back";
 import { useColors } from "@/hooks/use-colors";
 import type { TranslationKey } from "@/lib/i18n";
 
@@ -24,7 +24,7 @@ const STEPS: readonly { icon: ComponentProps<typeof MaterialIcons>["name"]; titl
 export default function DentistVisitScreen() {
   const runAction = useAsyncAction();
   const colors = useColors();
-  const router = useRouter();
+  const goBack = useBack("/(tabs)/collection");
   const { t } = useI18n();
   const village = useVillage();
   const [step, setStep] = useState(0);
@@ -48,7 +48,9 @@ export default function DentistVisitScreen() {
             label={t("visit.done")}
             onPress={() => {
               runAction(village.update({ visits: village.state.visits + 1 }));
-              router.back();
+              // Tabs stay mounted: next time the story starts again from the waiting room.
+              setStep(0);
+              goBack();
             }}
           />
         ) : (

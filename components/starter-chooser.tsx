@@ -7,7 +7,7 @@ import { BrushlingAvatar } from "@/components/brushling-avatar";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
-import { STARTER_IDS, getBrushling, type BrushlingId } from "@/lib/brushlings";
+import { STARTER_IDS, getBrushling, localizeBrushling, type BrushlingId } from "@/lib/brushlings";
 
 export function StarterChooser() {
   const { selectedId, chooseStarter } = useBrushling();
@@ -18,7 +18,7 @@ export function StarterChooser() {
   );
   const [saving, setSaving] = useState(false);
 
-  const chosen = getBrushling(candidate);
+  const chosen = localizeBrushling(getBrushling(candidate), t);
 
   const confirm = async () => {
     setSaving(true);
@@ -49,7 +49,7 @@ export function StarterChooser() {
         style={styles.starterRow}
       >
         {STARTER_IDS.map((id) => {
-          const creature = getBrushling(id);
+          const creature = localizeBrushling(getBrushling(id), t);
           const selected = candidate === id;
           return (
             <Pressable
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   starterName: { fontSize: 13, lineHeight: 18, fontWeight: "900", marginTop: 5 },
-  starterType: { fontSize: 9, lineHeight: 13, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.6 },
+  starterType: { fontSize: 11, lineHeight: 15, textAlign: "center", fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.6 },
   checkBadge: {
     position: "absolute",
     top: 7,

@@ -10,6 +10,7 @@ import type { BracesSettings } from "@/lib/braces";
 import {
   getEvolution,
   getEvolutionIndex,
+  localizeBrushling,
   type BrushlingDefinition,
   type BrushlingId,
 } from "@/lib/brushlings";
@@ -60,7 +61,7 @@ export function BrushlingAvatar({
       accessible
       accessibilityRole="image"
       accessibilityLabel={
-        t("avatar.label", { name: customName ?? evolution.name, element: creature.element, stage: stage + 1 })
+        t("avatar.label", { name: customName ?? evolution.name, element: localizeBrushling(creature, t).element, stage: stage + 1 })
         + (braces ? t("braces.avatarSuffix") : "")
         + (newSmile && !braces ? t("braces.newSmileSuffix") : "")
       }
