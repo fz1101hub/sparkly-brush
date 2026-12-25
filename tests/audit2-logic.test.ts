@@ -99,8 +99,9 @@ describe("dati derivati dalla cronologia", () => {
 
 describe("promemoria", () => {
   it("otto bambini non superano le 64 notifiche che iOS conserva", () => {
-    expect(plannedDays(1)).toBeGreaterThan(plannedDays(8));
-    for (let children = 1; children <= 8; children += 1) expect(children * 3 * plannedDays(children)).toBeLessThanOrEqual(54);
+    expect(plannedDays(1, 64)).toBe(14);
+    expect(plannedDays(8, null)).toBe(14);
+    for (let children = 1; children <= 8; children += 1) expect(children * 3 * plannedDays(children, 64)).toBeLessThanOrEqual(54);
   });
 });
 

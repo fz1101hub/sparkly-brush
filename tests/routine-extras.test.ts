@@ -59,11 +59,11 @@ describe("serie del sorriso che perdona", () => {
 describe("promemoria che saltano se hai già spazzolato", () => {
   const settings = { enabled: true, morning: "07:30", evening: "19:30", lastCall: true, lastCallTime: "21:00" };
 
-  it("programma i prossimi sei giorni, solo nel futuro", () => {
+  it("programma le prossime due settimane, solo nel futuro", () => {
     const plan = planReminders("emma", settings, new Date(2026, 9, 27, 12).getTime());
     expect(plan[0]).toMatchObject({ id: "brushlings-emma-evening-2026-10-27", slot: "evening" });
-    expect(plan.filter((item) => item.slot === "morning")).toHaveLength(5);
-    expect(plan.filter((item) => item.slot === "lastCall")).toHaveLength(6);
+    expect(plan.filter((item) => item.slot === "morning")).toHaveLength(13);
+    expect(plan.filter((item) => item.slot === "lastCall")).toHaveLength(14);
     expect(plan.every((item) => item.at > new Date(2026, 9, 27, 12).getTime())).toBe(true);
   });
 

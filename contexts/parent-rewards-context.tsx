@@ -74,6 +74,8 @@ export function ParentRewardsProvider({ children }: PropsWithChildren) {
     [rewards],
   );
 
+  // Every change is saved first and shown after: a failed write must not leave a reward on screen
+  // that is gone at the next start.
   const addReward = useCallback(async (
     title: string,
     requirement: ParentRewardRequirement,
@@ -97,32 +99,32 @@ export function ParentRewardsProvider({ children }: PropsWithChildren) {
         },
       },
     ];
-    setDefinitions(next);
     await store.current.saveParentRewards(next);
+    setDefinitions(next);
   }, [definitions, lifetimeProgress]);
 
   const removeReward = useCallback(async (id: string) => {
     const next = definitions.filter((reward) => reward.id !== id);
-    setDefinitions(next);
     await store.current.saveParentRewards(next);
+    setDefinitions(next);
   }, [definitions]);
 
   const markDelivered = useCallback(async (id: string) => {
     if (demoMode) return;
     const next = definitions.map((reward) => reward.id === id ? { ...reward, deliveredAt: Date.now() } : reward);
-    setDefinitions(next);
     await store.current.saveParentRewards(next);
+    setDefinitions(next);
   }, [definitions, demoMode]);
 
   const restoreRewards = useCallback(async (restored: ParentReward[]) => {
-    setDefinitions(restored);
     await store.current.saveParentRewards(restored);
+    setDefinitions(restored);
   }, []);
 
   const restartAfterHistoryReset = useCallback(async () => {
     const next = restartOpenRewards(definitions, localDateKey(Date.now()));
-    setDefinitions(next);
     await store.current.saveParentRewards(next);
+    setDefinitions(next);
   }, [definitions]);
 
   const value = useMemo(() => ({ rewards, definitions, nextReward, ready, addReward, removeReward, markDelivered, restoreRewards, restartAfterHistoryReset }), [

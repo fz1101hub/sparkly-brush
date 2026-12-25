@@ -67,6 +67,7 @@ async function cancelAll(profileId: string): Promise<void> {
 
 export const reminderAdapter: ReminderAdapter = {
   available: true,
+  pendingLimit: Platform.OS === "ios" ? 64 : null,
   permissionGranted: async () => isAllowed(await Notifications.getPermissionsAsync()),
   replace: async (profileId, settings, requestPermission, text, plan) => {
     if (!settings.enabled) {

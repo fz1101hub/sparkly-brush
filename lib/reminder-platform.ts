@@ -4,6 +4,7 @@ import type { ReminderAdapter } from "@/lib/reminders";
 // Web has no scheduled local notifications: reminders exist only in the installed app.
 export const reminderAdapter: ReminderAdapter = {
   available: false,
+  pendingLimit: null,
   replace: async (_id, settings) => {
     if (settings.enabled) throw new LocalizedError("reminders.error.unavailable");
   },

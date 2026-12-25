@@ -5,16 +5,19 @@ import { isEvening, isMorning, localDateKey, sameLocalDay } from "@/lib/day-prog
  * The reminders of the next days as single dated notifications instead of a daily repetition,
  * so that a reminder whose brushing is already done today can be left out (voce 59) and the
  * optional «ultimo richiamo gentile» (voce 60) can follow the evening one. The plan is renewed
- * every time the app starts or a session is saved.
+ * every time the app starts or a session is saved; two weeks without opening the app and the
+ * reminders end by themselves.
  */
-export const PLANNED_DAYS = 6;
+export const PLANNED_DAYS = 14;
 
 /**
- * iOS keeps 64 pending notifications for the whole app and silently drops the others: with many
- * children fewer days are planned for each. A few places stay free for visits and summaries.
+ * iOS keeps 64 pending notifications for the whole app and silently drops the others
+ * (`pendingLimit`): with many children fewer days are planned for each. Ten places stay free for
+ * the visits and the weekly summaries.
  */
-export function plannedDays(children: number): number {
-  return Math.max(1, Math.min(PLANNED_DAYS, Math.floor(54 / (Math.max(1, children) * 3))));
+export function plannedDays(children: number, pendingLimit: number | null): number {
+  if (pendingLimit === null) return PLANNED_DAYS;
+  return Math.max(1, Math.min(PLANNED_DAYS, Math.floor((pendingLimit - 10) / (Math.max(1, children) * 3))));
 }
 
 export type ReminderSlot = "morning" | "evening" | "lastCall";

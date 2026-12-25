@@ -48,13 +48,23 @@ export function motivationUpdates(extras: Extras, inputs: MotivationInputs): Par
     if (completedSessions === 0) updates.discoveryStart = localDateKey(now);
     else updates.discoverySkipped = true;
   }
+  Object.assign(updates, archiveUpdates(extras, history, now));
+  return updates;
+}
+
+/** How far back the archive is read: as long as the kept months (three years). */
+export const ARCHIVE_DAYS = 1_100;
+
+/** The kept months and brushed days, with what these sessions add; empty when nothing changes. */
+export function archiveUpdates(extras: Extras, sessions: readonly BrushSession[], now: number): Partial<Extras> {
+  const updates: Partial<Extras> = {};
   const known = new Set(extras.brushedDays);
-  const days = history
+  const days = sessions
     .filter((session) => session.completed && session.timeConfidence !== "approximate")
     .map(sessionDateKey)
     .filter((day) => !known.has(day));
   if (days.length) updates.brushedDays = [...new Set([...extras.brushedDays, ...days])].sort().slice(-MAX_BRUSHED_DAYS);
-  const monthStats = mergeMonthStats(extras.monthStats, history, now);
+  const monthStats = mergeMonthStats(extras.monthStats, sessions, now);
   if (JSON.stringify(monthStats) !== JSON.stringify(extras.monthStats)) updates.monthStats = monthStats;
   return updates;
 }

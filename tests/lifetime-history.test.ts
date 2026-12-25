@@ -355,7 +355,8 @@ describe("lifetime progress", () => {
     }
     const canonical = await saveDeviceSessionWithLifetime("brush-a", storedDeviceSession(42), baseTime);
 
-    expect(canonical.lifetimeProgress.completedSessions).toBe(123);
+    // The record starts with the live session: it is the same brushing, not one more.
+    expect(canonical.lifetimeProgress.completedSessions).toBe(122);
     expect(canonical.recentHistory).toHaveLength(MAX_RECENT_HISTORY);
   });
 

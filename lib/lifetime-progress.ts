@@ -534,6 +534,9 @@ export function matchesPendingDeviceFallback(
       const correlated = expectedSuccessor
         ? !definitelyBeforeFallback && (timeConfidence === "approximate" || drift <= 30_000)
         : (timeConfidence === "approximate" && allowInitialApproximateMatch)
+          // A new handle has no counter to predict yet, but two brushings of the same length cannot
+          // start within half a minute of each other: it is the live one, whatever came after it.
+          || (pending.expectedSessionId === null && !definitelyBeforeFallback && drift <= 30_000)
           || (!pending.hasInterveningProgress && !definitelyBeforeFallback && drift <= 5_000);
       return {
         pending,

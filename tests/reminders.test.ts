@@ -36,6 +36,7 @@ describe("local routine reminders", () => {
   it("saves independently for each child and schedules the correct name", async () => {
     const adapter: ReminderAdapter = {
       available: true,
+pendingLimit: null,
       replace: vi.fn(async () => {}),
     };
     await getReminderService("child-a").save(enabled, TEXT, adapter);
@@ -55,6 +56,7 @@ describe("local routine reminders", () => {
     await expect(
       getReminderService("primary").save(enabled, TEXT, {
         available: true,
+pendingLimit: null,
         replace,
       }),
     ).rejects.toThrow(/Permission denied/);
@@ -71,6 +73,7 @@ describe("local routine reminders", () => {
     await expect(
       getReminderService("child-a").save(enabled, TEXT, {
         available: true,
+pendingLimit: null,
         replace,
       }),
     ).rejects.toThrow(/Storage full/);
@@ -80,7 +83,7 @@ describe("local routine reminders", () => {
     );
   });
   it("reconciles existing schedules without requesting permission at startup", async () => {
-    const adapter = { available: true, replace: vi.fn(async () => {}) };
+    const adapter = { available: true, pendingLimit: null, replace: vi.fn(async () => {}) };
     await getReminderService("primary").reconcile(TEXT, adapter);
     expect(adapter.replace).toHaveBeenCalledWith("primary", DEFAULT_REMINDERS, false, TEXT, []);
   });
@@ -97,7 +100,7 @@ describe("local routine reminders", () => {
     expect(seen).toHaveBeenCalledWith({ ...restored, lastCall: false, lastCallTime: "21:00" });
     await expect(service.restoreSettings({ ...restored, morning: "99:00" })).rejects.toThrow();
     await service.restoreSettings(restored);
-    const adapter = { available: true, replace: vi.fn(async () => {}) };
+    const adapter = { available: true, pendingLimit: null, replace: vi.fn(async () => {}) };
     await service.reconcile(TEXT, adapter, true);
     expect(adapter.replace).toHaveBeenCalledWith("child-a", { ...restored, lastCall: false, lastCallTime: "21:00" }, true, TEXT, expect.any(Array));
   });
@@ -105,6 +108,7 @@ describe("local routine reminders", () => {
     await expect(
       getReminderService("primary").save(enabled, TEXT, {
         available: false,
+pendingLimit: null,
         replace: vi.fn(),
       }),
     ).rejects.toThrow("reminders.error.unavailable");

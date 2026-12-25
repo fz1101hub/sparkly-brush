@@ -51,7 +51,7 @@ describe("native notification boundary", () => {
       { identifier: "brushlings-child-luca-morning-2026-10-27" },
     ]);
     await reminderAdapter.replace("child-emma", settings, true, TEXT, planFor("child-emma", settings));
-    expect(sdk.scheduleNotificationAsync).toHaveBeenCalledTimes(12);
+    expect(sdk.scheduleNotificationAsync).toHaveBeenCalledTimes(28);
     expect(sdk.scheduleNotificationAsync).toHaveBeenCalledWith(
       expect.objectContaining({
         identifier: "brushlings-child-emma-morning-2026-10-27",
