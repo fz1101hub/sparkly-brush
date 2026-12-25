@@ -22,11 +22,11 @@ VALID = f'''<manifest xmlns:android="{ANDROID}" package="example.sparkly">
 
 
 class PackagedManifestTests(unittest.TestCase):
-    def check(self, xml: str) -> list[str]:
+    def check(self, xml: str, debug: bool = False) -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "AndroidManifest.xml"
             path.write_text(xml)
-            return validator.validate_manifest(path)
+            return validator.validate_manifest(path, debug)
 
     def test_scoped_legacy_location_and_modern_ble_pass(self):
         self.assertEqual(self.check(VALID), [])
@@ -39,6 +39,14 @@ class PackagedManifestTests(unittest.TestCase):
                 self.assertTrue(any(name in error for error in self.check(xml)))
         used = VALID.replace("<application />", '<uses-permission android:name="android.permission.CAMERA" /><application />')
         self.assertEqual(self.check(used), [])
+
+    def test_error_overlay_permission_only_in_debug_builds(self):
+        overlay = '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /><application />'
+        xml = VALID.replace("<application />", overlay)
+        self.assertEqual(len(self.check(xml)), 1)
+        self.assertEqual(self.check(xml, debug=True), [])
+        contacts = VALID.replace("<application />", overlay.replace("SYSTEM_ALERT_WINDOW", "READ_CONTACTS"))
+        self.assertEqual(len(self.check(contacts, debug=True)), 1)
 
     def test_hardware_must_be_optional(self):
         feature = '<uses-feature android:name="android.hardware.camera.autofocus"{} /><application />'

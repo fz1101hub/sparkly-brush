@@ -2,7 +2,7 @@
 """Verify permissions in an APK's decoded Android manifest, not app.config.ts.
 
 Usage: apkanalyzer manifest print app-debug.apk > /tmp/AndroidManifest.xml
-       python3 scripts/validate_android_manifest.py /tmp/AndroidManifest.xml
+       python3 scripts/validate_android_manifest.py [--debug] /tmp/AndroidManifest.xml
 """
 
 from __future__ import annotations
@@ -46,6 +46,9 @@ SENSITIVE = {
         ).split()
     ),
 }
+# The Expo template adds it to the debug build only, for React Native's error overlay: with --debug it
+# is accepted, in a release APK it is still an error.
+DEBUG_BUILD_ONLY = {"android.permission.SYSTEM_ALERT_WINDOW"}
 # Hardware the app can do without: «required» would hide it from many tablets on Google Play.
 OPTIONAL_HARDWARE = ("bluetooth", "camera", "location", "microphone")
 NEVER_FOR_LOCATION = 0x00010000  # AOSP attrs_manifest.xml: usesPermissionFlags
@@ -63,7 +66,7 @@ def has_never_for_location(raw: str | None) -> bool:
         return False
 
 
-def validate_manifest(path: Path) -> list[str]:
+def validate_manifest(path: Path, debug: bool = False) -> list[str]:
     """Return violations; missing, malformed or unexpected permissions fail closed."""
     if not path.is_file():
         return [f"Manifest dell'APK non trovato: {path}"]
@@ -90,7 +93,7 @@ def validate_manifest(path: Path) -> list[str]:
             limit = element.get(f"{ANDROID}maxSdkVersion")
             if limit is None or not limit.isdecimal() or int(limit) > 30:
                 errors.append(f"{name}: deve avere maxSdkVersion <= 30, trovato {limit!r}")
-    for name in sorted(SENSITIVE - ASKED_BY_THE_APP):
+    for name in sorted(SENSITIVE - ASKED_BY_THE_APP - (DEBUG_BUILD_ONLY if debug else set())):
         if name in permissions:
             errors.append(f"Permesso sensibile non utilizzato dall'app: {name}")
     for feature in root.findall("uses-feature"):
@@ -121,11 +124,15 @@ def validate_manifest(path: Path) -> list[str]:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        print("Uso: validate_android_manifest.py <packaged AndroidManifest.xml>", file=sys.stderr)
+    arguments = sys.argv[1:]
+    debug = arguments[:1] == ["--debug"]
+    if debug:
+        arguments = arguments[1:]
+    if len(arguments) != 1:
+        print("Uso: validate_android_manifest.py [--debug] <packaged AndroidManifest.xml>", file=sys.stderr)
         return 2
-    path = Path(sys.argv[1])
-    errors = validate_manifest(path)
+    path = Path(arguments[0])
+    errors = validate_manifest(path, debug)
     if errors:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)

@@ -60,6 +60,10 @@ Da eseguire con lo stesso report, una riga per piattaforma. Le funzioni marcate 
 | Backup di famiglia | Da eseguire | Da eseguire | Il file di famiglia ripristina tutti i bambini su un telefono nuovo |
 | Messaggio vocale del genitore | Da eseguire | Da eseguire | Il microfono viene chiesto solo premendo «Registra un messaggio»; dopo 20 secondi la registrazione si ferma da sola; a fine spazzolata completa il bambino lo ascolta e il genitore vede «l’ha ascoltato» |
 | Specchio con la fotocamera frontale | Da eseguire | Da eseguire | La fotocamera viene chiesta solo toccando «Specchio» durante la sessione; l’immagine è speculare; a fine sessione la fotocamera si spegne (spia di sistema spenta) |
+| Collegamento caduto a metà | Da eseguire | Da eseguire | Allontanando il telefono durante la spazzolata e tornando dopo la fine, nello storico resta una sola spazzolata, con la durata del manico |
+| Manico mai sincronizzato | Da eseguire | Da eseguire | Dopo una prima spazzolata dal vivo la sincronizzazione non la conta una seconda volta |
+| Telefono bloccato per 2 minuti | Da eseguire | Da eseguire | Allo sblocco la spazzolata è una sola e completa |
+| Lettere dei testi (Nunito) | Da eseguire | — | Nelle schermate si distinguono il grassetto e il nero |
 | Fratelli insieme | Da eseguire | Da eseguire | Da Famiglia → «Fratelli insieme» un solo timer salva la spazzolata nel profilo di ogni bambino scelto |
 
 ## Procedura dettagliata

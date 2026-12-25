@@ -12,6 +12,8 @@ Il documento è generato dai file sorgente (`lib/learning/quiz-content.ts`, `lib
 `locales/it/unified.ts`): se si corregge un testo, va corretto lì. Le traduzioni dei testi delle schermate sono in
 `locales/{en,de,fr,es}.ts` con le stesse chiavi indicate qui.
 
+**25 dicembre 2026:** l’audit ha corretto 508 testi nelle otto lingue (grammatica, plurali, frasi che non corrispondevano all’app). Non è una validazione clinica né di madrelingua: portoghese, olandese e polacco vanno rivisti come le altre lingue.
+
 Legenda della revisione: ☐ da rivedere · ☑ approvato · ✎ da correggere (annotare accanto).
 
 ## 1. Quiz del sorriso
