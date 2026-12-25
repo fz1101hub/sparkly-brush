@@ -1,12 +1,26 @@
 import type { BrushSession } from "@/lib/brush-types";
-import { DEFAULT_APP_PREFERENCES, type AppPreferences } from "@/lib/preferences";
-import type { ParentReward } from "@/lib/parent-rewards";
+import { isUtcOffsetMinutes } from "@/lib/day-progress";
+import {
+  DEFAULT_APP_PREFERENCES,
+  type AppPreferences,
+} from "@/lib/preferences";
+import { isLanguagePreference } from "@/lib/locale-types";
+import {
+  MAX_PARENT_REWARDS,
+  normalizeParentRewards as normalizeStoredParentRewards,
+  type ParentReward,
+} from "@/lib/parent-rewards";
 import { isBrushlingId, type BrushlingId } from "@/lib/brushlings";
 import {
   createLifetimeProgress,
   normalizeLifetimeProgress,
   type LifetimeProgress,
 } from "@/lib/lifetime-progress";
+import { isAppThemeId, type AppThemeId } from "@/lib/app-themes";
+import { normalizeBraces, type BracesSettings } from "@/lib/braces";
+import { normalizeExtras, type Extras } from "@/lib/extras";
+import { validateReminders, type ReminderSettings } from "@/lib/reminders";
+import { normalizeVillage, type VillageState } from "@/lib/village";
 import {
   DEFAULT_CUSTOMIZATION_STATE,
   isCustomizationItemId,
@@ -17,6 +31,8 @@ import {
 
 export const BACKUP_PREFIX = "BRUSHLINGS-BACKUP-2:";
 const LEGACY_BACKUP_PREFIX = "BRUSHLINGS-BACKUP-1:";
+/** Text codes carry at most the 120 most recent sessions. */
+const LEGACY_BACKUP_HISTORY_LIMIT = 120;
 
 export type PortableBrushlingProfile = {
   selectedId: BrushlingId;
@@ -46,6 +62,17 @@ export type BrushlingsBackupManifest = {
   preferences: AppPreferences;
   parentRewards: ParentReward[];
   lifetimeProgress: LifetimeProgress;
+  /**
+   * Village and braces mode (27 October 2026). Files written before have neither: restoring one
+   * leaves the child's current village and braces as they are.
+   */
+  village?: VillageState;
+  braces?: BracesSettings;
+  /** The child's theme and reminder times; older files leave the current ones as they are. */
+  themeId?: AppThemeId;
+  reminders?: ReminderSettings;
+  /** Streak days, session length and creature names (voci 16, 57, 62, 66). */
+  extras?: Extras;
 };
 
 function normalizeOwnedIds(value: unknown): CustomizationItemId[] {
@@ -66,6 +93,9 @@ function normalizeEquipped(
     : null;
 }
 
+const isDeviceRecordId = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 65_535;
+
 function normalizeHistory(value: unknown): BrushSession[] {
   if (!Array.isArray(value)) throw new Error("Storico backup non valido");
   const sessions = value.map((item, index) => {
@@ -73,9 +103,12 @@ function normalizeHistory(value: unknown): BrushSession[] {
     const candidate = item as Partial<BrushSession>;
     if (
       typeof candidate.id !== "string"
-      || typeof candidate.startedAt !== "number"
-      || typeof candidate.durationSeconds !== "number"
-      || typeof candidate.targetSeconds !== "number"
+      || candidate.id.length === 0
+      || candidate.id.length > 512
+      || !Number.isSafeInteger(candidate.startedAt)
+      || Number(candidate.startedAt) < 0
+      || !Number.isFinite(candidate.durationSeconds)
+      || !Number.isFinite(candidate.targetSeconds)
       || typeof candidate.completed !== "boolean"
       || (candidate.timeConfidence !== undefined
         && candidate.timeConfidence !== "exact"
@@ -90,18 +123,19 @@ function normalizeHistory(value: unknown): BrushSession[] {
     }
     return {
       id: candidate.id,
-      startedAt: candidate.startedAt,
+      startedAt: Number(candidate.startedAt),
       timeConfidence: candidate.timeConfidence ?? "exact",
       rewardPolicy: candidate.rewardPolicy ?? "legacy",
-      durationSeconds: Math.max(0, candidate.durationSeconds),
-      targetSeconds: Math.max(1, candidate.targetSeconds),
+      durationSeconds: Math.max(0, Math.round(Number(candidate.durationSeconds))),
+      targetSeconds: Math.max(1, Math.round(Number(candidate.targetSeconds))),
       completed: candidate.completed,
       source: candidate.source,
-      deviceSessionId: typeof candidate.deviceSessionId === "number" ? candidate.deviceSessionId : undefined,
+      deviceSessionId: isDeviceRecordId(candidate.deviceSessionId) ? candidate.deviceSessionId : undefined,
+      ...(isUtcOffsetMinutes(candidate.utcOffsetMinutes) ? { utcOffsetMinutes: candidate.utcOffsetMinutes } : {}),
     };
   });
   const byId = new Map(sessions.map((session) => [session.id, session]));
-  return [...byId.values()].sort((a, b) => b.startedAt - a.startedAt).slice(0, 120);
+  return [...byId.values()].sort((a, b) => b.startedAt - a.startedAt).slice(0, LEGACY_BACKUP_HISTORY_LIMIT);
 }
 
 function normalizePreferences(value: unknown): AppPreferences {
@@ -112,12 +146,15 @@ function normalizePreferences(value: unknown): AppPreferences {
     soundsEnabled: raw.soundsEnabled !== false,
     musicEnabled: raw.musicEnabled === true,
     hapticsEnabled: raw.hapticsEnabled !== false,
+    language: isLanguagePreference(raw.language) ? raw.language : "system",
+    parentGateEnabled: raw.parentGateEnabled === true,
   };
 }
 
+/** Strict on the fields every backup has; baselines and reached dates are validated as stored. */
 function normalizeParentRewards(value: unknown): ParentReward[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((item): item is ParentReward => {
+  return normalizeStoredParentRewards(value.filter((item): item is ParentReward => {
     if (!item || typeof item !== "object") return false;
     const raw = item as Partial<ParentReward>;
     return typeof raw.id === "string"
@@ -127,7 +164,7 @@ function normalizeParentRewards(value: unknown): ParentReward[] {
       && raw.target >= 1
       && typeof raw.createdAt === "number"
       && (raw.deliveredAt === null || typeof raw.deliveredAt === "number");
-  }).slice(0, 40);
+  }).slice(0, MAX_PARENT_REWARDS));
 }
 
 export function createBackup(
@@ -142,7 +179,7 @@ export function createBackup(
   },
 ): BrushlingsBackup {
   const realHistory = history.filter((session) => session.source !== "demo");
-  const recentHistory = realHistory.slice(0, 120);
+  const recentHistory = realHistory.slice(0, LEGACY_BACKUP_HISTORY_LIMIT);
   return {
     format: "brushlings-backup",
     version: 2,
@@ -168,6 +205,11 @@ export function createBackupManifest(
   extras?: {
     preferences?: AppPreferences;
     parentRewards?: ParentReward[];
+    village?: VillageState;
+    braces?: BracesSettings;
+    themeId?: AppThemeId;
+    reminders?: ReminderSettings;
+    extras?: Extras;
   },
 ): BrushlingsBackupManifest {
   return {
@@ -181,7 +223,22 @@ export function createBackupManifest(
     preferences: extras?.preferences ?? DEFAULT_APP_PREFERENCES,
     parentRewards: extras?.parentRewards ?? [],
     lifetimeProgress,
+    ...(extras?.village ? { village: extras.village } : {}),
+    ...(extras?.braces ? { braces: extras.braces } : {}),
+    ...(extras?.themeId ? { themeId: extras.themeId } : {}),
+    ...(extras?.reminders ? { reminders: extras.reminders } : {}),
+    ...(extras?.extras ? { extras: extras.extras } : {}),
   };
+}
+
+/** Invalid reminder times in a file are dropped: the phone keeps its own. */
+function readReminders(value: unknown): ReminderSettings | undefined {
+  if (value === undefined) return undefined;
+  try {
+    return validateReminders(value as ReminderSettings);
+  } catch {
+    return undefined;
+  }
 }
 
 export function parseBackupManifest(json: string): BrushlingsBackupManifest {
@@ -206,6 +263,7 @@ export function parseBackupManifest(json: string): BrushlingsBackupManifest {
   const ownedIds = normalizeOwnedIds(rawCustomization?.ownedIds);
   const lifetimeProgress = normalizeLifetimeProgress(raw.lifetimeProgress);
   if (!lifetimeProgress) throw new Error("Progressione lifetime non valida");
+  const reminders = readReminders(raw.reminders);
 
   return {
     format: "brushlings-backup",
@@ -229,7 +287,46 @@ export function parseBackupManifest(json: string): BrushlingsBackupManifest {
     preferences: normalizePreferences(raw.preferences),
     parentRewards: normalizeParentRewards(raw.parentRewards),
     lifetimeProgress,
+    ...(raw.village !== undefined ? { village: normalizeVillage(raw.village) } : {}),
+    ...(raw.braces !== undefined ? { braces: normalizeBraces(raw.braces) } : {}),
+    ...(isAppThemeId(raw.themeId) ? { themeId: raw.themeId } : {}),
+    ...(reminders ? { reminders } : {}),
+    ...(raw.extras !== undefined ? { extras: normalizeExtras(raw.extras) } : {}),
   };
+}
+
+/**
+ * A text code is plain JSON, so its lifetime aggregates are only as trustworthy as their
+ * consistency with the sessions it carries. When the archived history is complete (codes keep
+ * the 120 most recent sessions) the counters must match it exactly; otherwise they must at least
+ * cover it. Every code must also respect the per-session rules, unchanged since v2 codes exist:
+ * at most 60 XP per completed and 20 per incomplete session, one collectible per completion,
+ * 30 daily-mission coins per day (two completions) and one perfect day per two completions.
+ */
+function assertLegacyProgressMatchesHistory(history: BrushSession[], progress: LifetimeProgress): void {
+  const completedInHistory = history.filter((session) => session.completed).length;
+  const secondsInHistory = history.reduce((total, session) => total + session.durationSeconds, 0);
+  const historyComplete = history.length < LEGACY_BACKUP_HISTORY_LIMIT;
+  const coversHistory = historyComplete
+    ? progress.attemptedSessions === history.length
+      && progress.completedSessions === completedInHistory
+      && progress.totalBrushingSeconds === secondsInHistory
+    : progress.attemptedSessions >= history.length
+      && progress.completedSessions >= completedInHistory
+      && progress.totalBrushingSeconds >= secondsInHistory;
+  const incompleteSessions = progress.attemptedSessions - progress.completedSessions;
+  const collectibles = Object.values(progress.itemCounts).reduce((total, count) => total + count, 0);
+  const withinRules = incompleteSessions >= 0
+    && progress.rewardedBrushingSeconds <= progress.totalBrushingSeconds
+    && progress.xp <= progress.completedSessions * 60 + incompleteSessions * 20
+    && collectibles <= progress.completedSessions
+    && progress.dailyBonusCoins <= progress.completedSessions * 15
+    && progress.perfectDays <= Math.floor(progress.completedSessions / 2)
+    && progress.longestStreakDays <= progress.completedSessions
+    && progress.currentStreakDays <= progress.longestStreakDays;
+  if (!coversHistory || !withinRules) {
+    throw new Error("Progressi del backup non coerenti con lo storico");
+  }
 }
 
 export function parseBackup(code: string): BrushlingsBackup {
@@ -269,6 +366,7 @@ export function parseBackup(code: string): BrushlingsBackup {
     ? normalizeLifetimeProgress(raw.lifetimeProgress)
     : createLifetimeProgress(history);
   if (!lifetimeProgress) throw new Error("Progressione lifetime non valida");
+  if (raw.version === 2) assertLegacyProgressMatchesHistory(history, lifetimeProgress);
 
   return {
     format: "brushlings-backup",

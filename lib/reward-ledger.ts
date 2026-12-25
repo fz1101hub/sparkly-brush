@@ -1,4 +1,4 @@
-import { localDateKey } from "./day-progress";
+import { sessionDateKey } from "./day-progress";
 import {
   computeLifetimeBrushlingStats,
   computeLifetimeProgressRewardDelta,
@@ -38,7 +38,7 @@ export function createRewardLedgerEntries(event: LifetimeProgressEvent): RewardL
 
   if (delta && delta.dailyBonusCoins > 0) {
     entries.push({
-      id: `session:${baseId}:daily:${localDateKey(event.session.startedAt)}`,
+      id: `session:${baseId}:daily:${sessionDateKey(event.session)}`,
       sessionId: event.session.id,
       kind: "daily-missions",
       coins: delta.dailyBonusCoins,

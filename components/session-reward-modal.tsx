@@ -1,28 +1,40 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Haptics from "expo-haptics";
 import { useEffect } from "react";
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { DesignText as Text } from "@/components/design-text";
 
+import { AfterBrushTips } from "@/components/after-brush-tips";
 import { BrushlingAvatar } from "@/components/brushling-avatar";
 import { CelebrationBurst } from "@/components/celebration-burst";
+import { VoiceMessageReward } from "@/components/voice-message-reward";
 import { useAudioFeedback } from "@/contexts/audio-feedback-context";
+import { firstReadable, LIGHT_CARD_FOREGROUND, LIGHT_CARD_MUTED, readableAccent } from "@/constants/accessibility-colors";
 import { useBrushling } from "@/contexts/brushling-context";
+import { useI18n } from "@/contexts/locale-context";
 import { usePreferences } from "@/contexts/preferences-context";
 import { useColors } from "@/hooks/use-colors";
-import { getBrushling, getEvolution } from "@/lib/brushlings";
+import { announce } from "@/lib/announce";
+import { getBrushling, getEvolution, localizeBrushling } from "@/lib/brushlings";
+import { localizeCollectibleItem, localizeEggDefinition } from "@/lib/game-inventory";
+import { progressRewardNames } from "@/lib/missions";
 import {
   celebrationShowsSelectedCreature,
   sessionCelebrationKind,
 } from "@/lib/session-reward-presentation";
 
-export function SessionRewardModal() {
+/** `onClosed`: told when the child closes the reward, e.g. to show the good-night screen. */
+export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolean) => void } = {}) {
   const colors = useColors();
   const { playSuccess } = useAudioFeedback();
   const { preferences } = usePreferences();
-  const { reward, discovery, progressReward, dismissReward, selected } = useBrushling();
+  const { reward, discovery, progressReward, dismissReward, selected } =
+    useBrushling();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!reward) return;
+    announce(t(reward.completed ? "sessionReward.completedLabel" : "sessionReward.interruptedLabel"));
     if (reward.completed) playSuccess();
     if (!preferences.hapticsEnabled || Platform.OS === "web") return;
     void Haptics.notificationAsync(
@@ -30,7 +42,7 @@ export function SessionRewardModal() {
         ? Haptics.NotificationFeedbackType.Success
         : Haptics.NotificationFeedbackType.Warning,
     );
-  }, [playSuccess, preferences.hapticsEnabled, reward]);
+  }, [playSuccess, preferences.hapticsEnabled, reward, t]);
 
   if (!reward) return null;
 
@@ -44,17 +56,38 @@ export function SessionRewardModal() {
   const showSelectedCreature = celebrationShowsSelectedCreature(celebrationKind);
   const displayCreature = showSelectedCreature ? selected : hatchedCreature ?? selected;
   const displayLevel = showSelectedCreature ? reward.level : 1;
-  const displayEvolution = getEvolution(displayCreature, displayLevel);
+  const displayEvolution = getEvolution(localizeBrushling(displayCreature, t), displayLevel);
+  const foundItem = discovery ? localizeCollectibleItem(discovery.item, t) : null;
+  // On the theme's own surface; the small panels below stay light in every theme.
+  const accentText = (creature: typeof selected) => (celebration ? "#BFE3FF" : firstReadable(colors.surface, creature.textAccent, creature.soft));
+  const panelText = celebration ? "#FFFFFF" : LIGHT_CARD_FOREGROUND;
+  const close = () => {
+    const completed = reward.completed;
+    dismissReward();
+    onClosed?.(completed);
+  };
 
   return (
     <Modal
       animationType="fade"
       transparent
       visible
-      onRequestClose={dismissReward}
+      onRequestClose={close}
       statusBarTranslucent
     >
-      <View style={styles.backdrop}>
+      <ScrollView
+        testID="session-reward-modal"
+        role="dialog"
+        accessibilityViewIsModal={Platform.OS !== "web"}
+        accessibilityLabel={t(
+          reward.completed
+            ? "sessionReward.completedLabel"
+            : "sessionReward.interruptedLabel",
+        )}
+        style={styles.backdrop}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <View
           style={[
             styles.card,
@@ -71,28 +104,37 @@ export function SessionRewardModal() {
             <MaterialIcons name="star" size={28} color="#FFD65A" />
           </View>
 
-          <Text style={[styles.eyebrow, { color: celebration ? "#BFE3FF" : selected.accent }]}>
+          <Text style={[styles.eyebrow, { color: accentText(selected) }]}>
             {doubleSurprise
-              ? "DOPPIA SORPRESA!"
+              ? t("sessionReward.doubleSurpriseEyebrow")
               : evolved
-              ? "EVOLUZIONE!"
-              : hatchedCreature
-                ? "L'UOVO SI È SCHIUSO!"
-                : reward.completed
-                  ? "SESSIONE COMPLETATA"
-                  : "BEL TENTATIVO"}
+                ? t("sessionReward.evolutionEyebrow")
+                : hatchedCreature
+                  ? t("sessionReward.hatchedEyebrow")
+                  : reward.completed
+                    ? t("sessionReward.completedEyebrow")
+                    : t("sessionReward.interruptedEyebrow")}
           </Text>
 
           <Text style={[styles.title, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
             {doubleSurprise
-              ? `${reward.evolvedFrom} è diventato ${reward.evolvedTo} e ${hatchedCreature?.name} è entrato nella squadra!`
+              ? t("sessionReward.doubleSurpriseTitle", {
+                  from: reward.evolvedFrom ?? "",
+                  to: reward.evolvedTo ?? "",
+                  name: hatchedCreature?.name ?? "",
+                })
               : evolved
-              ? `${reward.evolvedFrom} si è evoluto in ${reward.evolvedTo}!`
-              : hatchedCreature
-                ? `Hai incontrato ${displayEvolution.name}!`
-                : reward.completed
-                  ? "Fantastico lavoro!"
-                  : "Ogni secondo conta!"}
+                ? t("sessionReward.evolutionTitle", {
+                    from: reward.evolvedFrom ?? "",
+                    to: reward.evolvedTo ?? "",
+                  })
+                : hatchedCreature
+                  ? t("sessionReward.encounterTitle", {
+                      name: displayEvolution.name,
+                    })
+                  : reward.completed
+                    ? t("sessionReward.completedTitle")
+                    : t("sessionReward.interruptedTitle")}
           </Text>
 
           <View style={styles.avatarWrap}>
@@ -102,24 +144,45 @@ export function SessionRewardModal() {
           <Text style={[styles.creatureName, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
             {displayEvolution.name}
           </Text>
-          <Text style={[styles.creatureTitle, { color: celebration ? "#BFE3FF" : displayCreature.accent }]}>
+          <Text style={[styles.creatureTitle, { color: accentText(displayCreature) }]}>
             {displayEvolution.title}
           </Text>
 
+          {reward.xpEarned > 0 || reward.coinsEarned > 0 ? (
           <View style={styles.rewardRow}>
-            <View style={[styles.rewardPill, { backgroundColor: celebration ? "#FFFFFF18" : selected.soft }]}>
-              <MaterialIcons name="auto-awesome" size={21} color={celebration ? "#FFE68A" : selected.accent} />
-              <Text style={[styles.rewardValue, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
-                +{reward.xpEarned} XP
+            <View
+              style={[
+                styles.rewardPill,
+                { backgroundColor: celebration ? "#FFFFFF18" : selected.soft },
+              ]}
+            >
+              <MaterialIcons
+                name="auto-awesome"
+                size={21}
+                color={celebration ? "#FFE68A" : selected.accent}
+              />
+              <Text
+                style={[
+                  styles.rewardValue,
+                  { color: panelText },
+                ]}
+              >
+                {t("sessionReward.xpEarned", { xp: reward.xpEarned })}
               </Text>
             </View>
             <View style={[styles.rewardPill, { backgroundColor: celebration ? "#FFFFFF18" : "#FFF7D7" }]}>
-              <MaterialIcons name="stars" size={21} color="#D69C00" />
-              <Text style={[styles.rewardValue, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
-                +{reward.coinsEarned}
+              <MaterialIcons name="stars" size={21} color={celebration ? "#FFD65A" : "#8A6900"} />
+              <Text
+                style={[
+                  styles.rewardValue,
+                  { color: panelText },
+                ]}
+              >
+                {t("sessionReward.coinsEarned", { coins: reward.coinsEarned })}
               </Text>
             </View>
           </View>
+          ) : null}
 
           {discovery ? (
             <View style={[styles.discoveryCard, { backgroundColor: celebration ? "#FFFFFF14" : "#F7F8FC" }]}>
@@ -127,20 +190,38 @@ export function SessionRewardModal() {
                 <MaterialIcons name={discovery.item.icon} size={22} color={discovery.item.accent} />
               </View>
               <View style={styles.discoveryCopy}>
-                <Text style={[styles.discoveryEyebrow, { color: celebration ? "#BFE3FF" : colors.muted }]}>
-                  HAI TROVATO
+                <Text
+                  style={[
+                    styles.discoveryEyebrow,
+                    { color: celebration ? "#BFE3FF" : LIGHT_CARD_MUTED },
+                  ]}
+                >
+                  {t("sessionReward.discoveryEyebrow")}
                 </Text>
-                <Text style={[styles.discoveryTitle, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
-                  {discovery.item.name}
+                <Text style={[styles.discoveryTitle, { color: panelText }]}>
+                  {foundItem?.name}
                 </Text>
                 {discovery.eggFound ? (
-                  <Text style={[styles.discoveryExtra, { color: celebration ? "#E9F5FF" : discovery.eggFound.accent }]}>
-                    + {discovery.eggFound.name}: continua a spazzolare per farlo schiudere!
+                  <Text
+                    style={[
+                      styles.discoveryExtra,
+                      {
+                        color: celebration
+                          ? "#E9F5FF"
+                          : readableAccent(discovery.eggFound.accent),
+                      },
+                    ]}
+                  >
+                    {t("sessionReward.eggFound", {
+                      name: localizeEggDefinition(discovery.eggFound, t).name,
+                    })}
                   </Text>
                 ) : null}
                 {discovery.eggHatched ? (
                   <Text style={[styles.discoveryExtra, { color: "#FFE68A" }]}>
-                    {discovery.eggHatched.name} si è schiuso: nuovo Brushling in squadra.
+                    {t("sessionReward.eggHatched", {
+                      name: localizeEggDefinition(discovery.eggHatched, t).name,
+                    })}
                   </Text>
                 ) : null}
               </View>
@@ -157,63 +238,94 @@ export function SessionRewardModal() {
                 />
               </View>
               <View style={styles.progressRewardCopy}>
-                <Text style={[styles.progressRewardEyebrow, { color: celebration ? "#FFE68A" : "#8A6900" }]}>
-                  BONUS AVVENTURA +{progressReward.totalBonusCoins}
+                <Text
+                  style={[
+                    styles.progressRewardEyebrow,
+                    { color: celebration ? "#FFE68A" : "#8A6900" },
+                  ]}
+                >
+                  {t("sessionReward.adventureBonus", {
+                    coins: progressReward.totalBonusCoins,
+                  })}
                 </Text>
-                <Text style={[styles.progressRewardTitle, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
+                <Text style={[styles.progressRewardTitle, { color: panelText }]}>
                   {progressReward.chestUnlocked
-                    ? "Scrigno del Sorriso aperto!"
+                    ? t("sessionReward.chestUnlocked")
                     : progressReward.achievementTitles.length
-                      ? "Nuovo badge sbloccato!"
-                      : "Missione completata!"}
+                      ? t("sessionReward.newBadge")
+                      : t("sessionReward.missionCompleted")}
                 </Text>
-                <Text style={[styles.progressRewardText, { color: celebration ? "#E9F5FF" : colors.muted }]} numberOfLines={2}>
-                  {[...progressReward.missionTitles, ...progressReward.achievementTitles].join(" · ")}
+                <Text style={[styles.progressRewardText, { color: celebration ? "#E9F5FF" : LIGHT_CARD_MUTED }]}>
+                  {progressRewardNames(progressReward, t).join(" · ")}
                 </Text>
               </View>
             </View>
           ) : null}
 
           {reward.level > reward.previousLevel ? (
-            <View style={[styles.levelBanner, { backgroundColor: celebration ? "#FFFFFF18" : "#EEF4FF" }]}>
-              <MaterialIcons name="arrow-upward" size={18} color={celebration ? "#BFE3FF" : "#2457D6"} />
-              <Text style={[styles.levelText, { color: celebration ? "#FFFFFF" : colors.foreground }]}>
-                Nuovo livello: {reward.level}
+            <View
+              style={[
+                styles.levelBanner,
+                { backgroundColor: celebration ? "#FFFFFF18" : "#EEF4FF" },
+              ]}
+            >
+              <MaterialIcons
+                name="arrow-upward"
+                size={18}
+                color={celebration ? "#BFE3FF" : "#2457D6"}
+              />
+              <Text
+                style={[
+                  styles.levelText,
+                  { color: panelText },
+                ]}
+              >
+                {t("sessionReward.newLevel", { level: reward.level })}
               </Text>
             </View>
           ) : null}
 
           <Text style={[styles.message, { color: celebration ? "#E9F5FF" : colors.muted }]}>
             {doubleSurprise
-              ? `${reward.evolvedTo} è più forte e ${hatchedCreature?.name} ti aspetta nella schermata Creature.`
+              ? t("sessionReward.doubleSurpriseMessage", {
+                  evolvedName: reward.evolvedTo ?? "",
+                  hatchedName: hatchedCreature?.name ?? "",
+                })
               : hatchedCreature
-              ? `${displayEvolution.name} ora è disponibile nella schermata Creature. Continua l'avventura per scoprire altri premi.`
-              : reward.completed
-                ? "Hai dato al tuo sorriso due minuti di super potere. Il tuo Brushling è diventato più forte!"
-                : "La prossima volta prova ad arrivare fino alla fine: il tuo Brushling ti aspetta."}
+                ? t("sessionReward.hatchedMessage", {
+                    name: displayEvolution.name,
+                  })
+                : reward.completed
+                  ? t("sessionReward.completedMessage")
+                  : t("sessionReward.interruptedMessage")}
           </Text>
 
+          {reward.completed ? <VoiceMessageReward onDark={celebration} /> : null}
+          <AfterBrushTips completed={reward.completed} onDark={celebration} />
+
           <Pressable
+            testID="session-reward-dismiss"
             accessibilityRole="button"
-            onPress={dismissReward}
+            accessibilityLabel={t("sessionReward.dismissLabel")}
+            onPress={close}
             style={({ pressed }) => [
               styles.button,
-              { backgroundColor: celebration ? "#2C97F4" : selected.accent },
+              { backgroundColor: celebration ? "#006ABF" : selected.textAccent },
               pressed && styles.pressed,
             ]}
           >
             <Text style={styles.buttonText}>
               {doubleSurprise
-                ? "Scopri le sorprese"
+                ? t("sessionReward.doubleSurpriseAction")
                 : hatchedCreature
-                  ? "Conosci il nuovo amico"
+                  ? t("sessionReward.hatchedAction")
                   : evolved
-                    ? "Continua l'avventura"
-                    : "Fantastico!"}
+                    ? t("sessionReward.evolutionAction")
+                    : t("sessionReward.defaultAction")}
             </Text>
           </Pressable>
         </View>
-      </View>
+      </ScrollView>
     </Modal>
   );
 }
@@ -222,10 +334,9 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: "#07162ECC",
-    alignItems: "center",
-    justifyContent: "center",
     padding: 20,
   },
+  scrollContent: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingVertical: 8 },
   card: {
     width: "100%",
     maxWidth: 420,
@@ -235,18 +346,23 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 18,
     alignItems: "center",
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.28,
-    shadowRadius: 30,
-    elevation: 9,
+    ...Platform.select({
+      web: { boxShadow: "0 18px 30px rgba(0, 0, 0, 0.28)" },
+      default: {
+        shadowColor: "#000000",
+        shadowOffset: { width: 0, height: 18 },
+        shadowOpacity: 0.28,
+        shadowRadius: 30,
+        elevation: 9,
+      },
+    }),
   },
   stars: { flexDirection: "row", alignItems: "center", gap: 5 },
-  eyebrow: { fontSize: 10, lineHeight: 14, fontWeight: "900", letterSpacing: 1.4, marginTop: 6 },
+  eyebrow: { fontSize: 12, lineHeight: 16, textAlign: "center", fontWeight: "900", letterSpacing: 1.4, marginTop: 6 },
   title: { fontSize: 24, lineHeight: 30, fontWeight: "900", textAlign: "center", marginTop: 4 },
   avatarWrap: { marginTop: 8 },
   creatureName: { fontSize: 21, lineHeight: 26, fontWeight: "900", marginTop: 2 },
-  creatureTitle: { fontSize: 9, lineHeight: 13, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.8 },
+  creatureTitle: { fontSize: 11, lineHeight: 15, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.8 },
   rewardRow: { flexDirection: "row", gap: 10, marginTop: 13, width: "100%" },
   rewardPill: {
     flex: 1,
@@ -269,9 +385,9 @@ const styles = StyleSheet.create({
   },
   discoveryIcon: { width: 43, height: 43, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   discoveryCopy: { flex: 1 },
-  discoveryEyebrow: { fontSize: 8, lineHeight: 11, fontWeight: "900", letterSpacing: 0.8 },
+  discoveryEyebrow: { fontSize: 11, lineHeight: 15, fontWeight: "900", letterSpacing: 0.8 },
   discoveryTitle: { fontSize: 13, lineHeight: 18, fontWeight: "900" },
-  discoveryExtra: { fontSize: 9, lineHeight: 14, fontWeight: "800", marginTop: 2 },
+  discoveryExtra: { fontSize: 12, lineHeight: 17, fontWeight: "800", marginTop: 2 },
   progressRewardCard: {
     width: "100%",
     borderRadius: 18,
@@ -283,9 +399,9 @@ const styles = StyleSheet.create({
   },
   progressRewardIcon: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   progressRewardCopy: { flex: 1 },
-  progressRewardEyebrow: { fontSize: 8, lineHeight: 11, fontWeight: "900", letterSpacing: 0.7 },
+  progressRewardEyebrow: { fontSize: 11, lineHeight: 15, fontWeight: "900", letterSpacing: 0.7 },
   progressRewardTitle: { fontSize: 12, lineHeight: 17, fontWeight: "900" },
-  progressRewardText: { fontSize: 9, lineHeight: 13, marginTop: 1 },
+  progressRewardText: { fontSize: 12, lineHeight: 17, marginTop: 1 },
   levelBanner: {
     marginTop: 9,
     minHeight: 36,
@@ -297,7 +413,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   levelText: { fontSize: 12, lineHeight: 17, fontWeight: "900" },
-  message: { fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 11, fontWeight: "600" },
+  message: { fontSize: 14, lineHeight: 20, textAlign: "center", marginTop: 11, fontWeight: "600" },
   button: {
     width: "100%",
     minHeight: 52,

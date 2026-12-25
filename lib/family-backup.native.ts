@@ -1,0 +1,299 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as DocumentPicker from "expo-document-picker";
+import { Directory, File, Paths } from "expo-file-system";
+import * as Sharing from "expo-sharing";
+
+import { createBackupManifest, parseBackupManifest, type BrushlingsBackupManifest } from "@/lib/backup";
+import { getBracesStorage } from "@/lib/braces";
+import { getBrushStorage } from "./brush-storage.native";
+import { getBrushlingStorage } from "@/lib/brushling-storage";
+import { clearLeftoverFiles } from "./leftover-files.native";
+import { getExtrasStorage } from "@/lib/extras";
+import {
+  FAMILY_BACKUP_EXTENSION,
+  FAMILY_BACKUP_FORMAT,
+  mergeFamilyProfiles,
+  parseFamilyBackup,
+  type FamilyBackupChild,
+  type FamilyBackupFile,
+} from "@/lib/family-backup-format";
+import { localDateKey } from "@/lib/day-progress";
+import { loadFamilyProfiles, saveFamilyProfiles } from "@/lib/family-profiles";
+import { runRestoreOperation } from "@/lib/history-operation";
+import { getParentRewardsStorage } from "@/lib/parent-rewards";
+import { getPreferencesStorage } from "@/lib/preferences";
+import { DEFAULT_REMINDERS, getReminderService } from "@/lib/reminders";
+import { getRestoreStorage, type RestoreSnapshot } from "@/lib/restore-journal";
+import { getThemeStorage } from "@/lib/theme-storage";
+import { getVillageStorage } from "@/lib/village";
+
+export const familyBackupAvailable = true;
+
+/** Everything one child has, read from that child's stores (also when another child is active). */
+async function loadSnapshot(profileId: string): Promise<RestoreSnapshot> {
+  // Closes a restore of this child that was interrupted: its settings may still be in the journal.
+  await getBrushStorage(profileId).initializeHistoryStorage();
+  const brushling = getBrushlingStorage(profileId);
+  const [profile, customization, preferences, parentRewards, village, braces, themeId, reminders, extras] = await Promise.all([
+    brushling.loadBrushlingProfile(),
+    brushling.loadCustomizationState(),
+    getPreferencesStorage(profileId).loadAppPreferences(),
+    getParentRewardsStorage(profileId).loadParentRewards(),
+    getVillageStorage(profileId).load(),
+    getBracesStorage(profileId).load(),
+    getThemeStorage(profileId).loadThemeId(),
+    getReminderService(profileId).load().catch(() => ({ ...DEFAULT_REMINDERS })),
+    getExtrasStorage(profileId).load(),
+  ]);
+  return { profile, customization, preferences, parentRewards, village, braces, themeId, reminders, extras };
+}
+
+async function profileManifest(profileId: string): Promise<BrushlingsBackupManifest> {
+  const snapshot = await loadSnapshot(profileId);
+  const { lifetimeProgress } = await getBrushStorage(profileId).loadHistoryBundle();
+  return createBackupManifest(snapshot.profile, snapshot.customization, lifetimeProgress, Date.now(), {
+    preferences: snapshot.preferences,
+    parentRewards: snapshot.parentRewards,
+    village: snapshot.village,
+    braces: snapshot.braces,
+    themeId: snapshot.themeId,
+    reminders: snapshot.reminders,
+    extras: snapshot.extras,
+  });
+}
+
+/** The family file's text: each child's complete backup, made one after the other. */
+export async function buildFamilyBackup(defaultName: string): Promise<FamilyBackupFile> {
+  const family = await loadFamilyProfiles(defaultName);
+  const children: FamilyBackupChild[] = [];
+  for (const profile of family.profiles) {
+    const manifest = await profileManifest(profile.id);
+    const made = await getBrushStorage(profile.id).createCompleteBackupDatabase(JSON.stringify(manifest), `sparkly-family-${profile.id}.brushlings`);
+    const file = new File(made.uri);
+    try {
+      children.push({ profileId: profile.id, name: profile.name, sessionCount: made.sessionCount, database: await file.base64() });
+    } finally {
+      if (file.exists) file.delete();
+    }
+  }
+  return { format: FAMILY_BACKUP_FORMAT, version: 1, createdAt: Date.now(), profiles: family.profiles, children };
+}
+
+export async function exportFamilyBackup(dialogTitle: string, defaultName: string): Promise<{ children: number; sessions: number }> {
+  const backup = await buildFamilyBackup(defaultName);
+  // Kept until the next start, like the single backups: the receiving app may still be reading it.
+  const file = new File(Paths.cache, `sparkly-share-famiglia-${localDateKey(backup.createdAt)}.${FAMILY_BACKUP_EXTENSION}`);
+  if (file.exists) file.delete();
+  file.create();
+  file.write(JSON.stringify(backup));
+  let handed = false;
+  try {
+    if (!(await Sharing.isAvailableAsync())) throw new Error("La condivisione file non è disponibile su questo dispositivo");
+    await Sharing.shareAsync(file.uri, { mimeType: "application/json", UTI: "public.json", dialogTitle });
+    handed = true;
+  } finally {
+    if (!handed && file.exists) file.delete();
+  }
+  return { children: backup.children.length, sessions: backup.children.reduce((sum, child) => sum + child.sessionCount, 0) };
+}
+
+export async function pickFamilyBackup(): Promise<FamilyBackupFile | null> {
+  const result = await DocumentPicker.getDocumentAsync({ type: ["application/json", "application/octet-stream", "*/*"], copyToCacheDirectory: true });
+  if (result.canceled || !result.assets?.[0]) return null;
+  const picked = new File(result.assets[0].uri);
+  try {
+    return parseFamilyBackup(await picked.text());
+  } finally {
+    if (picked.exists) picked.delete();
+  }
+}
+
+/** Some children had already been replaced when the restore stopped. */
+export class FamilyRestoreInterrupted extends Error {}
+
+type PreparedChild = { profileId: string; uri: string; manifest: BrushlingsBackupManifest };
+
+/** Every child's database is opened and checked before anything on the phone changes. */
+async function prepareChild(child: FamilyBackupChild): Promise<PreparedChild> {
+  const temporary = new File(Paths.cache, `sparkly-import-family-${child.profileId}.brushlings`);
+  if (temporary.exists) temporary.delete();
+  temporary.create();
+  try {
+    temporary.write(child.database, { encoding: "base64" });
+    const inspection = await getBrushStorage(child.profileId).inspectCompleteBackupDatabase(temporary.uri);
+    const manifest = parseBackupManifest(inspection.manifestJson);
+    if (inspection.sessionCount !== manifest.archivedSessionCount) {
+      throw new Error("Il backup non contiene tutte le sessioni dichiarate");
+    }
+    return { profileId: child.profileId, uri: inspection.uri, manifest };
+  } finally {
+    if (temporary.exists) temporary.delete();
+  }
+}
+
+async function restoreChild({ profileId, uri, manifest }: PreparedChild): Promise<void> {
+  const storage = getBrushStorage(profileId);
+  const journal = getRestoreStorage(profileId);
+  const previous = await loadSnapshot(profileId);
+  const next: RestoreSnapshot = {
+    profile: manifest.profile,
+    customization: manifest.customization,
+    preferences: manifest.preferences,
+    parentRewards: manifest.parentRewards,
+    village: manifest.village ?? previous.village,
+    braces: manifest.braces ?? previous.braces,
+    themeId: manifest.themeId ?? previous.themeId,
+    reminders: manifest.reminders ?? previous.reminders,
+    extras: manifest.extras ?? previous.extras,
+  };
+  const restoreId = await journal.beginApplicationRestore(previous, next);
+  await storage.restoreCompleteBackupDatabase(uri, restoreId);
+  // The database now carries this restore: the journal applies the file's settings and closes.
+  await journal.recoverApplicationRestore(restoreId);
+}
+
+/**
+ * Restores every child of the file with the same journal as a single restore: if the phone stops
+ * halfway, each child comes back either as before or as in the file. The screens still hold the
+ * old data, so the caller starts the app again, also after a FamilyRestoreInterrupted.
+ */
+export async function restoreFamilyBackup(backup: FamilyBackupFile, defaultName: string): Promise<string[]> {
+  // The cleaning of the first start must come before the copies made here, not after them.
+  clearLeftoverFiles();
+  const prepared: PreparedChild[] = [];
+  try {
+    for (const child of backup.children) prepared.push(await prepareChild(child));
+    return await runRestoreOperation(async () => {
+      const { family, restored } = mergeFamilyProfiles(await loadFamilyProfiles(defaultName), backup);
+      await saveFamilyProfiles(family);
+      try {
+        for (const child of prepared.filter((item) => restored.includes(item.profileId))) await restoreChild(child);
+      } catch (error) {
+        throw new FamilyRestoreInterrupted(error instanceof Error ? error.message : undefined);
+      }
+      return restored;
+    });
+  } finally {
+    for (const { uri } of prepared) {
+      const copy = new File(uri);
+      if (copy.exists) copy.delete();
+    }
+  }
+}
+
+/**
+ * Automatic weekly backup (voce 44), with no server: the family file is written in the app's
+ * documents (the last four are kept, and the backup screen opens or shares them) and, on Android,
+ * also in a folder the parent chose once (for example one synced with Google Drive).
+ */
+export const AUTO_BACKUP_KEY = "brushlings.auto-backup.v1";
+export const AUTO_BACKUP_EVERY_MS = 7 * 86_400_000;
+const RETRY_COPY_AFTER_MS = 86_400_000;
+const KEEP_AUTO_BACKUPS = 4;
+const AUTO_BACKUP_NAME = /^famiglia-(\d{4}-\d{2}-\d{2}).*brushlings-family/;
+/** `copyFailed`: the last copy in the chosen folder did not work (removed, or access revoked). */
+export type AutoBackupSettings = { enabled: boolean; lastAt: number | null; directoryUri: string | null; copyFailed: boolean };
+export type AutoBackupFile = { uri: string; day: string };
+
+const NO_AUTO_BACKUP: AutoBackupSettings = { enabled: false, lastAt: null, directoryUri: null, copyFailed: false };
+let autoBackupWrites: Promise<unknown> = Promise.resolve();
+
+export async function loadAutoBackup(): Promise<AutoBackupSettings> {
+  try {
+    const raw = await AsyncStorage.getItem(AUTO_BACKUP_KEY);
+    const value = raw ? (JSON.parse(raw) as Partial<AutoBackupSettings>) : {};
+    return {
+      enabled: value.enabled === true,
+      lastAt: typeof value.lastAt === "number" ? value.lastAt : null,
+      directoryUri: typeof value.directoryUri === "string" ? value.directoryUri : null,
+      copyFailed: value.copyFailed === true,
+    };
+  } catch {
+    return NO_AUTO_BACKUP;
+  }
+}
+
+/** Changes only these fields of what is saved now: the parent may choose while a backup runs. */
+export function updateAutoBackup(patch: Partial<AutoBackupSettings>): Promise<AutoBackupSettings> {
+  const next = autoBackupWrites.catch(() => undefined).then(async () => {
+    const settings = { ...(await loadAutoBackup()), ...patch };
+    await AsyncStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(settings));
+    return settings;
+  });
+  autoBackupWrites = next;
+  return next;
+}
+
+export async function chooseAutoBackupFolder(): Promise<string | null> {
+  const directory = await Directory.pickDirectoryAsync();
+  return directory?.uri ?? null;
+}
+
+const autoBackupFolder = () => new Directory(Paths.document, "backup");
+
+function autoBackupsIn(folder: Directory): (AutoBackupFile & { file: File })[] {
+  if (!folder.exists) return [];
+  return folder.list()
+    .filter((entry): entry is File => entry instanceof File)
+    .flatMap((file) => {
+      const day = AUTO_BACKUP_NAME.exec(decodeURIComponent(file.name))?.[1];
+      return day ? [{ uri: file.uri, day, file }] : [];
+    })
+    .sort((first, second) => second.day.localeCompare(first.day));
+}
+
+/** The automatic files kept in the app, newest first. */
+export async function listAutoBackups(): Promise<AutoBackupFile[]> {
+  return autoBackupsIn(autoBackupFolder()).map(({ uri, day }) => ({ uri, day }));
+}
+
+export async function openAutoBackup(uri: string): Promise<FamilyBackupFile> {
+  return parseFamilyBackup(await new File(uri).text());
+}
+
+export async function shareAutoBackup(uri: string, dialogTitle: string): Promise<void> {
+  await Sharing.shareAsync(uri, { mimeType: "application/json", UTI: "public.json", dialogTitle });
+}
+
+/** With «delete all data»: the automatic files and whatever a share left in the cache. */
+export async function deleteFamilyFiles(): Promise<void> {
+  const folder = autoBackupFolder();
+  if (folder.exists) folder.delete();
+  clearLeftoverFiles(true);
+}
+
+/** `now` in the past of the last backup means the clock was wrong then: the backup is due. */
+function autoBackupDue({ enabled, lastAt, copyFailed }: AutoBackupSettings, now: number): boolean {
+  if (!enabled) return false;
+  return lastAt === null || now < lastAt || now - lastAt >= (copyFailed ? RETRY_COPY_AFTER_MS : AUTO_BACKUP_EVERY_MS);
+}
+
+/** `force`: as soon as the parent turns it on or chooses a folder, without waiting for the week. */
+export async function runAutoBackupIfDue(now: number, defaultName: string, force = false): Promise<boolean> {
+  if (!force && !autoBackupDue(await loadAutoBackup(), now)) return false;
+  const text = JSON.stringify(await buildFamilyBackup(defaultName));
+  const name = `famiglia-${localDateKey(now)}.${FAMILY_BACKUP_EXTENSION}`;
+  const folder = autoBackupFolder();
+  if (!folder.exists) folder.create();
+  const file = new File(folder, name);
+  if (file.exists) file.delete();
+  file.create();
+  file.write(text);
+  autoBackupsIn(folder).slice(KEEP_AUTO_BACKUPS).forEach((old) => old.file.delete());
+  // Read now: the folder may have been chosen while the file was being made.
+  const { directoryUri } = await loadAutoBackup();
+  let copyFailed = false;
+  if (directoryUri) {
+    try {
+      const chosen = new Directory(directoryUri);
+      autoBackupsIn(chosen).filter((old) => old.day === localDateKey(now)).forEach((old) => old.file.delete());
+      // A generic type: with «application/json» Android would add «.json» to the name.
+      chosen.createFile(name, "application/octet-stream").write(text);
+      autoBackupsIn(chosen).slice(KEEP_AUTO_BACKUPS).forEach((old) => old.file.delete());
+    } catch {
+      copyFailed = true;
+    }
+  }
+  await updateAutoBackup({ lastAt: now, copyFailed });
+  return true;
+}
