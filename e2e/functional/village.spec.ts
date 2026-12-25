@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+/** Always the same morning: in the evening the good-night screen follows the reward and covers the tabs. */
+const MORNING = new Date(2026, 9, 27, 9, 0);
+
 async function completeFirstRun(page: Page) {
   await page.goto("/");
   await expect(page.getByTestId("onboarding-overlay")).toBeVisible();
@@ -39,8 +42,9 @@ async function brushOnce(page: Page) {
 }
 
 test.describe("villaggio dei Brushling", () => {
-  test.beforeEach(async ({ context }) => {
+  test.beforeEach(async ({ context, page }) => {
     await context.clearCookies();
+    await page.clock.install({ time: MORNING });
   });
 
   test("l'energia arriva solo spazzolando e un giro di quiz la consuma", async ({ page }) => {
@@ -138,7 +142,7 @@ test.describe("villaggio dei Brushling", () => {
     const legacyCode = `BRUSHLINGS-BACKUP-1:${JSON.stringify({
       format: "brushlings-backup",
       version: 1,
-      createdAt: Date.now(),
+      createdAt: MORNING.getTime(),
       profile: { selectedId: "spriggo", hasChosenStarter: true },
       customization: { ownedIds: ["bubble-room"] },
       history: [],
