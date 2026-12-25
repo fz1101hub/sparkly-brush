@@ -2095,4 +2095,7 @@ export const fr = {
   "mirror.label": "Miroir avec la caméra avant",
   "mirror.denied": "Sans l’autorisation de la caméra, le miroir ne s’ouvre pas.",
   "mirror.settings": "Ouvrir les réglages",
+  "device.transfer.error.lastSessionPending": "Le dernier brossage est encore dans le manche : déconnectez-le, reconnectez-le, puis passez-le.",
+  "device.cancelSearch": "Annuler la recherche",
+  "together.siblings.paused": "En pause : le temps passé hors de l’app ne compte pas.",
 } as const satisfies TranslationCatalog;

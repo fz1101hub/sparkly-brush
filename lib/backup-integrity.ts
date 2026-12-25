@@ -1,4 +1,5 @@
 import type { BrushSession } from "./brush-types";
+import { isUtcOffsetMinutes } from "./day-progress";
 import {
   applySessionToLifetime,
   createEmptyLifetimeProgress,
@@ -116,10 +117,12 @@ const FINITE_PROGRESS_FIELDS = [
   "activeDay",
 ] as const satisfies readonly (keyof LifetimeProgress)[];
 
-function assertFiniteSession(session: BrushSession): void {
+/** Refuses a session the archive could store but not read back. */
+export function assertFiniteSession(session: BrushSession): void {
   if (
     typeof session.id !== "string"
     || session.id.length === 0
+    || session.id.length > 512
     || !Number.isFinite(session.startedAt)
     || !Number.isSafeInteger(session.startedAt)
     || session.startedAt < 0
@@ -136,6 +139,7 @@ function assertFiniteSession(session: BrushSession): void {
       || session.deviceSessionId < 0
       || session.deviceSessionId > 65_535
     ))
+    || (session.utcOffsetMinutes !== undefined && !isUtcOffsetMinutes(session.utcOffsetMinutes))
   ) {
     throw new Error("La sessione del backup contiene valori numerici o campi non validi");
   }

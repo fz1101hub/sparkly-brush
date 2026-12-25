@@ -471,3 +471,9 @@ export function nextEpisode(heard: readonly number[]): number {
   const index = EPISODES.findIndex((_, episode) => !heard.includes(episode));
   return index === -1 ? 0 : index;
 }
+
+/** The episodes heard once this one is over; the first after a whole season starts a new one. */
+export function heardAfter(heard: readonly number[], played: number): number[] {
+  const season = heard.length >= EPISODES.length ? [] : heard;
+  return [...new Set([...season, played])].sort((first, second) => first - second);
+}

@@ -928,4 +928,7 @@ export const itUnified = {
   "mirror.label": "Specchio con la fotocamera frontale",
   "mirror.denied": "Senza il permesso della fotocamera lo specchio non si apre.",
   "mirror.settings": "Apri le impostazioni",
+  "device.transfer.error.lastSessionPending": "L’ultima spazzolata è ancora nel manico: scollegalo, ricollegalo e poi passalo.",
+  "device.cancelSearch": "Annulla la ricerca",
+  "together.siblings.paused": "In pausa: il tempo fuori dall’app non conta.",
 } as const;

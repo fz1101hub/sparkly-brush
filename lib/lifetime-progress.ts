@@ -23,7 +23,7 @@ import {
   type MissionCenter,
   type ProgressRewardDelta,
 } from "./missions";
-import { dayDifference, isEvening, isMorning, localDateKey } from "./day-progress";
+import { dayDifference, localDateKey, sessionDateKey, sessionSlot } from "./day-progress";
 
 export const LIFETIME_PROGRESS_VERSION = 1;
 
@@ -220,7 +220,8 @@ export function applySessionToLifetime(
   next.itemCounts[getItemForCompletedSessionNumber(next.completedSessions).id] += 1;
   if (session.timeConfidence === "approximate") return next;
 
-  const dateKey = localDateKey(session.startedAt);
+  const dateKey = sessionDateKey(session);
+  const slot = sessionSlot(session);
   const previousDay = next.activeDateKey === dateKey
     ? decodeDay(next.activeDay)
     : decodeDay(undefined);
@@ -230,8 +231,8 @@ export function applySessionToLifetime(
 
   const updatedDay: DayProgress = {
     completedSessions: previousDay.completedSessions + 1,
-    morningCompleted: previousDay.morningCompleted || isMorning(session.startedAt),
-    eveningCompleted: previousDay.eveningCompleted || isEvening(session.startedAt),
+    morningCompleted: previousDay.morningCompleted || slot === "morning",
+    eveningCompleted: previousDay.eveningCompleted || slot === "evening",
   };
   next.activeDateKey = dateKey;
   next.activeDay = encodeDay(updatedDay);
@@ -516,11 +517,15 @@ export function matchesPendingDeviceFallback(
 ): PendingDeviceFallback | null {
   return pendingFallbacksForDevice(progress, deviceId)
     .map((pending) => {
-      const sameShape = Math.abs(pending.durationSeconds - durationSeconds) <= 3
-        && Math.abs(pending.targetSeconds - targetSeconds) <= 3;
       const expectedSuccessor = pending.expectedSessionId !== null
         && pending.expectedSessionId === sessionId;
       const drift = Math.abs(pending.startedAt - observedStartedAt);
+      const truncated = timeConfidence !== "approximate"
+        && durationSeconds > pending.durationSeconds
+        && drift <= 30_000;
+      const sameDuration = Math.abs(pending.durationSeconds - durationSeconds) <= 3;
+      const sameShape = (truncated || sameDuration)
+        && Math.abs(pending.targetSeconds - targetSeconds) <= 3;
       const definitelyBeforeFallback = sessionDefinitelyPrecedesFallback(
         observedStartedAt,
         durationSeconds,
@@ -533,6 +538,7 @@ export function matchesPendingDeviceFallback(
       return {
         pending,
         sameShape,
+        sameDuration,
         expectedSuccessor,
         correlated,
         drift,
@@ -541,7 +547,8 @@ export function matchesPendingDeviceFallback(
     })
     .filter((candidate) => candidate.sameShape && candidate.correlated && !candidate.excluded)
     .sort((first, second) => (
-      Number(second.expectedSuccessor) - Number(first.expectedSuccessor)
+      Number(second.sameDuration) - Number(first.sameDuration)
+      || Number(second.expectedSuccessor) - Number(first.expectedSuccessor)
       || first.drift - second.drift
     ))[0]?.pending ?? null;
 }
@@ -619,6 +626,23 @@ export function adoptDeviceCursor(
 }
 
 /**
+ * A handle that came from a sibling (voce 36) must never be read again from the start: restoring
+ * a backup made before the change of hands would import the sibling's brushings. The cursors
+ * adopted then are kept apart and put back whenever the restored ones are missing or older.
+ */
+export function withAdoptedCursors(
+  progress: LifetimeProgress,
+  adopted: Record<string, DeviceSessionCursor>,
+): LifetimeProgress {
+  const next = cloneProgress(progress);
+  for (const [key, cursor] of Object.entries(adopted)) {
+    const current = next.deviceCursors[key];
+    if (!current || current.updatedAt < cursor.updatedAt) next.deviceCursors[key] = { ...cursor };
+  }
+  return next;
+}
+
+/**
  * Starts a fresh device-local identity generation after the physical handle has
  * been factory-reset. Lifetime accounting and every stored session stay intact.
  */
@@ -689,7 +713,8 @@ function itemCountsForCompletedSessions(completedSessions: number): Record<Colle
   return counts;
 }
 
-function removePendingFallbackAccounting(
+/** Takes back what a live piece had earned, once the handle's own record replaces it. */
+export function removePendingFallbackAccounting(
   progress: LifetimeProgress,
   pending: PendingDeviceFallback,
 ): LifetimeProgress {
@@ -903,7 +928,7 @@ export function computeLifetimeProgressRewardDelta(
   event: LifetimeProgressEvent,
 ): ProgressRewardDelta | null {
   if (!event.session.completed) return null;
-  const dateKey = localDateKey(event.session.startedAt);
+  const dateKey = sessionDateKey(event.session);
   const beforeDay = daySummary(event.before, dateKey);
   const afterDay = daySummary(event.after, dateKey);
   const beforeAchievements = computeAchievementsFromMetrics(achievementMetrics(event.before));

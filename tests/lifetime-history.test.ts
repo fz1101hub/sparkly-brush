@@ -296,7 +296,7 @@ describe("lifetime progress", () => {
       completed: true,
       source: "device",
     });
-    await saveSessionWithLifetime({ ...completeSession(99), startedAt: baseTime + 15_000 });
+    await saveSessionWithLifetime({ ...completeSession(99), startedAt: baseTime + 300_000 });
 
     const reconciled = await saveDeviceSessionsWithLifetime("brush-a", [{
       ...storedDeviceSession(41),

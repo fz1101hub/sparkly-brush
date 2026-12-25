@@ -49,7 +49,7 @@ const REQUIRED_COLUMNS = new Map<string, Map<string, string>>([
 ]);
 
 const OPTIONAL_COLUMNS = new Map<string, Map<string, string>>([
-  ["sessions", new Map([["time_confidence", "TEXT"], ["reward_policy", "TEXT"]])],
+  ["sessions", new Map([["time_confidence", "TEXT"], ["reward_policy", "TEXT"], ["utc_offset_minutes", "INTEGER"]])],
 ]);
 
 const PRIMARY_KEY_COLUMNS = new Map([

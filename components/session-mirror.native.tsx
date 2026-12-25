@@ -1,28 +1,19 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useState } from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useI18n } from "@/contexts/locale-context";
 
 /**
  * «Specchio» (voce 76): the front camera as a mirror while brushing. It only shows the picture:
  * nothing is taken, recorded or saved, and the camera closes when the session ends (the session
- * extras unmount) or when the child closes it.
+ * extras unmount) or when the child closes it. The parent gives the camera permission when turning
+ * the mirror on: asking here would pause the session, because the dialog covers the app.
  */
 export function SessionMirror({ ink }: { ink: string }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const [permission, requestPermission] = useCameraPermissions();
-
-  const toggle = async () => {
-    if (open) {
-      setOpen(false);
-      return;
-    }
-    // Asked only now, the first time the child opens the mirror; a «no» shows why there is none.
-    if (!permission?.granted) await requestPermission();
-    setOpen(true);
-  };
+  const [permission] = useCameraPermissions();
 
   return (
     <View style={styles.stack}>
@@ -30,7 +21,7 @@ export function SessionMirror({ ink }: { ink: string }) {
         testID="session-mirror-toggle"
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        onPress={() => void toggle()}
+        onPress={() => setOpen((current) => !current)}
         style={[styles.button, { borderColor: ink }]}
       >
         <Text style={[styles.label, { color: ink }]}>{open ? t("mirror.close") : t("mirror.open")}</Text>
@@ -41,14 +32,7 @@ export function SessionMirror({ ink }: { ink: string }) {
         </View>
       ) : null}
       {open && permission && !permission.granted ? (
-        <View style={styles.stack}>
-          <Text testID="session-mirror-denied" style={[styles.text, { color: ink }]}>{t("mirror.denied")}</Text>
-          {!permission.canAskAgain ? (
-            <Pressable accessibilityRole="button" onPress={() => void Linking.openSettings()} style={[styles.button, { borderColor: ink }]}>
-              <Text style={[styles.label, { color: ink }]}>{t("mirror.settings")}</Text>
-            </Pressable>
-          ) : null}
-        </View>
+        <Text testID="session-mirror-denied" style={[styles.text, { color: ink }]}>{t("mirror.denied")}</Text>
       ) : null}
     </View>
   );

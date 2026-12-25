@@ -100,9 +100,13 @@ export function AutoConnect() {
 
   useEffect(() => {
     if (!ready) return;
+    let running = false;
     const attempt = () => {
-      if (statusRef.current !== "idle" && statusRef.current !== "error") return;
-      void connectRef.current();
+      if (running || (statusRef.current !== "idle" && statusRef.current !== "error")) return;
+      running = true;
+      void connectRef.current({ automatic: true }).finally(() => {
+        running = false;
+      });
     };
     attempt();
     const subscription = AppState.addEventListener("change", (state) => {

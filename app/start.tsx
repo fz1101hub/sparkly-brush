@@ -17,10 +17,10 @@ export default function StartScreen() {
   const colors = useColors();
   const { t } = useI18n();
   const brush = useBrush();
-  const { hasChosenStarter } = useBrushling();
+  const { hasChosenStarter, profileReady } = useBrushling();
   const onboarded = useOptionalPreferences()?.preferences.onboardingCompleted === true;
   const handled = useRef(false);
-  const ready = brush.manualRecoveryReady && brush.historyReady;
+  const ready = brush.manualRecoveryReady && brush.historyReady && profileReady;
 
   useEffect(() => {
     if (handled.current) return;

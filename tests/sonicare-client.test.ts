@@ -269,7 +269,8 @@ describe("NativeSonicareClient", () => {
     expect(first.monitorSubscriptions).toHaveLength(6);
     await client.disconnect();
     expect(first.monitorSubscriptions.every((item) => item.remove.mock.calls.length === 1)).toBe(true);
-    expect(first.disconnectSubscription.remove).toHaveBeenCalledTimes(1);
+    // Once the early listener of the connection attempt, once the lasting one.
+    expect(first.disconnectSubscription.remove).toHaveBeenCalledTimes(2);
     expect(manager.adapterSubscription.remove).not.toHaveBeenCalled();
 
     await client.scanAndConnect();
@@ -282,7 +283,7 @@ describe("NativeSonicareClient", () => {
 
     client.destroy();
     expect(manager.devices[1].monitorSubscriptions.every((item) => item.remove.mock.calls.length === 1)).toBe(true);
-    expect(manager.devices[1].disconnectSubscription.remove).toHaveBeenCalledTimes(1);
+    expect(manager.devices[1].disconnectSubscription.remove).toHaveBeenCalledTimes(2);
     expect(manager.adapterSubscription.remove).toHaveBeenCalledTimes(1);
     expect(manager.destroy).toHaveBeenCalledTimes(1);
   });
@@ -315,7 +316,7 @@ describe("NativeSonicareClient", () => {
     device.disconnectedCallback?.(new Error("link lost"));
 
     expect(device.monitorSubscriptions.every((item) => item.remove.mock.calls.length === 1)).toBe(true);
-    expect(device.disconnectSubscription.remove).toHaveBeenCalledTimes(1);
+    expect(device.disconnectSubscription.remove).toHaveBeenCalledTimes(2);
     expect(deviceUpdates.at(-1)).toBeNull();
     expect(events.onStatus).toHaveBeenLastCalledWith("idle", "Spazzolino disconnesso");
     const updatesAfterDisconnect = deviceUpdates.length;
@@ -509,7 +510,7 @@ describe("NativeSonicareClient", () => {
     client.destroy();
   });
 
-  it("resta fail-closed dopo reset se sessionCount è assente", async () => {
+  it("dopo il reset, senza sessionCount (40d2), importa solo l'ultimo record", async () => {
     const manager = new FakeManager();
     const { events } = createEvents();
     const client = new NativeSonicareClient(events, manager as never);
@@ -522,12 +523,12 @@ describe("NativeSonicareClient", () => {
       recordTimes: { 1: 900 },
     });
 
-    await expect(client.syncStoredSessionsSince({
+    const records = await client.syncStoredSessionsSince({
       lastSessionId: 101,
       acceptNextSession: true,
       resetBaselineSessionId: 101,
-    })).rejects.toThrow("Conteggio storico BLE non disponibile: il reset non può essere verificato");
-    expect(manager.devices[0].writeCharacteristicWithResponseForService).not.toHaveBeenCalled();
+    });
+    expect(records.map((record) => record.sessionId)).toEqual([1]);
     client.destroy();
   });
 

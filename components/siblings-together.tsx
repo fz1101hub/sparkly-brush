@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { AppState, Pressable, StyleSheet, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
 import { VillageButton } from "@/components/village-ui";
@@ -7,11 +7,20 @@ import { useBrush } from "@/contexts/brush-context";
 import { useOptionalFamily } from "@/contexts/family-context-value";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
+import { useSessionKeepAwake } from "@/hooks/use-session-keep-awake";
 import type { BrushSession } from "@/lib/brush-types";
 import { getBrushStorage } from "@/lib/brush-storage";
 import { manualTargetFor } from "@/lib/manual-session-storage";
 
 const ZONES = ["↗️", "↖️", "↙️", "↘️"];
+
+/** `since`: when the timer last started running, null while paused; `before`: seconds already brushed. */
+type SharedTimer = { startedAt: number; since: number | null; before: number };
+
+function SessionKeepAwake() {
+  useSessionKeepAwake();
+  return null;
+}
 
 /**
  * «Fratelli insieme» (voce 46): one guided timer for two or more children brushing side by side;
@@ -23,28 +32,47 @@ export function SiblingsTogether() {
   const { t } = useI18n();
   const family = useOptionalFamily();
   const brush = useBrush();
+  const { holdForSharedTimer } = brush;
   const [chosen, setChosen] = useState<string[]>(() => (family ? [family.active.id] : []));
-  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [timer, setTimer] = useState<SharedTimer | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const saving = useRef(false);
   const target = manualTargetFor(120);
   const profiles = useMemo(() => family?.profiles ?? [], [family?.profiles]);
+  const running = timer !== null;
+
+  useEffect(() => (running ? holdForSharedTimer() : undefined), [holdForSharedTimer, running]);
 
   useEffect(() => {
-    if (startedAt === null) return;
-    const timer = setInterval(() => setElapsed(Math.min(target, Math.floor((Date.now() - startedAt) / 1000))), 250);
-    return () => clearInterval(timer);
-  }, [startedAt, target]);
+    if (!timer || timer.since === null) return;
+    const { since, before } = timer;
+    const read = () => Math.min(target, before + Math.max(0, Math.floor((Date.now() - since) / 1000)));
+    const clock = setInterval(() => setElapsed(read()), 250);
+    // Like the guided timer: the time spent outside the app is not brushing.
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") return;
+      clearInterval(clock);
+      setElapsed(read());
+      setTimer((current) => (current ? { ...current, since: null, before: read() } : current));
+    });
+    return () => {
+      clearInterval(clock);
+      subscription.remove();
+    };
+  }, [timer, target]);
 
+  const finished = running && elapsed >= target;
   useEffect(() => {
-    if (startedAt === null || elapsed < target || saving.current) return;
+    if (!finished || failed || saving.current || !timer) return;
     saving.current = true;
     const names = profiles.filter((profile) => chosen.includes(profile.id)).map((profile) => profile.name);
+    // The same id at every attempt: who is already saved is not credited again.
     void Promise.all(chosen.map((profileId) => {
       const session: BrushSession = {
-        id: `together-${startedAt}-${profileId}`,
-        startedAt,
+        id: `together-${timer.startedAt}-${profileId}`,
+        startedAt: timer.startedAt,
         timeConfidence: "exact",
         rewardPolicy: "completed-only",
         durationSeconds: target,
@@ -54,19 +82,25 @@ export function SiblingsTogether() {
       };
       return getBrushStorage(profileId).saveSessionWithLifetime(session);
     }))
+      .then(() => {
+        setTimer(null);
+        setElapsed(0);
+        setMessage(t("together.siblings.saved", { names: names.join(", ") }));
+      }, () => {
+        setFailed(true);
+        setMessage(t("common.actionFailedMessage"));
+      })
       .then(() => brush.reloadRealHistory())
-      .then(() => setMessage(t("together.siblings.saved", { names: names.join(", ") })), () => setMessage(t("common.actionFailedMessage")))
+      .catch(() => undefined)
       .finally(() => {
         saving.current = false;
-        setStartedAt(null);
-        setElapsed(0);
       });
-  }, [brush, chosen, elapsed, profiles, startedAt, t, target]);
+  }, [brush, chosen, failed, finished, profiles, t, target, timer]);
 
   if (profiles.length < 2) {
     return <Text testID="siblings-need-two" style={[styles.text, { color: colors.muted }]}>{t("together.siblings.needTwo")}</Text>;
   }
-  const running = startedAt !== null;
+  const paused = timer !== null && timer.since === null && !finished;
   const zone = Math.min(3, Math.floor(elapsed / (target / 4)));
   const remaining = target - elapsed;
   return (
@@ -93,11 +127,35 @@ export function SiblingsTogether() {
       </View>
       {running ? (
         <View testID="siblings-timer" style={[styles.timer, { borderColor: colors.border }]}>
+          <SessionKeepAwake />
           <Text accessible={false} style={styles.zone}>{ZONES[zone]}</Text>
           <Text accessibilityLiveRegion="polite" style={[styles.clock, { color: colors.foreground }]}>
             {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}
           </Text>
-          <VillageButton testID="siblings-stop" secondary label={t("together.siblings.stop")} onPress={() => { setStartedAt(null); setElapsed(0); }} />
+          {paused ? (
+            <>
+              <Text testID="siblings-paused" style={[styles.text, { color: colors.muted }]}>{t("together.siblings.paused")}</Text>
+              <VillageButton
+                testID="siblings-resume"
+                icon="play-arrow"
+                label={t("home.recovery.resume")}
+                onPress={() => setTimer((current) => (current ? { ...current, since: Date.now() } : current))}
+              />
+            </>
+          ) : null}
+          {failed ? (
+            <VillageButton
+              testID="siblings-retry"
+              icon="refresh"
+              label={t("common.retry")}
+              onPress={() => {
+                setMessage(null);
+                setFailed(false);
+              }}
+            />
+          ) : (
+            <VillageButton testID="siblings-stop" secondary label={t("together.siblings.stop")} onPress={() => { setTimer(null); setElapsed(0); }} />
+          )}
         </View>
       ) : (
         <VillageButton
@@ -106,9 +164,11 @@ export function SiblingsTogether() {
           label={t("together.siblings.start")}
           disabled={chosen.length < 2 || brush.isActive || brush.demoMode}
           onPress={() => {
+            const now = Date.now();
             setMessage(null);
             setElapsed(0);
-            setStartedAt(Date.now());
+            setFailed(false);
+            setTimer({ startedAt: now, since: now, before: 0 });
           }}
         />
       )}

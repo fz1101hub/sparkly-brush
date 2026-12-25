@@ -17,12 +17,14 @@ export function stopVoiceMessage(): void {
   }
 }
 
-export async function playVoiceMessage(message: VoiceMessage): Promise<void> {
+export async function playVoiceMessage(message: VoiceMessage, onFinished?: () => void): Promise<void> {
   stopVoiceMessage();
   const player = createAudioPlayer(voiceDataUri(message));
   current = player;
   player.addListener("playbackStatusUpdate", (status) => {
-    if (status.didJustFinish && current === player) stopVoiceMessage();
+    if (!status.didJustFinish || current !== player) return;
+    stopVoiceMessage();
+    onFinished?.();
   });
   player.play();
 }

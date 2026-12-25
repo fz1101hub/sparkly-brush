@@ -2076,4 +2076,7 @@ export const en = {
   "mirror.label": "Mirror with the front camera",
   "mirror.denied": "Without camera permission the mirror can’t open.",
   "mirror.settings": "Open settings",
+  "device.transfer.error.lastSessionPending": "The last brushing is still in the handle: disconnect it, connect it again, then hand it over.",
+  "device.cancelSearch": "Cancel search",
+  "together.siblings.paused": "Paused: time outside the app doesn’t count.",
 } as const satisfies TranslationCatalog;

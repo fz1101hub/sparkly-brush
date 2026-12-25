@@ -20,13 +20,15 @@ export function VoiceMessageReward({ onDark }: { onDark: boolean }) {
   const panel = onDark ? "#FFFFFF18" : "#F3F6FB";
   const listen = () => {
     setHeard(true);
-    const at = Date.now();
-    void playVoiceMessage(message).catch(() => undefined);
-    void record.apply((previous) =>
-      previous.voiceMessage && previous.voiceMessage.recordedAt === message.recordedAt
-        ? { ...previous, voiceMessage: { ...previous.voiceMessage, heardAt: at } }
-        : previous,
-    );
+    // Heard only when it reaches the end: one stopped half-way is offered again next time.
+    void playVoiceMessage(message, () => {
+      const at = Date.now();
+      void record.apply((previous) =>
+        previous.voiceMessage && previous.voiceMessage.recordedAt === message.recordedAt
+          ? { ...previous, voiceMessage: { ...previous.voiceMessage, heardAt: at } }
+          : previous,
+      );
+    }).catch(() => undefined);
   };
   return (
     <View testID="reward-voice-message" style={[styles.panel, { backgroundColor: panel }]}>

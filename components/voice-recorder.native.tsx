@@ -8,8 +8,9 @@ import {
   type RecordingOptions,
 } from "expo-audio";
 import { File } from "expo-file-system";
-import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState, StyleSheet, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
 import { VillageButton } from "@/components/village-ui";
@@ -34,6 +35,9 @@ const VOICE_RECORDING: RecordingOptions = {
   },
   web: { mimeType: "audio/webm", bitsPerSecond: 32_000 },
 };
+
+/** After recording: the speaker again, and the silent switch respected as before. */
+const PLAYBACK_MODE = { allowsRecording: false, playsInSilentMode: false };
 
 type Recorded = Pick<VoiceMessage, "audio" | "mimeType" | "seconds" | "recordedAt">;
 
@@ -77,7 +81,7 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded)
     } catch {
       setError(t("voiceMessage.error"));
     } finally {
-      await setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
+      await setAudioModeAsync(PLAYBACK_MODE).catch(() => undefined);
       finishing.current = false;
       setPhase("idle");
     }
@@ -99,21 +103,40 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded)
       setPhase("recording");
       timer.current = setTimeout(() => void finish(), VOICE_MAX_SECONDS * 1000);
     } catch {
-      await setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
+      await setAudioModeAsync(PLAYBACK_MODE).catch(() => undefined);
       setError(t("voiceMessage.error"));
     }
   };
 
-  // Leaving the screen while recording stops the microphone and keeps nothing.
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-    try {
-      if (recorder.isRecording) void recorder.stop().catch(() => undefined);
-    } catch {
-      // The hook may have released the recorder already, which also stops it.
-    }
-    void setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
+  // Leaving the screen (tabs stay mounted) or the app stops the microphone and keeps nothing.
+  const discard = useCallback(() => {
+    if (!timer.current) return;
+    clearTimeout(timer.current);
+    timer.current = null;
+    void (async () => {
+      try {
+        await recorder.stop();
+        const file = recorder.uri ? new File(recorder.uri) : null;
+        if (file?.exists) file.delete();
+      } catch {
+        // The hook may have released the recorder already, which also stops it.
+      }
+      await setAudioModeAsync(PLAYBACK_MODE).catch(() => undefined);
+    })();
   }, [recorder]);
+  useFocusEffect(useCallback(() => () => {
+    discard();
+    setPhase((current) => (current === "recording" ? "idle" : current));
+  }, [discard]));
+  useEffect(() => {
+    if (phase !== "recording") return;
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next !== "background") return;
+      discard();
+      setPhase("idle");
+    });
+    return () => subscription.remove();
+  }, [discard, phase]);
 
   const elapsed = Math.min(VOICE_MAX_SECONDS, Math.floor(state.durationMillis / 1000));
   return (

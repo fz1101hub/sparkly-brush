@@ -36,7 +36,10 @@ export function dayDifference(firstKey: string, secondKey: string): number {
 
 /** Morning is 05:00–11:59, evening starts at 18:00. */
 export function routineSlot(timestamp: number): RoutineSlot {
-  const hour = new Date(timestamp).getHours();
+  return slotOfHour(new Date(timestamp).getHours());
+}
+
+function slotOfHour(hour: number): RoutineSlot {
   if (hour >= 5 && hour < 12) return "morning";
   if (hour >= 18) return "evening";
   return "none";
@@ -48,6 +51,35 @@ export function isMorning(timestamp: number): boolean {
 
 export function isEvening(timestamp: number): boolean {
   return routineSlot(timestamp) === "evening";
+}
+
+/** Minutes east of UTC on this phone at that instant (daylight saving included). */
+export function utcOffsetMinutesAt(timestamp: number): number {
+  return Math.round(-new Date(timestamp).getTimezoneOffset()) || 0;
+}
+
+/** A whole number of minutes between UTC−12 and UTC+14. */
+export function isUtcOffsetMinutes(value: unknown): value is number {
+  return Number.isInteger(value) && Number(value) >= -720 && Number(value) <= 840;
+}
+
+type PlacedSession = Pick<BrushSession, "startedAt" | "utcOffsetMinutes">;
+
+/**
+ * The calendar day of a session where it took place. Accounting (streaks, perfect days, daily
+ * coins) replays old sessions: with the phone's current zone a journey would move them to other
+ * days and slots, and take back coins already earned.
+ */
+export function sessionDateKey(session: PlacedSession): string {
+  if (session.utcOffsetMinutes === undefined) return localDateKey(session.startedAt);
+  return new Date(session.startedAt + session.utcOffsetMinutes * 60_000).toISOString().slice(0, 10);
+}
+
+/** Morning, evening or none, where the session took place. */
+export function sessionSlot(session: PlacedSession): RoutineSlot {
+  return session.utcOffsetMinutes === undefined
+    ? routineSlot(session.startedAt)
+    : slotOfHour(new Date(session.startedAt + session.utcOffsetMinutes * 60_000).getUTCHours());
 }
 
 export function uniqueCompletedDayKeys(history: BrushSession[]): string[] {

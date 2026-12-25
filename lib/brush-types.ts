@@ -50,6 +50,8 @@ export interface BrushSession {
   completed: boolean;
   source: "manual" | "device" | "demo";
   deviceSessionId?: number;
+  /** Minutes east of UTC where the brushing took place: its day and slot survive a journey. */
+  utcOffsetMinutes?: number;
 }
 
 export interface StoredDeviceSession {
@@ -92,6 +94,8 @@ export type ScanTarget = (
   claim?: (deviceId: string) => Promise<void>;
   /** Told once per scan about each sibling's handle nearby, to offer switching profile. */
   onSibling?: (deviceId: string) => void;
+  /** An attempt nobody asked for (opening the app) uses the permissions there are, without asking. */
+  automatic?: boolean;
 };
 
 export type SyncOptions = {

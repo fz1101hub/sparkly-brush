@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { Platform, StyleSheet, Switch, View } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Linking, Platform, StyleSheet, Switch, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
 import { VillageButton } from "@/components/village-ui";
@@ -8,6 +9,7 @@ import { useExtras } from "@/contexts/extras-context";
 import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
+import { requestCamera } from "@/lib/camera-permission";
 import { playVoiceMessage, stopVoiceMessage } from "@/lib/voice-playback";
 import { VOICE_MAX_SECONDS } from "@/lib/voice-message";
 
@@ -41,10 +43,17 @@ export function MediaSettings() {
   const { t, formatDate } = useI18n();
   const { active } = useFamily();
   const { extras, apply, ready } = useExtras();
-  useEffect(() => () => stopVoiceMessage(), []);
+  const [cameraDenied, setCameraDenied] = useState(false);
+  useFocusEffect(useCallback(() => () => stopVoiceMessage(), []));
   if (!ready) return null;
   const message = extras.voiceMessage;
   const name = active.name;
+  const setMirror = async (mirror: boolean) => {
+    // Asked here, by the parent: in the middle of a brushing the system dialog would pause it.
+    const allowed = !mirror || await requestCamera();
+    setCameraDenied(!allowed);
+    if (allowed) await apply((previous) => ({ ...previous, mirror }));
+  };
   const when = (timestamp: number) => formatDate(timestamp, { day: "numeric", month: "long" });
   return (
     <View testID="media-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -97,8 +106,14 @@ export function MediaSettings() {
         hint={t(Platform.OS === "web" ? "mirror.appOnly" : "mirror.settingHint")}
         value={extras.mirror && Platform.OS !== "web"}
         disabled={Platform.OS === "web"}
-        onChange={(mirror) => void apply((previous) => ({ ...previous, mirror }))}
+        onChange={(mirror) => void setMirror(mirror)}
       />
+      {cameraDenied ? (
+        <View testID="mirror-denied" accessibilityLiveRegion="polite" style={styles.panel}>
+          <Text style={[styles.text, { color: colors.error }]}>{t("mirror.denied")}</Text>
+          <VillageButton secondary icon="settings" label={t("mirror.settings")} onPress={() => void Linking.openSettings()} />
+        </View>
+      ) : null}
     </View>
   );
 }

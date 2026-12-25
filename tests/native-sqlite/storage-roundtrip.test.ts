@@ -135,7 +135,7 @@ describe("native storage on real SQLite", () => {
     const restarted = await simulateRestart();
     const bundle = await restarted.storage.loadHistoryBundle();
     expect(bundle.recentHistory).toEqual([
-      { ...session, deviceSessionId: undefined },
+      { ...session, deviceSessionId: undefined, utcOffsetMinutes: expect.any(Number) },
     ]);
     expect(bundle.lifetimeProgress.attemptedSessions).toBe(1);
     expect(bundle.lifetimeProgress.xp).toBe(60);
@@ -291,6 +291,7 @@ describe("native storage on real SQLite", () => {
       "completed:INTEGER:0",
       "source:TEXT:0",
       "device_session_id:INTEGER:0",
+      "utc_offset_minutes:INTEGER:0",
     ]);
     expect(db.prepare("PRAGMA journal_mode").get()).toEqual({ journal_mode: "wal" });
     const metadata = Object.fromEntries(db.prepare("SELECT key, value FROM metadata").all()

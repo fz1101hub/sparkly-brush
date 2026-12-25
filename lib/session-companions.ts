@@ -27,7 +27,8 @@ export function voiceCue(previousElapsed: number, elapsed: number, targetSeconds
   if (elapsed <= previousElapsed) return null;
   const zone = targetSeconds / ZONES;
   const crossed = (moment: number) => previousElapsed < moment && elapsed >= moment;
-  if (previousElapsed === 0) return "voice.start";
+  // Resumed after a pause: the greeting belongs to the beginning only.
+  if (previousElapsed === 0) return elapsed < zone ? "voice.start" : null;
   if (crossed(zone * 3)) return "voice.last";
   if (crossed(zone * 2)) return "voice.half";
   if (crossed(zone)) return "voice.zone1";
@@ -38,7 +39,7 @@ export function voiceCue(previousElapsed: number, elapsed: number, targetSeconds
 export function storyPartCue(previousElapsed: number, elapsed: number, targetSeconds: number): number | null {
   if (elapsed <= previousElapsed) return null;
   const zone = targetSeconds / ZONES;
-  if (previousElapsed === 0) return 0;
+  if (previousElapsed === 0) return Math.min(ZONES - 1, Math.floor(elapsed / zone));
   for (let index = 1; index < ZONES; index += 1) {
     if (previousElapsed < index * zone && elapsed >= index * zone) return index;
   }

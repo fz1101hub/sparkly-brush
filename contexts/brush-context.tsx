@@ -116,6 +116,8 @@ type BrushContextValue = {
   /** Handle remembered from the last connection: the only one scans connect to. */
   pairedDevice: ToothbrushDevice | null;
   connect: (options?: ConnectOptions) => Promise<void>;
+  /** While the siblings' shared timer runs: no second timer and no change of child. Returns the release. */
+  holdForSharedTimer: () => () => void;
   disconnect: () => Promise<void>;
   forgetToothbrush: () => Promise<void>;
   /**
@@ -148,6 +150,8 @@ type BrushContextValue = {
 export type ConnectOptions = {
   /** Pair a handle different from the remembered one (for example a sibling's). */
   replaceHandle?: boolean;
+  /** Started by opening the app, not by a tap: no permission request, no vibration. */
+  automatic?: boolean;
 };
 
 const BrushContext = createContext<BrushContextValue | null>(null);
@@ -252,6 +256,9 @@ export function BrushProvider({
   const pairedDeviceRef = useRef<ToothbrushDevice | null>(null);
   const liveRef = useRef<BrushLiveData>(DEFAULT_LIVE_DATA);
   const liveSessionPeakRef = useRef<BrushLiveData | null>(null);
+  const liveSessionStartRef = useRef(0);
+  /** A timer shared with the siblings is running: it is one session for each of them. */
+  const sharedTimerRef = useRef(false);
   const lifetimeProgressRef = useRef<LifetimeProgress>(createEmptyLifetimeProgress());
   const manualStartRef = useRef<number>(0);
   // Target of the running guided session, fixed when it starts: the parent's choice (voce 57).
@@ -427,7 +434,7 @@ export function BrushProvider({
         client: syncClient,
         deviceId,
         previous: peak,
-        startedAt: Date.now() - peak.elapsedSeconds * 1000,
+        startedAt: Math.min(liveSessionStartRef.current, Date.now() - peak.elapsedSeconds * 1000),
         timer: null,
         running: null,
         forceFallback: false,
@@ -544,6 +551,7 @@ export function BrushProvider({
       onLiveData: (next) => {
         const previous = liveRef.current;
         if (next.isBrushing) {
+          if (!previous.isBrushing) liveSessionStartRef.current = Date.now() - next.elapsedSeconds * 1000;
           liveSessionPeakRef.current = {
             ...next,
             elapsedSeconds: Math.max(
@@ -583,7 +591,7 @@ export function BrushProvider({
             client,
             deviceId,
             previous: peak,
-            startedAt: Date.now() - peak.elapsedSeconds * 1000,
+            startedAt: Math.min(liveSessionStartRef.current, Date.now() - peak.elapsedSeconds * 1000),
             timer: null,
             running: null,
             forceFallback: false,
@@ -779,10 +787,12 @@ export function BrushProvider({
       || current.live.isBrushing
       || current.pendingManualSession
       || current.isSavingManualSession
+      || sharedTimerRef.current
     ) {
       throw new LocalizedError("family.switch.error.sessionActive");
     }
-    if (current.status === "scanning" || current.status === "connecting") {
+    // A search can be left at any time: the handle found may be the very reason for switching.
+    if (current.status === "connecting") {
       throw new LocalizedError("family.switch.error.connecting");
     }
     await disconnect();
@@ -886,15 +896,22 @@ export function BrushProvider({
     const deviceId = deviceRef.current?.id ?? pairedDeviceRef.current?.id;
     if (!deviceId) throw new LocalizedError("device.transfer.error.noHandle");
     if (targetProfileId === profileId.current) throw new LocalizedError("device.transfer.error.sameChild");
+    if (liveRef.current.isBrushing) throw new LocalizedError("device.transfer.error.syncFirst");
     // What the handle still holds for this child is imported before it changes hands.
     if (deviceRef.current?.id === deviceId && !(await runSync())) {
       throw new LocalizedError("device.transfer.error.syncFirst");
+    }
+    // Read again from the archive: after «clear history» the screen no longer has the cursors.
+    const { lifetimeProgress: saved } = await storage.current.loadHistoryBundle();
+    // Some handles hand over a brushing only at the next connection: until then the new child would get it.
+    if (pendingDeviceFallbacks(saved, deviceId).some((pending) => Date.now() - pending.startedAt < 86_400_000)) {
+      throw new LocalizedError("device.transfer.error.lastSessionPending");
     }
     forgettingToothbrushRef.current = true;
     setIsForgettingToothbrush(true);
     try {
       await disconnect();
-      const cursor = lifetimeProgressRef.current.deviceCursors[deviceKey(deviceId)];
+      const cursor = saved.deviceCursors[deviceKey(deviceId)];
       if (cursor) await getBrushStorage(targetProfileId).adoptDeviceCursorWithLifetime(deviceId, cursor);
       await transferToothbrush(deviceId, targetProfileId);
       if (pairedDeviceRef.current?.id === deviceId) {
@@ -918,6 +935,13 @@ export function BrushProvider({
     }
   }, [appendTranslatedLog, disconnect, runSync, t]);
 
+  const holdForSharedTimer = useCallback(() => {
+    sharedTimerRef.current = true;
+    return () => {
+      sharedTimerRef.current = false;
+    };
+  }, []);
+
   const dismissSiblingHandle = useCallback(() => setSiblingHandle(null), []);
 
   const connect = useCallback(async (options?: ConnectOptions) => {
@@ -933,7 +957,7 @@ export function BrushProvider({
       appendTranslatedLog("warning", "holiday.log");
       return;
     }
-    if (Platform.OS !== "web" && hapticsEnabled) {
+    if (Platform.OS !== "web" && hapticsEnabled && !options?.automatic) {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     const client = clientRef.current;
@@ -961,9 +985,12 @@ export function BrushProvider({
         }
       }, () => undefined);
     };
-    const target: ScanTarget = excludedDeviceIds.length
-      ? { ...base, excludedDeviceIds, onSibling, claim: (deviceId) => claimToothbrush(deviceId, owner) }
-      : { ...base, claim: (deviceId) => claimToothbrush(deviceId, owner) };
+    const target: ScanTarget = {
+      ...base,
+      claim: (deviceId) => claimToothbrush(deviceId, owner),
+      ...(excludedDeviceIds.length ? { excludedDeviceIds, onSibling } : {}),
+      ...(options?.automatic ? { automatic: true } : {}),
+    };
     try {
       await client.scanAndConnect(target);
     } catch {
@@ -975,7 +1002,7 @@ export function BrushProvider({
 
   const startManual = useCallback(async () => {
     if (startingManual.current) return;
-    if (liveRef.current.isBrushing || manualActiveRef.current) {
+    if (liveRef.current.isBrushing || manualActiveRef.current || sharedTimerRef.current) {
       appendTranslatedLog("warning", "brush.log.liveSessionInProgress");
       return;
     }
@@ -1046,7 +1073,7 @@ export function BrushProvider({
   const resumeManual = useCallback(async () => {
     const saved = recoveredManualSession;
     if (!saved || saved.pending || startingManual.current || manualActiveRef.current) return;
-    if (liveRef.current.isBrushing) {
+    if (liveRef.current.isBrushing || sharedTimerRef.current) {
       appendTranslatedLog("warning", "brush.log.liveSessionInProgress");
       return;
     }
@@ -1240,8 +1267,10 @@ export function BrushProvider({
       return;
     }
     await storage.current.clearHistory();
-    setRealHistory([]);
-    setLifetimeProgress(createEmptyLifetimeProgress());
+    // From the archive, not empty: the handle cursors stay, or its old sessions would come back.
+    const next = await storage.current.loadHistoryBundle();
+    setRealHistory(next.recentHistory);
+    setLifetimeProgress(next.lifetimeProgress);
     setProgressEvent(null);
     appendTranslatedLog("info", "brush.log.localHistoryDeleted");
   }, [appendTranslatedLog, demoMode]);
@@ -1290,6 +1319,7 @@ export function BrushProvider({
       transferToothbrushTo,
       siblingHandle,
       dismissSiblingHandle,
+      holdForSharedTimer,
       syncLatest,
       resyncSkippingGap,
       startManual,
@@ -1325,6 +1355,7 @@ export function BrushProvider({
       transferToothbrushTo,
       siblingHandle,
       dismissSiblingHandle,
+      holdForSharedTimer,
       history,
       historyReady,
       isSavingManualSession,

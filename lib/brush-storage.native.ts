@@ -1,14 +1,16 @@
-import { Directory, File, Paths } from "expo-file-system";
+import { File, Paths } from "expo-file-system";
 import * as SQLite from "expo-sqlite";
 import type { SQLiteDatabase } from "expo-sqlite";
 
 import type { BrushSession, StoredDeviceSession, ToothbrushDevice } from "@/lib/brush-types";
 import { parseBackupManifest } from "@/lib/backup";
 import {
+  assertFiniteSession,
   BackupSemanticValidator,
   progressForPortableBackup,
   type PersistedRewardLedgerEntry,
 } from "@/lib/backup-integrity";
+import { isUtcOffsetMinutes, utcOffsetMinutesAt } from "@/lib/day-progress";
 import { runHistoryOperation } from "@/lib/history-operation";
 import { assertSafePostResetSessions } from "@/lib/device-reset-guard";
 import { MANUAL_OVERLAP_TOLERANCE_MS, sessionsOverlap } from "@/lib/session-overlap";
@@ -35,8 +37,10 @@ import {
   matchesPendingDeviceFallback,
   normalizeLifetimeProgress,
   pendingDeviceFallbacks,
+  removePendingFallbackAccounting,
   replacePendingDeviceFallbackProgress,
   shouldReplayStoredHistory,
+  withAdoptedCursors,
   type DeviceSessionCursor,
   type LifetimeProgress,
   type LifetimeProgressEvent,
@@ -49,8 +53,11 @@ import {
   validateSQLiteBackupSchema,
   validateSQLiteBackupTableColumns,
 } from "@/lib/sqlite-backup-schema";
+import { clearLeftoverFiles } from "./leftover-files.native";
 
 export const MAX_RECENT_HISTORY = 120;
+/** Clocks differ by a few hours when travelling; a later date can only be a wrong clock. */
+const FUTURE_TOLERANCE_MS = 86_400_000;
 
 export type HistoryBundle = {
   recentHistory: BrushSession[];
@@ -90,6 +97,7 @@ type SessionRow = {
   completed: number;
   source: "manual" | "device";
   device_session_id: number | null;
+  utc_offset_minutes?: number | null;
 };
 
 type MetadataRow = { value: string };
@@ -111,6 +119,7 @@ type BackupFieldLengthsRow = {
 type ManualIntervalRow = { started_at: number; duration_seconds: number };
 type MaxStartedRow = { max_started_at: number | null };
 type SessionIdRow = { id: string };
+type SessionStartRow = { id: string; started_at: number };
 type SQLiteSchemaRow = { type: string; name: string; table_name: string };
 type RewardLedgerRow = {
   id: string;
@@ -132,6 +141,7 @@ type SessionLedgerRow = {
   session_completed: number;
   session_source: "manual" | "device";
   session_device_session_id: number | null;
+  session_utc_offset_minutes: number | null;
   ledger_id: string | null;
   ledger_session_id: string | null;
   ledger_kind: RewardLedgerEntry["kind"] | null;
@@ -157,6 +167,7 @@ function buildProfileStorage(profileId: string) {
   const HISTORY_COMPLETE_META_KEY = "history-complete";
   const LAST_RESTORE_ID_META_KEY = "last-restore-id";
   const REWARD_LEDGER_BACKFILLED_META_KEY = "reward-ledger-backfilled-v1";
+  const ADOPTED_CURSORS_META_KEY = "adopted-device-cursors-v1";
   const LEGACY_HISTORY_KEY = "sparkly-brush.history.v1";
   const LEGACY_LIFETIME_HISTORY_KEY = "sparkly-brush.lifetime-history.v1";
   const LEGACY_PROGRESS_STATE_KEY = "sparkly-brush.progress.v2";
@@ -237,6 +248,8 @@ function buildProfileStorage(profileId: string) {
         || row.device_session_id < 0
         || row.device_session_id > 65_535
       ))
+      || (row.utc_offset_minutes !== undefined && row.utc_offset_minutes !== null
+        && !isUtcOffsetMinutes(row.utc_offset_minutes))
     ) {
       throw new Error("La sessione del backup contiene valori numerici o campi non validi");
     }
@@ -258,6 +271,7 @@ function buildProfileStorage(profileId: string) {
       completed: row.completed === 1,
       source: row.source,
       deviceSessionId: row.device_session_id ?? undefined,
+      ...(typeof row.utc_offset_minutes === "number" ? { utcOffsetMinutes: row.utc_offset_minutes } : {}),
     };
   }
 
@@ -276,7 +290,8 @@ function buildProfileStorage(profileId: string) {
         target_seconds INTEGER NOT NULL,
         completed INTEGER NOT NULL CHECK (completed IN (0, 1)),
         source TEXT NOT NULL CHECK (source IN ('manual', 'device')),
-        device_session_id INTEGER
+        device_session_id INTEGER,
+        utc_offset_minutes INTEGER
       );
       CREATE INDEX IF NOT EXISTS sessions_started_at_idx
         ON sessions(started_at DESC, id DESC);
@@ -307,6 +322,15 @@ function buildProfileStorage(profileId: string) {
       await db.execAsync(
         "ALTER TABLE sessions ADD COLUMN reward_policy TEXT NOT NULL DEFAULT 'legacy' CHECK (reward_policy IN ('legacy', 'completed-only'))",
       );
+    }
+    if (!sessionColumns.some((column) => column.name === "utc_offset_minutes")) {
+      // The past stays on the days shown until now, wherever the phone goes next.
+      await db.withExclusiveTransactionAsync(async (txn) => {
+        await txn.execAsync("ALTER TABLE sessions ADD COLUMN utc_offset_minutes INTEGER");
+        for (const row of await txn.getAllAsync<SessionStartRow>("SELECT id, started_at FROM sessions")) {
+          await txn.runAsync("UPDATE sessions SET utc_offset_minutes = ? WHERE id = ?", utcOffsetMinutesAt(row.started_at), row.id);
+        }
+      });
     }
   }
 
@@ -341,8 +365,8 @@ function buildProfileStorage(profileId: string) {
   ): Promise<number> {
     const result = await db.runAsync(
       `INSERT OR IGNORE INTO sessions
-        (id, started_at, time_confidence, reward_policy, duration_seconds, target_seconds, completed, source, device_session_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (id, started_at, time_confidence, reward_policy, duration_seconds, target_seconds, completed, source, device_session_id, utc_offset_minutes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       session.id,
       session.startedAt,
       session.timeConfidence ?? "exact",
@@ -352,8 +376,52 @@ function buildProfileStorage(profileId: string) {
       session.completed ? 1 : 0,
       session.source === "device" ? "device" : "manual",
       session.deviceSessionId ?? null,
+      session.utcOffsetMinutes ?? utcOffsetMinutesAt(session.startedAt),
     );
     return result.changes;
+  }
+
+  /**
+   * A brushing saved while the phone's date was ahead would hold today's missions and the streak
+   * until that date: once the clock is right again it keeps its reward but leaves the calendar.
+   */
+  async function demoteFutureSessions(db: Pick<SQLiteDatabase, "runAsync">): Promise<boolean> {
+    const result = await db.runAsync(
+      "UPDATE sessions SET time_confidence = 'approximate' WHERE started_at > ? AND time_confidence <> 'approximate'",
+      Date.now() + FUTURE_TOLERANCE_MS,
+    );
+    return result.changes > 0;
+  }
+
+  /** Start of the newest session that counts for the calendar order. */
+  async function newestStartedAt(db: Pick<SQLiteDatabase, "getFirstAsync">): Promise<number | null> {
+    const row = await db.getFirstAsync<MaxStartedRow>(
+      "SELECT MAX(started_at) AS max_started_at FROM sessions WHERE started_at <= ? OR time_confidence <> 'approximate'",
+      Date.now() + FUTURE_TOLERANCE_MS,
+    );
+    return row?.max_started_at ?? null;
+  }
+
+  async function readAdoptedCursors(db: Pick<SQLiteDatabase, "getFirstAsync">): Promise<Record<string, DeviceSessionCursor>> {
+    const row = await db.getFirstAsync<MetadataRow>("SELECT value FROM metadata WHERE key = ?", ADOPTED_CURSORS_META_KEY);
+    if (!row) return {};
+    try {
+      return normalizeLifetimeProgress({ ...createEmptyLifetimeProgress(), deviceCursors: JSON.parse(row.value) })?.deviceCursors ?? {};
+    } catch {
+      return {};
+    }
+  }
+
+  async function writeAdoptedCursors(
+    db: Pick<SQLiteDatabase, "runAsync">,
+    cursors: Record<string, DeviceSessionCursor>,
+  ): Promise<void> {
+    await db.runAsync(
+      `INSERT INTO metadata (key, value) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      ADOPTED_CURSORS_META_KEY,
+      JSON.stringify(cursors),
+    );
   }
 
   async function insertRewardLedgerEntries(
@@ -415,6 +483,18 @@ function buildProfileStorage(profileId: string) {
       REWARD_LEDGER_BACKFILLED_META_KEY,
     );
     return progress;
+  }
+
+  /** The accounting replayed from the archive; what is known of the handles is not in the archive. */
+  async function rebuildKeepingDevices(
+    db: Pick<SQLiteDatabase, "getEachAsync" | "runAsync">,
+    current: LifetimeProgress,
+  ): Promise<LifetimeProgress> {
+    return {
+      ...await rebuildRewardLedgerFromDatabase(db),
+      deviceCursors: current.deviceCursors,
+      pendingDeviceFallbacks: current.pendingDeviceFallbacks,
+    };
   }
 
   async function writeProgress(
@@ -618,21 +698,30 @@ function buildProfileStorage(profileId: string) {
     await queueWrite(async () => {
       const db = await getDatabase();
       await recoverApplicationRestore(await readLastRestoreId(db));
-      try {
-        const cache = new Directory(Paths.cache);
-        if (cache.exists) {
-          for (const entry of cache.list()) {
-            if (!(entry instanceof File)) continue;
-            const name = decodeURIComponent(entry.uri).split("/").pop() ?? "";
-            if (name.startsWith("sparkly-import-") || name.startsWith("sparkly-share-") || (name.startsWith("sparkly-brush-") && name.endsWith(".brushlings"))) {
-              entry.delete();
-            }
-          }
-        }
-      } catch {
-        // Cache cleanup is best-effort and must not block access to durable data.
-      }
+      clearLeftoverFiles();
     });
+  }
+
+  /**
+   * The same brushing seen by the guided timer and by the handle counts once (audit M4). An
+   * attempt left half-way never stands in for a complete brushing.
+   */
+  async function overlapsSaved(
+    db: Pick<SQLiteDatabase, "getAllAsync">,
+    session: BrushSession,
+    source: "manual" | "device",
+    toleranceMs: number,
+  ): Promise<boolean> {
+    const rows = await db.getAllAsync<ManualIntervalRow>(
+      `SELECT started_at, duration_seconds FROM sessions
+       WHERE source = ? AND completed >= ? AND time_confidence <> 'approximate'
+         AND started_at <= ? AND started_at + duration_seconds * 1000 >= ?`,
+      source,
+      session.completed ? 1 : 0,
+      session.startedAt + session.durationSeconds * 1_000 + toleranceMs,
+      session.startedAt - toleranceMs,
+    );
+    return rows.some((row) => sessionsOverlap(session, { startedAt: row.started_at, durationSeconds: row.duration_seconds }, toleranceMs));
   }
 
   async function saveNewSession(
@@ -645,20 +734,23 @@ function buildProfileStorage(profileId: string) {
     await db.withExclusiveTransactionAsync(async (txn) => {
       const before = progressBeforeInsert ?? await readProgress(txn);
       const historyComplete = await readHistoryComplete(txn);
-      const maxRow = await txn.getFirstAsync<MaxStartedRow>(
-        "SELECT MAX(started_at) AS max_started_at FROM sessions",
-      );
-      const changes = await insertSession(txn, session);
-      if (changes === 0) return;
+      const calendarChanged = historyComplete && await demoteFutureSessions(txn);
+      const newest = await newestStartedAt(txn);
+      const alreadySeen = session.completed
+        // Timed by this phone, like the live handle: only a real overlap is the same brushing.
+        && await overlapsSaved(txn, session, session.source === "device" ? "manual" : "device", 0);
+      const changes = alreadySeen ? 0 : await insertSession(txn, session);
+      if (changes === 0) {
+        if (calendarChanged) await writeProgress(txn, await rebuildKeepingDevices(txn, before));
+        return;
+      }
 
       let after: LifetimeProgress;
       let ledgerRebuilt = false;
-      if (maxRow?.max_started_at === null || session.startedAt >= (maxRow?.max_started_at ?? 0)) {
+      if (!calendarChanged && (newest === null || session.startedAt >= newest)) {
         after = applySessionToLifetime(before, session);
       } else if (historyComplete) {
-        after = await rebuildRewardLedgerFromDatabase(txn);
-        after.deviceCursors = before.deviceCursors;
-        after.pendingDeviceFallbacks = before.pendingDeviceFallbacks;
+        after = await rebuildKeepingDevices(txn, before);
         ledgerRebuilt = true;
       } else {
         after = applySessionToStoredLifetime(before, session, false);
@@ -676,6 +768,18 @@ function buildProfileStorage(profileId: string) {
 
   async function loadHistoryBundle(): Promise<HistoryBundle> {
     return queueWrite(async () => loadBundleFromDatabase(await getDatabase()));
+  }
+
+  /** Every session since then, oldest first: the bundle only carries the latest MAX_RECENT_HISTORY. */
+  async function loadSessionsSince(from: number): Promise<BrushSession[]> {
+    return queueWrite(async () => {
+      const db = await getDatabase();
+      const rows = await db.getAllAsync<SessionRow>(
+        "SELECT * FROM sessions WHERE started_at >= ? ORDER BY started_at ASC, id ASC",
+        from,
+      );
+      return rows.map(rowToSession);
+    });
   }
 
   async function loadHistory(): Promise<BrushSession[]> {
@@ -731,6 +835,7 @@ function buildProfileStorage(profileId: string) {
       await db.withExclusiveTransactionAsync(async (txn) => {
         let progress = await readProgress(txn);
         const historyComplete = await readHistoryComplete(txn);
+        const calendarChanged = historyComplete && await demoteFutureSessions(txn);
         const resetCursor = progress.deviceCursors[deviceKey(deviceId)];
         const initialFallbackCount = resetCursor
           ? 0
@@ -786,6 +891,21 @@ function buildProfileStorage(profileId: string) {
           const fallback = fallbackAssignments.get(stored.sessionId) ?? null;
           const allocation = allocateDeviceSessionIdentity(progress, deviceId, stored.sessionId);
           if (allocation.duplicate) continue;
+          if (observedTimeConfidence !== "approximate") {
+            // A link lost and found again leaves more than one live piece of the same brushing.
+            const absorbed = pendingDeviceFallbacks(allocation.progress, deviceId).filter((pending) => (
+              !assignedFallbackSessionIds.has(pending.sessionId)
+              && pending.durationSeconds <= stored.durationSeconds
+              && Math.abs(pending.startedAt - observedStartedAt) <= 30_000
+            ));
+            for (const pending of absorbed) {
+              await txn.runAsync("DELETE FROM reward_ledger WHERE session_id = ?", pending.sessionId);
+              await txn.runAsync("DELETE FROM sessions WHERE id = ?", pending.sessionId);
+              allocation.progress = removePendingFallbackAccounting(allocation.progress, pending);
+              requiresReplay = true;
+              reconciledAny = true;
+            }
+          }
           const session: BrushSession = {
             id: allocation.id,
             deviceSessionId: stored.sessionId,
@@ -798,16 +918,7 @@ function buildProfileStorage(profileId: string) {
             source: "device",
           };
           if (session.timeConfidence !== "approximate" && !fallback) {
-            const manualRows = await txn.getAllAsync<ManualIntervalRow>(
-              `SELECT started_at, duration_seconds FROM sessions
-               WHERE source = 'manual' AND started_at <= ? AND started_at + duration_seconds * 1000 >= ?`,
-              session.startedAt + session.durationSeconds * 1_000 + MANUAL_OVERLAP_TOLERANCE_MS,
-              session.startedAt - MANUAL_OVERLAP_TOLERANCE_MS,
-            );
-            if (manualRows.some((row) => sessionsOverlap(session, {
-              startedAt: row.started_at,
-              durationSeconds: row.duration_seconds,
-            }))) {
+            if (await overlapsSaved(txn, session, "manual", MANUAL_OVERLAP_TOLERANCE_MS)) {
               // Audit M4: the guided timer already credited this brushing; the record only moves
               // the cursor so the handle does not offer it again.
               progress = advancePendingDeviceFallbackExpectationsForEarlierSession(
@@ -821,13 +932,10 @@ function buildProfileStorage(profileId: string) {
               continue;
             }
           }
-          const maxRow = await txn.getFirstAsync<MaxStartedRow>(
-            "SELECT MAX(started_at) AS max_started_at FROM sessions",
-          );
+          const newest = await newestStartedAt(txn);
           // Like saveNewSession: a session newer than every archived one extends the day, mission
           // and streak counters even when the archive is partial; only older ones cannot.
-          const newestSession = maxRow?.max_started_at === null
-            || session.startedAt >= (maxRow?.max_started_at ?? 0);
+          const newestSession = newest === null || session.startedAt >= newest;
           if (fallback) {
             await txn.runAsync("DELETE FROM reward_ledger WHERE session_id = ?", fallback.sessionId);
             await txn.runAsync("DELETE FROM sessions WHERE id = ?", fallback.sessionId);
@@ -859,19 +967,14 @@ function buildProfileStorage(profileId: string) {
           importedCount += 1;
           lastEvent = { session, before, after: progress };
           reconciledAny = reconciledAny || fallback !== null;
-          requiresReplay = requiresReplay || fallback !== null
-            || (maxRow?.max_started_at !== null && session.startedAt < (maxRow?.max_started_at ?? 0));
+          requiresReplay = requiresReplay || fallback !== null || !newestSession;
           if (!requiresReplay || !historyComplete) {
             await insertRewardLedgerEntries(txn, createRewardLedgerEntries(lastEvent));
           }
         }
 
-        if (shouldReplayStoredHistory(requiresReplay, importedCount, historyComplete)) {
-          const cursors = progress.deviceCursors;
-          const fallbacks = progress.pendingDeviceFallbacks;
-          progress = await rebuildRewardLedgerFromDatabase(txn);
-          progress.deviceCursors = cursors;
-          progress.pendingDeviceFallbacks = fallbacks;
+        if (calendarChanged || shouldReplayStoredHistory(requiresReplay, importedCount, historyComplete)) {
+          progress = await rebuildKeepingDevices(txn, progress);
           lastEvent = null;
         }
         if (reconciledAny) lastEvent = null;
@@ -895,6 +998,8 @@ function buildProfileStorage(profileId: string) {
           throw new Error("Nessun contatore BLE precedente da reimpostare per questo manico");
         }
         await writeProgress(txn, forgetDeviceSessionState(progress, deviceId));
+        const { [deviceKey(deviceId)]: _reset, ...adopted } = await readAdoptedCursors(txn);
+        await writeAdoptedCursors(txn, adopted);
       });
       await queueDeviceWrite(async () => {
         const current = await loadLastDevice();
@@ -909,6 +1014,7 @@ function buildProfileStorage(profileId: string) {
       const db = await getDatabase();
       await db.withExclusiveTransactionAsync(async (txn) => {
         await writeProgress(txn, adoptDeviceCursor(await readProgress(txn), deviceId, cursor));
+        await writeAdoptedCursors(txn, { ...(await readAdoptedCursors(txn)), [deviceKey(deviceId)]: cursor });
       });
       return loadBundleFromDatabase(db);
     }));
@@ -926,11 +1032,13 @@ function buildProfileStorage(profileId: string) {
         ? lifetimeProgress
         : createLifetimeProgress(canonicalHistory);
       const historyComplete = consistentProgress.attemptedSessions === canonicalHistory.length;
+      // Checked before anything is deleted: a session that could not be read back would lock the archive.
+      canonicalHistory.forEach(assertFiniteSession);
       await db.withExclusiveTransactionAsync(async (txn) => {
         await txn.runAsync("DELETE FROM sessions");
         for (const session of canonicalHistory) await insertSession(txn, session);
         await rebuildRewardLedger(txn, canonicalHistory);
-        await writeProgress(txn, consistentProgress);
+        await writeProgress(txn, withAdoptedCursors(consistentProgress, await readAdoptedCursors(txn)));
         await writeHistoryComplete(txn, historyComplete);
         if (restoreId) await writeLastRestoreId(txn, restoreId);
       });
@@ -1188,6 +1296,7 @@ function buildProfileStorage(profileId: string) {
       completed: row.session_completed,
       source: row.session_source,
       device_session_id: row.session_device_session_id,
+      utc_offset_minutes: row.session_utc_offset_minutes,
     });
   }
 
@@ -1266,6 +1375,7 @@ function buildProfileStorage(profileId: string) {
     ]);
     const hasTimeConfidence = sessionColumns.some((column) => column.name === "time_confidence");
     const hasRewardPolicy = sessionColumns.some((column) => column.name === "reward_policy");
+    const hasUtcOffset = sessionColumns.some((column) => column.name === "utc_offset_minutes");
     const fieldLengths = ledgerTable?.found === 1
       ? await database.getFirstAsync<BackupFieldLengthsRow>(`
         SELECT
@@ -1332,6 +1442,7 @@ function buildProfileStorage(profileId: string) {
           session.completed AS session_completed,
           session.source AS session_source,
           session.device_session_id AS session_device_session_id,
+          ${hasUtcOffset ? "session.utc_offset_minutes" : "NULL"} AS session_utc_offset_minutes,
           ledger.id AS ledger_id,
           ledger.session_id AS ledger_session_id,
           ledger.kind AS ledger_kind,
@@ -1454,7 +1565,7 @@ function buildProfileStorage(profileId: string) {
             } else {
               await txn.runAsync("DELETE FROM metadata WHERE key = ?", REWARD_LEDGER_BACKFILLED_META_KEY);
             }
-            await writeProgress(txn, validated.progress);
+            await writeProgress(txn, withAdoptedCursors(validated.progress, await readAdoptedCursors(txn)));
             await writeHistoryComplete(txn, validated.historyComplete);
             await writeLastRestoreId(txn, restoreId);
           });
@@ -1544,7 +1655,7 @@ function buildProfileStorage(profileId: string) {
       return null;
     }
   }
-  return { initializeHistoryStorage, loadHistoryBundle, loadHistory, saveSessionWithLifetime, saveDeviceFallbackWithLifetime, saveDeviceSessionWithLifetime, saveDeviceSessionsWithLifetime, saveSession, forgetDeviceWithLifetime, adoptDeviceCursorWithLifetime, replaceHistoryWithLifetime, replaceHistory, clearHistory, createCompleteBackupDatabase, inspectCompleteBackupDatabase, restoreCompleteBackupDatabase, loadDemoHistory, saveDemoSession, replaceDemoHistory, clearDemoHistory, loadDemoMode, saveDemoMode, saveLastDevice, loadLastDevice };
+  return { initializeHistoryStorage, loadHistoryBundle, loadSessionsSince, loadHistory, saveSessionWithLifetime, saveDeviceFallbackWithLifetime, saveDeviceSessionWithLifetime, saveDeviceSessionsWithLifetime, saveSession, forgetDeviceWithLifetime, adoptDeviceCursorWithLifetime, replaceHistoryWithLifetime, replaceHistory, clearHistory, createCompleteBackupDatabase, inspectCompleteBackupDatabase, restoreCompleteBackupDatabase, loadDemoHistory, saveDemoSession, replaceDemoHistory, clearDemoHistory, loadDemoMode, saveDemoMode, saveLastDevice, loadLastDevice };
 }
 
 export const getBrushStorage = createProfileStore(buildProfileStorage);

@@ -1,14 +1,18 @@
-import { createAudioPlayer, type AudioPlayer } from "expo-audio";
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
 import { File, Paths } from "expo-file-system";
 
 import type { VoiceMessage } from "@/lib/voice-message";
 
 let current: { player: AudioPlayer; file: File } | null = null;
+let request = 0;
 
 export function stopVoiceMessage(): void {
+  request += 1;
   const playing = current;
   current = null;
   if (!playing) return;
+  // The other sounds of the app keep respecting the silent switch.
+  void setAudioModeAsync({ playsInSilentMode: false }).catch(() => undefined);
   try {
     playing.player.pause();
     playing.player.remove();
@@ -22,17 +26,29 @@ export function stopVoiceMessage(): void {
   }
 }
 
-/** The audio is written to the cache only while it plays, then removed. */
-export async function playVoiceMessage(message: VoiceMessage): Promise<void> {
+/**
+ * The audio is written to the cache only while it plays, then removed. A voice the child asked to
+ * hear is heard also with the iPhone's silent switch on.
+ */
+export async function playVoiceMessage(message: VoiceMessage, onFinished?: () => void): Promise<void> {
   stopVoiceMessage();
+  const mine = request;
   const file = new File(Paths.cache, `sparkly-voice-${message.recordedAt}.m4a`);
   if (file.exists) file.delete();
   file.create();
   file.write(message.audio, { encoding: "base64" });
+  await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => undefined);
+  // Closed in the meantime: nothing must start playing on another screen.
+  if (mine !== request) {
+    if (file.exists) file.delete();
+    return;
+  }
   const player = createAudioPlayer(file.uri);
   current = { player, file };
   player.addListener("playbackStatusUpdate", (status) => {
-    if (status.didJustFinish && current?.player === player) stopVoiceMessage();
+    if (!status.didJustFinish || current?.player !== player) return;
+    stopVoiceMessage();
+    onFinished?.();
   });
   player.play();
 }

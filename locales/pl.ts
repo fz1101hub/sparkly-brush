@@ -2076,4 +2076,7 @@ export const pl = {
   "mirror.label": "Lusterko z przednim aparatem",
   "mirror.denied": "Bez dostępu do aparatu lusterko się nie otworzy.",
   "mirror.settings": "Otwórz ustawienia",
+  "device.transfer.error.lastSessionPending": "Ostatnie mycie jest jeszcze w rączce: rozłącz ją, połącz ponownie i dopiero potem przekaż.",
+  "device.cancelSearch": "Anuluj wyszukiwanie",
+  "together.siblings.paused": "Pauza: czas poza aplikacją się nie liczy.",
 } as const satisfies TranslationCatalog;

@@ -2110,4 +2110,7 @@ export const de = {
   "mirror.label": "Spiegel mit der Frontkamera",
   "mirror.denied": "Ohne Kameraberechtigung öffnet sich der Spiegel nicht.",
   "mirror.settings": "Einstellungen öffnen",
+  "device.transfer.error.lastSessionPending": "Das letzte Putzen ist noch im Handgriff: Trenne ihn, verbinde ihn neu und gib ihn dann weiter.",
+  "device.cancelSearch": "Suche abbrechen",
+  "together.siblings.paused": "Pause: Zeit außerhalb der App zählt nicht.",
 } as const satisfies TranslationCatalog;

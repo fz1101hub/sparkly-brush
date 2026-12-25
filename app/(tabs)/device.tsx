@@ -53,7 +53,8 @@ export default function DeviceScreen() {
     pairedDevice,
   } = useBrush();
   const connected = status === "connected";
-  const busy = status === "scanning" || status === "connecting" || isForgettingToothbrush;
+  const searching = status === "scanning" || status === "connecting";
+  const busy = searching || isForgettingToothbrush;
   const shownDevice = device ?? pairedDevice;
   // System-level blockers the parent can fix in the OS settings rather than in the app.
   const detailKey = statusDetail ? sonicareMessageKey(statusDetail) : null;
@@ -250,14 +251,16 @@ export default function DeviceScreen() {
                 testID="device-connect-disconnect"
                 accessibilityRole="button"
                 accessibilityLabel={
-                  connected
-                    ? t("device.disconnectLabel")
-                    : t("device.connectLabel")
+                  searching
+                    ? t("device.cancelSearch")
+                    : connected
+                      ? t("device.disconnectLabel")
+                      : t("device.connectLabel")
                 }
-                accessibilityState={{ disabled: busy || demoMode, busy }}
-                onPress={connected ? () => runAction(disconnect()) : () => runAction(connect())}
-                disabled={busy || demoMode}
-                style={({ pressed }) => [styles.primaryButton, connected && styles.disconnectButton, (busy || demoMode) && styles.disabled, pressed && styles.pressed]}
+                accessibilityState={{ disabled: demoMode || isForgettingToothbrush, busy }}
+                onPress={() => runAction(connected || searching ? disconnect() : connect())}
+                disabled={demoMode || isForgettingToothbrush}
+                style={({ pressed }) => [styles.primaryButton, connected && styles.disconnectButton, (demoMode || isForgettingToothbrush) && styles.disabled, pressed && styles.pressed]}
               >
                 <MaterialIcons
                   name={connected ? "link-off" : "bluetooth-searching"}
@@ -269,8 +272,8 @@ export default function DeviceScreen() {
                     ? t("device.demoActive")
                     : connected
                       ? t("device.disconnect")
-                      : busy
-                        ? t("device.searching")
+                      : searching
+                        ? t("device.cancelSearch")
                         : t("device.searchConnect")}
                 </Text>
               </Pressable>

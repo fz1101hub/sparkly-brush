@@ -5,7 +5,7 @@ import { useBrush } from "@/contexts/brush-context";
 import { useOptionalCreatureName, useOptionalExtras } from "@/contexts/extras-context";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useI18n } from "@/contexts/locale-context";
-import { EPISODES, nextEpisode } from "@/lib/learning/serial-story";
+import { EPISODES, heardAfter, nextEpisode } from "@/lib/learning/serial-story";
 import { stainsLeft, storyPartCue, voiceCue, ZONES } from "@/lib/session-companions";
 import { contentLocale } from "@/lib/locale-types";
 import { speak } from "@/lib/speech";
@@ -72,7 +72,7 @@ export function SessionNarrator() {
     previous.current = 0;
     episode.current = null;
     if (played === null || !apply || elapsed < target - 1) return;
-    void apply((current) => ({ ...current, serialHeard: [...new Set([...current.serialHeard, played])].sort((a, b) => a - b) }));
+    void apply((current) => ({ ...current, serialHeard: heardAfter(current.serialHeard, played) }));
   }, [apply, brush.isActive]);
 
   return null;

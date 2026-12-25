@@ -1890,4 +1890,7 @@ export const pt = {
   "mirror.label": "Espelho com a câmera frontal",
   "mirror.denied": "Sem permissão da câmera o espelho não abre.",
   "mirror.settings": "Abrir configurações",
+  "device.transfer.error.lastSessionPending": "A última escovação ainda está no cabo: desconecte, conecte de novo e depois passe adiante.",
+  "device.cancelSearch": "Cancelar a busca",
+  "together.siblings.paused": "Em pausa: o tempo fora do app não conta.",
 } as const satisfies TranslationCatalog;

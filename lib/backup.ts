@@ -1,4 +1,5 @@
 import type { BrushSession } from "@/lib/brush-types";
+import { isUtcOffsetMinutes } from "@/lib/day-progress";
 import {
   DEFAULT_APP_PREFERENCES,
   type AppPreferences,
@@ -92,6 +93,9 @@ function normalizeEquipped(
     : null;
 }
 
+const isDeviceRecordId = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 65_535;
+
 function normalizeHistory(value: unknown): BrushSession[] {
   if (!Array.isArray(value)) throw new Error("Storico backup non valido");
   const sessions = value.map((item, index) => {
@@ -99,9 +103,12 @@ function normalizeHistory(value: unknown): BrushSession[] {
     const candidate = item as Partial<BrushSession>;
     if (
       typeof candidate.id !== "string"
-      || typeof candidate.startedAt !== "number"
-      || typeof candidate.durationSeconds !== "number"
-      || typeof candidate.targetSeconds !== "number"
+      || candidate.id.length === 0
+      || candidate.id.length > 512
+      || !Number.isSafeInteger(candidate.startedAt)
+      || Number(candidate.startedAt) < 0
+      || !Number.isFinite(candidate.durationSeconds)
+      || !Number.isFinite(candidate.targetSeconds)
       || typeof candidate.completed !== "boolean"
       || (candidate.timeConfidence !== undefined
         && candidate.timeConfidence !== "exact"
@@ -116,14 +123,15 @@ function normalizeHistory(value: unknown): BrushSession[] {
     }
     return {
       id: candidate.id,
-      startedAt: candidate.startedAt,
+      startedAt: Number(candidate.startedAt),
       timeConfidence: candidate.timeConfidence ?? "exact",
       rewardPolicy: candidate.rewardPolicy ?? "legacy",
-      durationSeconds: Math.max(0, candidate.durationSeconds),
-      targetSeconds: Math.max(1, candidate.targetSeconds),
+      durationSeconds: Math.max(0, Math.round(Number(candidate.durationSeconds))),
+      targetSeconds: Math.max(1, Math.round(Number(candidate.targetSeconds))),
       completed: candidate.completed,
       source: candidate.source,
-      deviceSessionId: typeof candidate.deviceSessionId === "number" ? candidate.deviceSessionId : undefined,
+      deviceSessionId: isDeviceRecordId(candidate.deviceSessionId) ? candidate.deviceSessionId : undefined,
+      ...(isUtcOffsetMinutes(candidate.utcOffsetMinutes) ? { utcOffsetMinutes: candidate.utcOffsetMinutes } : {}),
     };
   });
   const byId = new Map(sessions.map((session) => [session.id, session]));

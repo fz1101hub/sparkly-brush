@@ -2076,4 +2076,7 @@ export const nl = {
   "mirror.label": "Spiegel met de camera aan de voorkant",
   "mirror.denied": "Zonder toestemming voor de camera gaat de spiegel niet open.",
   "mirror.settings": "Instellingen openen",
+  "device.transfer.error.lastSessionPending": "De laatste poetsbeurt staat nog in het handvat: verbreek de verbinding, maak opnieuw verbinding en geef het dan door.",
+  "device.cancelSearch": "Zoeken annuleren",
+  "together.siblings.paused": "Gepauzeerd: tijd buiten de app telt niet mee.",
 } as const satisfies TranslationCatalog;

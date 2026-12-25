@@ -179,6 +179,11 @@ function buildProfileStorage(profileId: string) {
     });
   }
 
+  /** Oldest first. On the web only the recent sessions are kept. */
+  async function loadSessionsSince(from: number): Promise<BrushSession[]> {
+    return (await loadHistoryBundle()).recentHistory.filter((session) => session.startedAt >= from).reverse();
+  }
+
   async function loadHistory(): Promise<BrushSession[]> {
     return (await loadHistoryBundle()).recentHistory;
   }
@@ -198,6 +203,11 @@ function buildProfileStorage(profileId: string) {
       const persisted = await persistProgressState({ recentHistory, lifetimeProgress: progressBeforeSession });
       return { ...persisted, event: null };
     }
+
+    // The same brushing seen by the guided timer and by the handle counts once (audit M4).
+    if (session.completed && session.source !== "demo" && bundle.recentHistory.some((item) => (
+      item.completed && item.source !== session.source && item.source !== "demo" && item.timeConfidence !== "approximate" && sessionsOverlap(session, item, 0)
+    ))) return { ...bundle, event: null };
 
     const applied = applySessionToLifetime(progressBeforeSession, session);
     const after = transformProgress ? transformProgress(applied) : applied;
@@ -331,7 +341,8 @@ function buildProfileStorage(profileId: string) {
         if (
           session.timeConfidence !== "approximate"
           && !fallback
-          && recentHistory.some((item) => item.source === "manual" && sessionsOverlap(session, item))
+          // An attempt left half-way never stands in for a complete brushing.
+          && recentHistory.some((item) => item.source === "manual" && (item.completed || !session.completed) && sessionsOverlap(session, item))
         ) {
           // Audit M4: already credited by the guided timer; only the cursor moves on.
           progress = advancePendingDeviceFallbackExpectationsForEarlierSession(
@@ -490,7 +501,7 @@ function buildProfileStorage(profileId: string) {
       return null;
     }
   }
-  return { loadHistoryBundle, initializeHistoryStorage, loadHistory, saveSessionWithLifetime, saveDeviceFallbackWithLifetime, saveDeviceSessionWithLifetime, saveDeviceSessionsWithLifetime, saveSession, forgetDeviceWithLifetime, adoptDeviceCursorWithLifetime, replaceHistoryWithLifetime, replaceHistory, clearHistory, loadDemoHistory, saveDemoSession, replaceDemoHistory, clearDemoHistory, loadDemoMode, saveDemoMode, saveLastDevice, loadLastDevice };
+  return { loadHistoryBundle, loadSessionsSince, initializeHistoryStorage, loadHistory, saveSessionWithLifetime, saveDeviceFallbackWithLifetime, saveDeviceSessionWithLifetime, saveDeviceSessionsWithLifetime, saveSession, forgetDeviceWithLifetime, adoptDeviceCursorWithLifetime, replaceHistoryWithLifetime, replaceHistory, clearHistory, loadDemoHistory, saveDemoSession, replaceDemoHistory, clearDemoHistory, loadDemoMode, saveDemoMode, saveLastDevice, loadLastDevice };
 }
 
 export const getBrushStorage = createProfileStore(buildProfileStorage);

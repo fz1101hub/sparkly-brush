@@ -213,13 +213,21 @@ export class NativeSonicareClient implements SonicareClient {
     });
   }
 
-  private async requestPermissions(): Promise<void> {
+  /**
+   * `automatic`: only checked. On Android the permission dialog sends the app to the background
+   * and back, so asking at every return to the foreground would never end once it is denied.
+   */
+  private async requestPermissions(automatic = false): Promise<void> {
     if (Platform.OS !== "android") return;
 
     const androidVersion = Number(Platform.Version);
     if (androidVersion >= 31) {
       const scan = PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN;
       const connect = PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT;
+      if (automatic) {
+        if (await PermissionsAndroid.check(scan) && await PermissionsAndroid.check(connect)) return;
+        throw new Error("Autorizzazione Bluetooth non concessa");
+      }
       const result = await PermissionsAndroid.requestMultiple([scan, connect]);
       if (
         result[scan] !== PermissionsAndroid.RESULTS.GRANTED ||
@@ -231,8 +239,10 @@ export class NativeSonicareClient implements SonicareClient {
     }
 
     const location = PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION;
-    const result = await PermissionsAndroid.request(location);
-    if (result !== PermissionsAndroid.RESULTS.GRANTED) {
+    const granted = automatic
+      ? await PermissionsAndroid.check(location)
+      : await PermissionsAndroid.request(location) === PermissionsAndroid.RESULTS.GRANTED;
+    if (!granted) {
       throw new Error("Autorizzazione posizione necessaria per la scansione BLE");
     }
   }
@@ -245,11 +255,16 @@ export class NativeSonicareClient implements SonicareClient {
     const cancellation = new Promise<never>((_resolve, reject) => {
       this.cancelOperation = () => reject(new Error("Connessione Bluetooth annullata"));
     });
-    const guard = <T,>(operation: Promise<T>): Promise<T> => Promise.race([operation, cancellation]);
+    let loseLink: (error: Error) => void = () => undefined;
+    const linkLost = new Promise<never>((_resolve, reject) => { loseLink = reject; });
+    linkLost.catch(() => undefined);
+    cancellation.catch(() => undefined);
+    let earlyDisconnect: Subscription | null = null;
+    const guard = <T,>(operation: Promise<T>): Promise<T> => Promise.race([linkLost, cancellation, operation]);
     let candidate: Device | null = null;
     try {
       await this.resetConnection();
-      await guard(this.requestPermissions());
+      await guard(this.requestPermissions(scanTarget.automatic));
       this.assertOperation(operationGeneration);
       await guard(this.waitForPoweredOn());
       this.assertOperation(operationGeneration);
@@ -317,6 +332,7 @@ export class NativeSonicareClient implements SonicareClient {
       candidate = found;
       const connected = await guard(found.connect({ timeout: 12_000 }));
       candidate = connected;
+      earlyDisconnect = connected.onDisconnected(() => loseLink(new Error("Spazzolino disconnesso")));
       this.assertOperation(operationGeneration);
       this.device = await guard(connected.discoverAllServicesAndCharacteristics());
       candidate = this.device;
@@ -378,6 +394,7 @@ export class NativeSonicareClient implements SonicareClient {
       this.events.onLog("error", message);
       throw error;
     } finally {
+      earlyDisconnect?.remove();
       this.cancelOperation = null;
       this.connecting = false;
     }
@@ -402,6 +419,7 @@ export class NativeSonicareClient implements SonicareClient {
           ...this.live,
           handleState,
           isBrushing: handleState === 2,
+          elapsedSeconds: handleState === 2 && !this.live.isBrushing ? 0 : this.live.elapsedSeconds,
         };
         this.events.onLiveData({ ...this.live });
         this.events.onLog("info", `Stato manico: ${HANDLE_STATE_LABELS[handleState] ?? handleState}`);
@@ -606,10 +624,7 @@ export class NativeSonicareClient implements SonicareClient {
 
     if (cursor.acceptNextSession) {
       if (sessionCount === 0) return { sessionIds: [], skipped: 0 };
-      if (sessionCount === null) {
-        throw new Error("Conteggio storico BLE non disponibile: il reset non può essere verificato");
-      }
-      const available = sessionCount;
+      const available = sessionCount ?? 1;
       if (available > MAX_SYNC_BATCH) {
         throw new Error(`Il manico espone ${available} sessioni: sincronizzazione oltre il limite sicuro`);
       }
