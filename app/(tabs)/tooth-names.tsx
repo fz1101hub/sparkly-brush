@@ -14,6 +14,7 @@ import {
 } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import {
   fdiNumber,
@@ -47,6 +48,7 @@ const LANGUAGE_NAME_KEYS = {
 
 /** The names of the teeth in the app language and in a second one (Scuola del sorriso). */
 export default function ToothNamesScreen() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, locale: appLocale } = useI18n();
   // Educational content in the languages it exists in (voce 71: newer UI languages read English).
@@ -112,7 +114,7 @@ export default function ToothNamesScreen() {
     if (!find) return;
     const index = find.index + 1;
     setFind({ ...find, index, answered: false, marks: {} });
-    if (index >= find.prompts.length && find.score > village.state.bestFind) void village.update({ bestFind: find.score });
+    if (index >= find.prompts.length && find.score > village.state.bestFind) runAction(village.update({ bestFind: find.score }));
   };
 
   const flip = (card: MemoryCard) => {
@@ -127,7 +129,7 @@ export default function ToothNamesScreen() {
     if (first.type === second.type) {
       const matched = [...memory.matched, first.id, second.id];
       setMemory({ ...memory, open: [], matched, moves });
-      if (matched.length === memory.cards.length) void village.update({ memoryWins: village.state.memoryWins + 1 });
+      if (matched.length === memory.cards.length) runAction(village.update({ memoryWins: village.state.memoryWins + 1 }));
       return;
     }
     setMemory({ ...memory, open, moves });
@@ -148,7 +150,7 @@ export default function ToothNamesScreen() {
           label={t("toothNames.learningLabel")}
           testIDPrefix="tooth-language"
           value={learning}
-          onChange={(learningLanguage) => void village.update({ learningLanguage })}
+          onChange={(learningLanguage) => runAction(village.update({ learningLanguage }))}
           options={languageOptions}
         />
         <Text style={[villageStyles.small, { color: colors.muted }]}>{t("toothNames.dentitionLabel")}</Text>
@@ -160,7 +162,7 @@ export default function ToothNamesScreen() {
             setSelected(null);
             setFind(null);
             setRepeat(null);
-            void village.update({ dentition: next });
+            runAction(village.update({ dentition: next }));
           }}
           options={[
             { value: "primary", label: t("toothNames.primary") },
@@ -212,7 +214,7 @@ export default function ToothNamesScreen() {
               accessibilityLabel={t("toothNames.fdiToggle")}
               style={{ minHeight: 44, minWidth: 48 }}
               value={village.state.showFdi}
-              onValueChange={(showFdi) => void village.update({ showFdi })}
+              onValueChange={(showFdi) => runAction(village.update({ showFdi }))}
             />
           </View>
           {selected ? (
@@ -304,7 +306,7 @@ export default function ToothNamesScreen() {
             {village.state.bestFind ? (
               <Text style={[villageStyles.small, { color: colors.muted }]}>{t("toothNames.findBest", { score: village.state.bestFind })}</Text>
             ) : null}
-            <VillageButton testID="tooth-find-start" icon="play-arrow" label={t("toothNames.startGame")} onPress={() => void startFind()} />
+            <VillageButton testID="tooth-find-start" icon="play-arrow" label={t("toothNames.startGame")} onPress={() => runAction(startFind())} />
           </VillageCard>
         ) : find.index < find.prompts.length ? (
           <>
@@ -350,7 +352,7 @@ export default function ToothNamesScreen() {
             <Text style={[villageStyles.body, { color: colors.foreground }]}>
               {t("toothNames.memoryIntro", { language: t(LANGUAGE_NAME_KEYS[learning]) })}
             </Text>
-            <VillageButton testID="tooth-memory-start" icon="play-arrow" label={t("toothNames.startGame")} onPress={() => void startMemory()} />
+            <VillageButton testID="tooth-memory-start" icon="play-arrow" label={t("toothNames.startGame")} onPress={() => runAction(startMemory())} />
           </VillageCard>
         ) : (
           <>

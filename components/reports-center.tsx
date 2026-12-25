@@ -9,6 +9,7 @@ import { useBrushling } from "@/contexts/brushling-context";
 import { useExtras } from "@/contexts/extras-context";
 import { useOptionalFamily } from "@/contexts/family-context-value";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useMinuteClock } from "@/hooks/use-minute-clock";
@@ -55,6 +56,7 @@ function Card({ testID, title, children }: { testID: string; title: string; chil
  * for the grandparents. Everything is made on the phone and leaves it only through the share sheet.
  */
 export function ReportsCenter() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, formatDate, formatNumber } = useI18n();
   const family = useOptionalFamily();
@@ -127,7 +129,7 @@ export function ReportsCenter() {
             accessibilityLabel={t("summary.notify")}
             value={extras.weeklySummary}
             onValueChange={(weeklySummary) => {
-              void apply((previous) => ({ ...previous, weeklySummary }));
+              runAction(apply((previous) => ({ ...previous, weeklySummary })));
               if (weeklySummary) void requestNotifications(t("reminders.channel.normal")).then((allowed) => setNotificationsOff(!allowed));
               else setNotificationsOff(false);
             }}

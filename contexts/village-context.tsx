@@ -58,6 +58,7 @@ export function VillageProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<VillageState>(DEFAULT_VILLAGE);
   const [ready, setReady] = useState(false);
   const current = useRef<VillageState>(DEFAULT_VILLAGE);
+  const loaded = useRef(false);
   const historyRef = useRef(history);
   const demoRef = useRef(demoMode);
   const writes = useRef<Promise<unknown>>(Promise.resolve());
@@ -85,13 +86,16 @@ export function VillageProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     demoRef.current = demoMode;
     let active = true;
+    loaded.current = false;
     void store.current
       .load()
-      .then((loaded) => {
-        if (!active) return;
-        current.current = loaded;
-        setState(loaded);
+      .then((saved) => {
+        if (!active || loaded.current) return;
+        loaded.current = true;
+        current.current = saved;
+        setState(saved);
       })
+      .catch(() => undefined)
       .finally(() => {
         if (active) setReady(true);
       });
@@ -103,6 +107,9 @@ export function VillageProvider({ children }: PropsWithChildren) {
   /** Writes one change at a time, on the latest state; shown only once saved. */
   const commit = useCallback(<T,>(change: (previous: VillageState) => { next: VillageState; result: T }) => {
     const operation = writes.current.catch(() => undefined).then(async () => {
+      // Never saved over a record that could not be read: it is read again first.
+      if (!loaded.current) current.current = await store.current.load();
+      loaded.current = true;
       const { next, result } = change(current.current);
       if (next !== current.current) {
         const normalized = normalizeVillage(next);

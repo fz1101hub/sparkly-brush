@@ -4,6 +4,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { AGE_GROUPS, type AgeGroup } from "@/lib/dental-care";
 import { SESSION_SECONDS_OPTIONS, type SessionSeconds } from "@/lib/extras";
@@ -11,6 +12,7 @@ import { sessionLengthKey } from "@/lib/session-tips";
 
 /** Parent setting (voce 57): a shorter timer for the youngest, growing to the full 2 minutes. */
 export function SessionLengthSettings() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
@@ -23,7 +25,7 @@ export function SessionLengthSettings() {
           label={t("sessionLength.title")}
           testIDPrefix="session-length"
           value={extras.sessionSeconds}
-          onChange={(sessionSeconds) => void apply((previous) => ({ ...previous, sessionSeconds }))}
+          onChange={(sessionSeconds) => runAction(apply((previous) => ({ ...previous, sessionSeconds })))}
           options={SESSION_SECONDS_OPTIONS.map((seconds) => ({
             value: seconds,
             label: t(sessionLengthKey(seconds)),
@@ -36,7 +38,7 @@ export function SessionLengthSettings() {
           label={t("age.title")}
           testIDPrefix="age-group"
           value={extras.ageGroup ?? "unset"}
-          onChange={(value) => void apply((previous) => ({ ...previous, ageGroup: value === "unset" ? null : value }))}
+          onChange={(value) => runAction(apply((previous) => ({ ...previous, ageGroup: value === "unset" ? null : value })))}
           options={AGE_GROUPS.map((group) => ({ value: group, label: t(`age.${group}`) }))}
         />
       ) : null}

@@ -5,6 +5,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { BEDTIME_ITEMS, bedtimeAllowed, onHoliday, type BedtimeItem } from "@/lib/bedtime";
@@ -33,12 +34,13 @@ function Row({ testID, label, hint, value, disabled, onChange }: {
 
 /** Modes for each child (lotto 7): calm, pre-reader, legible font, high contrast. */
 export function InclusionSettings() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
   if (!ready) return null;
   const set = (key: "calmMode" | "preReader" | "legibleFont" | "highContrast") => (value: boolean) =>
-    void apply((previous) => ({ ...previous, [key]: value }));
+    runAction(apply((previous) => ({ ...previous, [key]: value })));
   return (
     <View testID="inclusion-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("inclusion.title")}</Text>
@@ -52,12 +54,13 @@ export function InclusionSettings() {
 
 /** The company during the session (voci 7, 8 e 9), chosen by the parent. */
 export function CompanionSettings() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
   if (!ready) return null;
   const set = (key: "creatureVoice" | "serialStory" | "sessionSong") => (value: boolean) =>
-    void apply((previous) => ({ ...previous, [key]: value }));
+    runAction(apply((previous) => ({ ...previous, [key]: value })));
   return (
     <View testID="companion-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("companion.title")}</Text>
@@ -76,15 +79,16 @@ export function CompanionSettings() {
 
 /** Bedtime missions turned on by the parent (voce 28), with the advice by age. */
 export function BedtimeSettings() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
   if (!ready) return null;
   const toggle = (item: BedtimeItem, on: boolean) =>
-    void apply((previous) => ({
+    runAction(apply((previous) => ({
       ...previous,
       bedtimeItems: on ? [...new Set([...previous.bedtimeItems, item])] : previous.bedtimeItems.filter((value) => value !== item),
-    }));
+    })));
   return (
     <View testID="bedtime-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("bedtime.title")}</Text>
@@ -109,6 +113,7 @@ export function BedtimeSettings() {
 
 /** Holiday mode (voce 25): the travel toothbrush with the timer, the handle at home stays out. */
 export function HolidaySettings() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, formatDate } = useI18n();
   const { extras, apply, ready } = useExtras();
@@ -127,7 +132,7 @@ export function HolidaySettings() {
       return;
     }
     setError(null);
-    void apply((previous) => ({ ...previous, vacationUntil: clean }));
+    runAction(apply((previous) => ({ ...previous, vacationUntil: clean })));
   };
   return (
     <View testID="holiday-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -138,7 +143,7 @@ export function HolidaySettings() {
           <Text testID="holiday-active" style={[styles.label, { color: colors.foreground }]}>
             {t("holiday.activeUntil", { date: formatDate(new Date(`${extras.vacationUntil}T12:00:00`).getTime(), { day: "numeric", month: "long" }) })}
           </Text>
-          <VillageButton testID="holiday-stop" secondary label={t("holiday.stop")} onPress={() => void apply((previous) => ({ ...previous, vacationUntil: null }))} />
+          <VillageButton testID="holiday-stop" secondary label={t("holiday.stop")} onPress={() => runAction(apply((previous) => ({ ...previous, vacationUntil: null })))} />
         </>
       ) : (
         <>
@@ -163,6 +168,7 @@ export function HolidaySettings() {
 
 /** Tonight's bedtime missions for the child (voce 28), in Missions. */
 export function BedtimeRoutineCard() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
@@ -184,10 +190,10 @@ export function BedtimeRoutineCard() {
             accessibilityState={{ checked }}
             aria-checked={checked}
             onPress={() =>
-              void apply((previous) => {
+              runAction(apply((previous) => {
                 const current = previous.bedtimeDone?.day === day ? previous.bedtimeDone.items : [];
                 return { ...previous, bedtimeDone: { day, items: checked ? current.filter((value) => value !== item) : [...current, item] } };
-              })}
+              }))}
             style={[styles.check, { borderColor: colors.border }]}
           >
             <Text accessible={false} style={styles.box}>{checked ? "✅" : "⬜"}</Text>

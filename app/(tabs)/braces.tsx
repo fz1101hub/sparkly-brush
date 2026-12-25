@@ -10,6 +10,7 @@ import { useBraces } from "@/contexts/braces-context";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useParentGate } from "@/contexts/parent-gate-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import {
   BRACES_STEPS,
@@ -52,6 +53,7 @@ function CareStep({ seconds, timed }: { seconds: number; timed: boolean }) {
 
 /** Braces mode (Studio della dottoressa Dentina): care after brushing, tips and parent settings. */
 export default function BracesScreen() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, formatDate } = useI18n();
   const braces = useBraces();
@@ -71,7 +73,7 @@ export default function BracesScreen() {
     }
     setRoutine(null);
     setFinished(true);
-    void braces.recordCare();
+    runAction(braces.recordCare());
   };
 
   const remove = () =>
@@ -82,7 +84,7 @@ export default function BracesScreen() {
         cancelLabel: t("common.cancel"),
         confirmLabel: t("braces.removeConfirm"),
         onConfirm: () => {
-          void braces.markRemoved().then(() => setCelebrate(true));
+          runAction(braces.markRemoved().then(() => setCelebrate(true)));
         },
       }),
     );
@@ -111,7 +113,7 @@ export default function BracesScreen() {
             testID="braces-enable"
             icon="add-circle-outline"
             label={t("braces.enable")}
-            onPress={() => requireParent(() => void braces.update({ enabled: true, removedAt: null }))}
+            onPress={() => requireParent(() => runAction(braces.update({ enabled: true, removedAt: null })))}
           />
         </VillageCard>
       ) : (
@@ -179,7 +181,7 @@ export default function BracesScreen() {
                       accessibilityLabel={t(`braces.color.${color}` as TranslationKey)}
                       accessibilityState={{ checked: chosen }}
                       aria-checked={chosen}
-                      onPress={() => void braces.update({ elasticColor: color })}
+                      onPress={() => runAction(braces.update({ elasticColor: color }))}
                       style={[
                         styles.swatch,
                         { backgroundColor: ELASTIC_COLORS[color], borderColor: chosen ? colors.foreground : "transparent" },
@@ -221,7 +223,7 @@ export default function BracesScreen() {
               label={t("braces.typeLabel")}
               testIDPrefix="braces-type"
               value={settings.type}
-              onChange={(type) => requireParent(() => void braces.update({ type }))}
+              onChange={(type) => requireParent(() => runAction(braces.update({ type })))}
               options={BRACES_TYPES.map((type) => ({ value: type, label: t(TYPE_KEYS[type]) }))}
             />
             <Text style={[villageStyles.small, { color: colors.muted }]}>{t("braces.durationLabel")}</Text>
@@ -229,7 +231,7 @@ export default function BracesScreen() {
               label={t("braces.durationLabel")}
               testIDPrefix="braces-seconds"
               value={settings.careSeconds}
-              onChange={(careSeconds) => requireParent(() => void braces.update({ careSeconds }))}
+              onChange={(careSeconds) => requireParent(() => runAction(braces.update({ careSeconds })))}
               options={CARE_SECONDS_OPTIONS.map((seconds) => ({ value: seconds, label: t("braces.secondsOption", { seconds }) }))}
             />
             {settings.type === "aligners" ? (
@@ -242,7 +244,7 @@ export default function BracesScreen() {
                     label="−"
                     accessibilityLabel={t("braces.hoursLess")}
                     disabled={settings.alignerHours <= 0}
-                    onPress={() => requireParent(() => void braces.update({ alignerHours: Math.max(0, settings.alignerHours - 1) }))}
+                    onPress={() => requireParent(() => runAction(braces.update({ alignerHours: Math.max(0, settings.alignerHours - 1) })))}
                   />
                   <Text testID="braces-hours" style={[villageStyles.title, { color: colors.foreground }]}>
                     {settings.alignerHours ? t("braces.hoursValue", { hours: settings.alignerHours }) : t("braces.hoursUnset")}
@@ -253,7 +255,7 @@ export default function BracesScreen() {
                     label="+"
                     accessibilityLabel={t("braces.hoursMore")}
                     disabled={settings.alignerHours >= 24}
-                    onPress={() => requireParent(() => void braces.update({ alignerHours: Math.min(24, settings.alignerHours + 1) }))}
+                    onPress={() => requireParent(() => runAction(braces.update({ alignerHours: Math.min(24, settings.alignerHours + 1) })))}
                   />
                 </View>
               </>
@@ -263,7 +265,7 @@ export default function BracesScreen() {
               secondary
               testID="braces-disable"
               label={t("braces.disable")}
-              onPress={() => requireParent(() => void braces.update({ enabled: false }))}
+              onPress={() => requireParent(() => runAction(braces.update({ enabled: false })))}
             />
           </VillageCard>
         </>

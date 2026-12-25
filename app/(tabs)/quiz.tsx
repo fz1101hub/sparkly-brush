@@ -14,6 +14,7 @@ import {
   villageStyles,
 } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { contentLocale } from "@/lib/locale-types";
 import { useVillage } from "@/contexts/village-context";
 import { useColors } from "@/hooks/use-colors";
@@ -38,6 +39,7 @@ type Answer = { correct: boolean; chosen: string[]; newCard: boolean };
 
 /** «Quiz del sorriso»: three questions per round, paid with one energy, cards for right answers. */
 export default function QuizScreen() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const router = useRouter();
   const { t, locale: appLocale } = useI18n();
@@ -75,7 +77,7 @@ export default function QuizScreen() {
     const question = round.questions[index];
     const newCard = correct && !village.state.cards.includes(question.id);
     setAnswers((previous) => [...previous, { correct, chosen, newCard }]);
-    if (correct) void village.collectCard(question.id);
+    if (correct) runAction(village.collectCard(question.id));
   };
 
   /** «Metti in ordine»: tap from the first to the last; tapping a placed item takes it back. */
@@ -102,7 +104,7 @@ export default function QuizScreen() {
             label={t("quiz.levelLabel")}
             testIDPrefix="quiz-level"
             value={village.state.quizLevel}
-            onChange={(quizLevel) => void village.update({ quizLevel })}
+            onChange={(quizLevel) => runAction(village.update({ quizLevel }))}
             options={[
               { value: 1, label: t("quiz.level.young") },
               { value: 2, label: t("quiz.level.older") },
@@ -113,7 +115,7 @@ export default function QuizScreen() {
             icon="play-arrow"
             label={t("quiz.start")}
             disabled={starting || !village.ready}
-            onPress={() => void start()}
+            onPress={() => runAction(start())}
           />
         </VillageCard>
         {noEnergy ? <NoEnergyNotice /> : null}

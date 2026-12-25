@@ -30,18 +30,22 @@ export function ExtrasProvider({ children }: PropsWithChildren) {
   const [extras, setExtras] = useState<Extras>(DEFAULT_EXTRAS);
   const [ready, setReady] = useState(false);
   const current = useRef<Extras>(DEFAULT_EXTRAS);
+  const loaded = useRef(false);
   const writes = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
     let active = true;
     void store.current
       .load()
-      .catch(() => ({ ...DEFAULT_EXTRAS }))
-      .then((loaded) => {
-        if (!active) return;
-        current.current = loaded;
-        setExtras(loaded);
-        setReady(true);
+      .then((saved) => {
+        if (!active || loaded.current) return;
+        loaded.current = true;
+        current.current = saved;
+        setExtras(saved);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setReady(true);
       });
     return () => {
       active = false;
@@ -50,6 +54,9 @@ export function ExtrasProvider({ children }: PropsWithChildren) {
 
   const apply = useCallback((change: (previous: Extras) => Extras) => {
     const operation = writes.current.catch(() => undefined).then(async () => {
+      // Never saved over a record that could not be read: it is read again first.
+      if (!loaded.current) current.current = await store.current.load();
+      loaded.current = true;
       const next = normalizeExtras(change(current.current));
       await store.current.save(next);
       current.current = next;

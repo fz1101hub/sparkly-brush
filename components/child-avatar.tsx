@@ -4,17 +4,19 @@ import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { avatarEmoji, AVATAR_FACES, AVATAR_HATS, AVATAR_TONES, type AvatarFace, type AvatarHat, type AvatarTone } from "@/lib/avatar";
 
 /** The child's own character next to the creature (voce 68), chosen by the child. */
 export function ChildAvatarEditor({ creatureEmoji }: { creatureEmoji: string }) {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
   if (!ready) return null;
   const avatar = extras.avatar;
-  const set = (change: Partial<typeof avatar>) => void apply((previous) => ({ ...previous, avatar: { ...previous.avatar, ...change } }));
+  const set = (change: Partial<typeof avatar>) => runAction(apply((previous) => ({ ...previous, avatar: { ...previous.avatar, ...change } })));
   return (
     <View testID="child-avatar" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("avatar.title")}</Text>

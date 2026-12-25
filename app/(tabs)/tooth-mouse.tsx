@@ -4,6 +4,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { ToothMap, type ToothMark } from "@/components/tooth-map";
 import { VillageButton, VillageCard, VillageScreen, villageStyles } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { contentLocale } from "@/lib/locale-types";
 import { useVillage } from "@/contexts/village-context";
 import { useColors } from "@/hooks/use-colors";
@@ -18,6 +19,7 @@ import { withLostTooth, withoutLostTooth } from "@/lib/village";
 const BABY_TEETH = teethFor("primary");
 
 export default function ToothMouseScreen() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, locale: appLocale, formatDate } = useI18n();
   // Educational content in the languages it exists in (voce 71: newer UI languages read English).
@@ -63,7 +65,7 @@ export default function ToothMouseScreen() {
                 testID="mouse-undo"
                 icon="undo"
                 label={t("mouse.undo")}
-                onPress={() => void village.apply((state) => withoutLostTooth(state, selected.id))}
+                onPress={() => runAction(village.apply((state) => withoutLostTooth(state, selected.id)))}
               />
             </>
           ) : (
@@ -72,7 +74,7 @@ export default function ToothMouseScreen() {
               icon="celebration"
               label={t("mouse.record")}
               onPress={() =>
-                void village.apply((state) => withLostTooth(state, selected.id, Date.now())).then(() => setThanked(true))
+                runAction(village.apply((state) => withLostTooth(state, selected.id, Date.now())).then(() => setThanked(true)))
               }
             />
           )}

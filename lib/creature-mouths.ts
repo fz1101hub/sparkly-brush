@@ -9,14 +9,14 @@ export const CREATURE_CELL_SIZE = 362;
 
 export const CREATURE_MOUTHS: readonly MouthBox[] = [
   { x: 190, y: 223, width: 31, height: 15 },
-  { x: 202, y: 226, width: 32, height: 16 },
-  { x: 244, y: 238, width: 32, height: 16 },
+  { x: 191, y: 224, width: 32, height: 16 },
+  { x: 211, y: 228, width: 31, height: 15 },
   { x: 223, y: 239, width: 31, height: 15 },
   { x: 188, y: 222, width: 33, height: 16 },
-  { x: 205, y: 211, width: 31, height: 16 },
+  { x: 193, y: 211, width: 31, height: 16 },
   { x: 203, y: 224, width: 30, height: 16 },
   { x: 211, y: 215, width: 32, height: 17 },
-  { x: 204, y: 206, width: 32, height: 16 },
+  { x: 197, y: 217, width: 32, height: 16 },
   { x: 210, y: 207, width: 31, height: 16 },
-  { x: 222, y: 218, width: 31, height: 16 },
+  { x: 211, y: 218, width: 31, height: 16 },
 ];

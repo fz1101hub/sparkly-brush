@@ -7,6 +7,7 @@ import { VillageButton, VillageCard, VillageScreen, villageStyles } from "@/comp
 import { useBrush } from "@/contexts/brush-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useColors } from "@/hooks/use-colors";
 import type { TranslationKey } from "@/lib/i18n";
@@ -19,6 +20,7 @@ import { previousWeekStart, weekStart } from "@/lib/weekly";
  * completed session from Monday to Sunday), and the square's events with a tip.
  */
 export default function SquareScreen() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, formatDate } = useI18n();
   const { history } = useBrush();
@@ -68,7 +70,7 @@ export default function SquareScreen() {
             testID="square-trophy"
             icon="emoji-events"
             label={t("square.collect")}
-            onPress={() => void village.apply((state) => (state.bossWeeks.includes(toCollect) ? state : { ...state, bossWeeks: [...state.bossWeeks, toCollect] }))}
+            onPress={() => runAction(village.apply((state) => (state.bossWeeks.includes(toCollect) ? state : { ...state, bossWeeks: [...state.bossWeeks, toCollect] })))}
           />
         ) : null}
         <Text testID="square-trophies" style={[villageStyles.small, { color: colors.muted }]}>

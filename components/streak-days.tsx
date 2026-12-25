@@ -6,6 +6,7 @@ import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useParentGate } from "@/contexts/parent-gate-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { localDateKey, parseLocalDateKey } from "@/lib/day-progress";
 import type { ProtectedReason } from "@/lib/extras";
@@ -23,6 +24,7 @@ const REASONS: readonly ProtectedReason[] = ["offline", "sick", "holiday"];
  * phone, sick or on holiday. Today or one of the six days before.
  */
 export function StreakDays() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, formatDate } = useI18n();
   const { extras, apply, ready } = useExtras();
@@ -65,10 +67,10 @@ export function StreakDays() {
         disabled={!ready}
         onPress={() =>
           requireParent(() => {
-            void apply((previous) => ({
+            runAction(apply((previous) => ({
               ...previous,
               protectedDays: [...previous.protectedDays.filter((item) => item.day !== day), { day, reason }],
-            }));
+            })));
           })
         }
       />
@@ -89,10 +91,10 @@ export function StreakDays() {
                 accessibilityLabel={t("streakDays.removeLabel", { date: formatDate(parseLocalDateKey(item.day), { day: "numeric", month: "long" }) })}
                 onPress={() =>
                   requireParent(() => {
-                    void apply((previous) => ({
+                    runAction(apply((previous) => ({
                       ...previous,
                       protectedDays: previous.protectedDays.filter((entry) => entry.day !== item.day),
-                    }));
+                    })));
                   })
                 }
               />

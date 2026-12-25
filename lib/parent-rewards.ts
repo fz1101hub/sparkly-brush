@@ -181,9 +181,10 @@ function buildProfileStorage(profileId: string) {
   const PARENT_REWARDS_KEY = "sparkly-brush.parent-rewards.v1";
 
   async function loadParentRewards(): Promise<ParentReward[]> {
+    // A failed read is an error, not an empty list: the next save would write over the real one.
+    const raw = await AsyncStorage.getItem(PARENT_REWARDS_KEY);
+    if (!raw) return [];
     try {
-      const raw = await AsyncStorage.getItem(PARENT_REWARDS_KEY);
-      if (!raw) return [];
       return normalizeParentRewards(JSON.parse(raw));
     } catch {
       return [];

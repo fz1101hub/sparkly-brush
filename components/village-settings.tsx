@@ -3,12 +3,14 @@ import { StyleSheet, Switch, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { ChoiceChips } from "@/components/village-ui";
 import { BEDTIMES, DAILY_ENERGY_MAX, ENERGY_PER_SESSION, WAKE_TIME, type Bedtime } from "@/lib/village";
 
 /** Parent settings of the village: the daily limit earned by brushing and the evening rest. */
 export function VillageSettings() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { state, update, ready } = useVillage();
@@ -28,7 +30,7 @@ export function VillageSettings() {
           style={{ minHeight: 44, minWidth: 48 }}
           disabled={!ready}
           value={state.energyLimit}
-          onValueChange={(energyLimit) => void update({ energyLimit })}
+          onValueChange={(energyLimit) => runAction(update({ energyLimit }))}
         />
       </View>
       <View style={styles.row}>
@@ -44,7 +46,7 @@ export function VillageSettings() {
           style={{ minHeight: 44, minWidth: 48 }}
           disabled={!ready}
           value={state.nightRest}
-          onValueChange={(nightRest) => void update({ nightRest })}
+          onValueChange={(nightRest) => runAction(update({ nightRest }))}
         />
       </View>
       {state.nightRest ? (
@@ -52,7 +54,7 @@ export function VillageSettings() {
           label={t("village.settings.bedtime")}
           testIDPrefix="village-bedtime"
           value={state.bedtime}
-          onChange={(bedtime) => void update({ bedtime })}
+          onChange={(bedtime) => runAction(update({ bedtime }))}
           options={BEDTIMES.map((time) => ({ value: time, label: time }))}
         />
       ) : null}

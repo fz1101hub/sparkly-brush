@@ -49,16 +49,17 @@ function buildProfileStorage(profileId: string) {
   const PREFERENCES_KEY = "sparkly-brush.preferences.v1";
 
   async function loadAppPreferences(): Promise<AppPreferences> {
+    // A failed read is an error: the defaults would be written over the real settings.
+    const [raw, familyRaw] = await Promise.all([
+      AsyncStorage.getItem(PREFERENCES_KEY),
+      familyStorage().getItem(FAMILY_SETTINGS_KEY),
+    ]);
+    // Before family profiles existed, language and lock lived in the primary profile's record.
+    const legacyRaw = familyRaw || profileId === PRIMARY_PROFILE_ID
+      ? null
+      : await familyStorage().getItem(PREFERENCES_KEY);
     try {
-      const [raw, familyRaw] = await Promise.all([
-        AsyncStorage.getItem(PREFERENCES_KEY),
-        familyStorage().getItem(FAMILY_SETTINGS_KEY),
-      ]);
       const own = raw ? (JSON.parse(raw) as Partial<AppPreferences>) : {};
-      // Before family profiles existed, language and lock lived in the primary profile's record.
-      const legacyRaw = familyRaw || profileId === PRIMARY_PROFILE_ID
-        ? null
-        : await familyStorage().getItem(PREFERENCES_KEY);
       const legacy = legacyRaw ? (JSON.parse(legacyRaw) as Partial<AppPreferences>) : {};
       const family: Partial<FamilySettings> = familyRaw
         ? (JSON.parse(familyRaw) as Partial<FamilySettings>)

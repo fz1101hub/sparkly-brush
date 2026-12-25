@@ -106,20 +106,51 @@ export function BrushlingProvider({ children }: PropsWithChildren) {
   const [discovery, setDiscovery] = useState<SessionDiscovery | null>(null);
   const [progressReward, setProgressReward] = useState<ProgressRewardDelta | null>(null);
 
+  const customizationRef = useRef<CustomizationState>(DEFAULT_CUSTOMIZATION_STATE);
   const rewardTrackerReadyRef = useRef(false);
   const knownSessionIdsRef = useRef<Set<string>>(new Set());
   const lastHandledProgressEventIdRef = useRef<string | null>(null);
   const previousDemoModeRef = useRef(demoMode);
 
   useEffect(() => {
-    void Promise.all([store.current.loadBrushlingProfile(), store.current.loadCustomizationState()])
-      .then(([profile, savedCustomization]) => {
-        setSelectedId(profile.selectedId);
-        setHasChosenStarter(profile.hasChosenStarter);
-        setCustomization(savedCustomization);
-      })
-      .finally(() => setProfileReady(true));
+    let active = true;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    // Until it is read the home says it is loading: shown as a new child, the starter chosen again
+    // would replace the real creature.
+    const load = () => {
+      void Promise.all([store.current.loadBrushlingProfile(), store.current.loadCustomizationState()])
+        .then(([profile, savedCustomization]) => {
+          if (!active) return;
+          setSelectedId(profile.selectedId);
+          setHasChosenStarter(profile.hasChosenStarter);
+          customizationRef.current = savedCustomization;
+          setCustomization(savedCustomization);
+          setProfileReady(true);
+        })
+        .catch(() => {
+          if (active) retry = setTimeout(load, 2_000);
+        });
+    };
+    load();
+    return () => {
+      active = false;
+      clearTimeout(retry);
+    };
   }, []);
+
+  /** Saved first, shown after: a failed write must not leave a purchase that is gone at the next start. */
+  const commitCustomization = useCallback(async (next: CustomizationState) => {
+    const previous = customizationRef.current;
+    // At once for the next tap: two quick purchases must not be computed on the same wallet.
+    customizationRef.current = next;
+    try {
+      if (!demoMode) await store.current.saveCustomizationState(next);
+      setCustomization(customizationRef.current);
+    } catch (error) {
+      if (customizationRef.current === next) customizationRef.current = previous;
+      throw error;
+    }
+  }, [demoMode]);
 
   useEffect(() => {
     const wasDemo = previousDemoModeRef.current;
@@ -132,12 +163,13 @@ export function BrushlingProvider({ children }: PropsWithChildren) {
       ([profile, savedCustomization]) => {
         setSelectedId(profile.selectedId);
         setHasChosenStarter(profile.hasChosenStarter);
+        customizationRef.current = savedCustomization;
         setCustomization(savedCustomization);
         setReward(null);
         setDiscovery(null);
         setProgressReward(null);
       },
-    );
+    ).catch(() => undefined);
   }, [demoMode]);
 
   const today = useCurrentDayTimestamp();
@@ -169,7 +201,7 @@ export function BrushlingProvider({ children }: PropsWithChildren) {
     // Reconcile a persisted selection only after the separate history is hydrated.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedId(DEFAULT_BRUSHLING_ID);
-    if (!demoMode) void store.current.saveSelectedBrushling(DEFAULT_BRUSHLING_ID);
+    if (!demoMode) void store.current.saveSelectedBrushling(DEFAULT_BRUSHLING_ID).catch(() => undefined);
   }, [demoMode, historyReady, profileReady, restoreInProgress, selectedId, stats.unlockedIds]);
 
   useEffect(() => {
@@ -218,40 +250,38 @@ export function BrushlingProvider({ children }: PropsWithChildren) {
 
   const chooseStarter = useCallback(async (id: BrushlingId) => {
     if (!STARTER_IDS.includes(id)) return false;
-    setSelectedId(id);
-    setHasChosenStarter(true);
     // The starter is profile data, not history: it is kept even when chosen during the demo.
     await store.current.saveStarterSelection(id);
+    setSelectedId(id);
+    setHasChosenStarter(true);
     return true;
   }, []);
 
   const selectBrushling = useCallback(async (id: BrushlingId) => {
     if (!stats.unlockedIds.includes(id)) return false;
-    setSelectedId(id);
     if (!demoMode) await store.current.saveSelectedBrushling(id);
+    setSelectedId(id);
     return true;
   }, [demoMode, stats.unlockedIds]);
 
   const buyCustomization = useCallback(async (id: CustomizationItemId): Promise<PurchaseResult> => {
-    if (customization.ownedIds.includes(id)) return "owned";
+    const owned = customizationRef.current;
+    if (owned.ownedIds.includes(id)) return "owned";
 
-    const purchased = purchaseCustomizationState(customization, id, totalEarnedCoins);
+    const purchased = purchaseCustomizationState(owned, id, totalEarnedCoins);
     if (!purchased) return "insufficient";
 
-    const next = equipCustomizationState(purchased, id) ?? purchased;
-    setCustomization(next);
-    if (!demoMode) await store.current.saveCustomizationState(next);
+    await commitCustomization(equipCustomizationState(purchased, id) ?? purchased);
     return "purchased";
-  }, [customization, demoMode, totalEarnedCoins]);
+  }, [commitCustomization, totalEarnedCoins]);
 
   const equipCustomization = useCallback(async (id: CustomizationItemId) => {
-    const next = equipCustomizationState(customization, id);
+    const next = equipCustomizationState(customizationRef.current, id);
     if (!next) return false;
 
-    setCustomization(next);
-    if (!demoMode) await store.current.saveCustomizationState(next);
+    await commitCustomization(next);
     return true;
-  }, [customization, demoMode]);
+  }, [commitCustomization]);
 
   const restoreFromBackup = useCallback(async (
     profile: BrushlingProfile,
@@ -262,6 +292,7 @@ export function BrushlingProvider({ children }: PropsWithChildren) {
     // the last handled event until BrushProvider clears its in-memory event.
     setSelectedId(profile.selectedId);
     setHasChosenStarter(profile.hasChosenStarter);
+    customizationRef.current = restoredCustomization;
     setCustomization(restoredCustomization);
     setReward(null);
     setDiscovery(null);
@@ -271,10 +302,8 @@ export function BrushlingProvider({ children }: PropsWithChildren) {
 
   const settlePurchasesAfterHistoryReset = useCallback(async () => {
     if (demoMode) return;
-    const next = settlePurchasesState(customization);
-    setCustomization(next);
-    await store.current.saveCustomizationState(next);
-  }, [customization, demoMode]);
+    await commitCustomization(settlePurchasesState(customizationRef.current));
+  }, [commitCustomization, demoMode]);
 
   const dismissReward = useCallback(() => {
     setReward(null);

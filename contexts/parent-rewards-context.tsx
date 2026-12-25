@@ -42,8 +42,38 @@ export function ParentRewardsProvider({ children }: PropsWithChildren) {
   const [definitions, setDefinitions] = useState<ParentReward[]>([]);
   const [ready, setReady] = useState(false);
 
+  const current = useRef<ParentReward[]>([]);
+  const loaded = useRef(false);
+  const writes = useRef<Promise<unknown>>(Promise.resolve());
+
   useEffect(() => {
-    void store.current.loadParentRewards().then(setDefinitions).finally(() => setReady(true));
+    void store.current.loadParentRewards()
+      .then((saved) => {
+        if (loaded.current) return;
+        loaded.current = true;
+        current.current = saved;
+        setDefinitions(saved);
+      })
+      .catch(() => undefined)
+      .finally(() => setReady(true));
+  }, []);
+
+  /**
+   * One change at a time on the latest list, saved first and shown after: a failed write must not
+   * leave on screen a reward that is gone at the next start, and a list that could not be read is
+   * read again before anything is written over it.
+   */
+  const change = useCallback((update: (previous: ParentReward[]) => ParentReward[]): Promise<void> => {
+    const operation = writes.current.catch(() => undefined).then(async () => {
+      if (!loaded.current) current.current = await store.current.loadParentRewards();
+      loaded.current = true;
+      const next = update(current.current);
+      await store.current.saveParentRewards(next);
+      current.current = next;
+      setDefinitions(next);
+    });
+    writes.current = operation;
+    return operation;
   }, []);
 
   const rewards = useMemo(
@@ -65,67 +95,59 @@ export function ParentRewardsProvider({ children }: PropsWithChildren) {
     if (demoMode || !ready || restoring) return;
     const reached = new Set(rewards.filter((reward) => reward.unlocked && reward.baseline && !reward.reachedAt).map((reward) => reward.id));
     if (!reached.size) return;
-    const next = definitions.map((reward) => (reached.has(reward.id) ? { ...reward, reachedAt: Date.now() } : reward));
-    void store.current.saveParentRewards(next).then(() => setDefinitions(next)).catch(() => undefined);
-  }, [definitions, demoMode, ready, restoring, rewards]);
+    void change((previous) => previous.map((reward) => (reached.has(reward.id) ? { ...reward, reachedAt: Date.now() } : reward))).catch(() => undefined);
+  }, [change, demoMode, ready, restoring, rewards]);
 
   const nextReward = useMemo(
     () => rewards.find((reward) => !reward.deliveredAt) ?? null,
     [rewards],
   );
 
-  // Every change is saved first and shown after: a failed write must not leave a reward on screen
-  // that is gone at the next start.
   const addReward = useCallback(async (
     title: string,
     requirement: ParentRewardRequirement,
     target: number,
   ) => {
     const cleanTitle = title.trim().slice(0, MAX_PARENT_REWARD_TITLE_LENGTH);
-    if (!cleanTitle || target < 1 || definitions.length >= MAX_PARENT_REWARDS) return;
-    const next: ParentReward[] = [
-      ...definitions,
-      {
-        id: "parent-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
-        title: cleanTitle,
-        requirement,
-        target,
-        createdAt: Date.now(),
-        deliveredAt: null,
-        baseline: {
-          completedSessions: lifetimeProgress.completedSessions,
-          perfectDays: lifetimeProgress.perfectDays,
-          dayKey: localDateKey(Date.now()),
+    if (!cleanTitle || target < 1) return;
+    await change((previous) => {
+      // Told to the caller: a goal the child proposed must not disappear without becoming a reward.
+      if (previous.length >= MAX_PARENT_REWARDS) throw new Error("Troppi premi");
+      return [
+        ...previous,
+        {
+          id: "parent-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+          title: cleanTitle,
+          requirement,
+          target,
+          createdAt: Date.now(),
+          deliveredAt: null,
+          baseline: {
+            completedSessions: lifetimeProgress.completedSessions,
+            perfectDays: lifetimeProgress.perfectDays,
+            dayKey: localDateKey(Date.now()),
+          },
         },
-      },
-    ];
-    await store.current.saveParentRewards(next);
-    setDefinitions(next);
-  }, [definitions, lifetimeProgress]);
+      ];
+    });
+  }, [change, lifetimeProgress]);
 
-  const removeReward = useCallback(async (id: string) => {
-    const next = definitions.filter((reward) => reward.id !== id);
-    await store.current.saveParentRewards(next);
-    setDefinitions(next);
-  }, [definitions]);
+  const removeReward = useCallback(
+    (id: string) => change((previous) => previous.filter((reward) => reward.id !== id)),
+    [change],
+  );
 
   const markDelivered = useCallback(async (id: string) => {
     if (demoMode) return;
-    const next = definitions.map((reward) => reward.id === id ? { ...reward, deliveredAt: Date.now() } : reward);
-    await store.current.saveParentRewards(next);
-    setDefinitions(next);
-  }, [definitions, demoMode]);
+    await change((previous) => previous.map((reward) => reward.id === id ? { ...reward, deliveredAt: Date.now() } : reward));
+  }, [change, demoMode]);
 
-  const restoreRewards = useCallback(async (restored: ParentReward[]) => {
-    await store.current.saveParentRewards(restored);
-    setDefinitions(restored);
-  }, []);
+  const restoreRewards = useCallback((restored: ParentReward[]) => change(() => restored), [change]);
 
-  const restartAfterHistoryReset = useCallback(async () => {
-    const next = restartOpenRewards(definitions, localDateKey(Date.now()));
-    await store.current.saveParentRewards(next);
-    setDefinitions(next);
-  }, [definitions]);
+  const restartAfterHistoryReset = useCallback(
+    () => change((previous) => restartOpenRewards(previous, localDateKey(Date.now()))),
+    [change],
+  );
 
   const value = useMemo(() => ({ rewards, definitions, nextReward, ready, addReward, removeReward, markDelivered, restoreRewards, restartAfterHistoryReset }), [
     addReward,

@@ -32,6 +32,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
   const [ready, setReady] = useState(false);
   const preferencesRef = useRef(DEFAULT_APP_PREFERENCES);
   const mutationRevisionRef = useRef(0);
+  const loadFailedRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -41,6 +42,9 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
         if (!active || mutationRevisionRef.current !== startingRevision) return;
         preferencesRef.current = loaded;
         setPreferences(loaded);
+      })
+      .catch(() => {
+        loadFailedRef.current = true;
       })
       .finally(() => {
         if (active) setReady(true);
@@ -67,22 +71,31 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
     }
   }, []);
 
+  /** Settings that could not be read at start are read again before one of them is changed. */
+  const recoverLoad = useCallback(async () => {
+    if (!loadFailedRef.current) return;
+    preferencesRef.current = await store.current.loadAppPreferences();
+    loadFailedRef.current = false;
+  }, []);
+
   const setPreference = useCallback(
     async <K extends keyof AppPreferences>(
       key: K,
       value: AppPreferences[K],
     ) => {
+      await recoverLoad();
       await commitPreferences({ ...preferencesRef.current, [key]: value });
     },
-    [commitPreferences],
+    [commitPreferences, recoverLoad],
   );
 
   const completeOnboarding = useCallback(async () => {
+    await recoverLoad();
     await commitPreferences({
       ...preferencesRef.current,
       onboardingCompleted: true,
     });
-  }, [commitPreferences]);
+  }, [commitPreferences, recoverLoad]);
 
   const restorePreferences = useCallback(
     async (restored: AppPreferences) => {

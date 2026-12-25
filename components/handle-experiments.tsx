@@ -5,6 +5,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { useBrush } from "@/contexts/brush-context";
 import { useExtras, useOptionalExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { onHoliday } from "@/lib/bedtime";
@@ -17,13 +18,14 @@ import { addZoneSeconds, motorHours } from "@/lib/handle-zones";
  * itself when the app opens (voce 38) and the motor run time (voce 35).
  */
 export function ExperimentalHandleCard() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, formatNumber } = useI18n();
   const { device } = useBrush();
   const { extras, apply, ready } = useExtras();
   if (!ready) return null;
   const hours = motorHours(device?.motorRuntimeSeconds);
-  const set = (key: "handleZones" | "autoConnect") => (value: boolean) => void apply((previous) => ({ ...previous, [key]: value }));
+  const set = (key: "handleZones" | "autoConnect") => (value: boolean) => runAction(apply((previous) => ({ ...previous, [key]: value })));
   return (
     <View testID="handle-experiments" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("experiments.title")}</Text>

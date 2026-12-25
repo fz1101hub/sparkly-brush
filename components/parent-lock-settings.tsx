@@ -6,6 +6,7 @@ import { VillageButton } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
 import { useParentGate } from "@/contexts/parent-gate-context";
 import { usePreferences } from "@/contexts/preferences-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { biometricsAvailable } from "@/lib/parent-biometrics";
 import { createPin, PIN_PATTERN } from "@/lib/parent-lock";
@@ -15,6 +16,7 @@ import { createPin, PIN_PATTERN } from "@/lib/parent-lock";
  * phone allows it, the fingerprint or Face ID. Saving a PIN also turns the parent gate on.
  */
 export function ParentLockSettings() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { lock, saveLock, unlock } = useParentGate();
@@ -132,7 +134,7 @@ export function ParentLockSettings() {
             accessibilityLabel={t("parentLock.biometrics")}
             value={lock.biometrics}
             disabled={saving}
-            onValueChange={(biometrics) => void saveLock({ ...lock, biometrics })}
+            onValueChange={(biometrics) => runAction(saveLock({ ...lock, biometrics }))}
           />
         </View>
       ) : null}

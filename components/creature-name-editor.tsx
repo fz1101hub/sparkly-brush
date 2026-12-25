@@ -5,12 +5,14 @@ import { DesignText as Text } from "@/components/design-text";
 import { VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import type { BrushlingId } from "@/lib/brushlings";
 import { cleanCreatureName, MAX_NAME_LENGTH } from "@/lib/extras";
 
 /** The child names their own creature (voce 66); an empty name brings back the original one. */
 export function CreatureNameEditor({ id, originalName }: { id: BrushlingId; originalName: string }) {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
@@ -20,12 +22,12 @@ export function CreatureNameEditor({ id, originalName }: { id: BrushlingId; orig
 
   const save = () => {
     const clean = cleanCreatureName(draft);
-    void apply((previous) => {
+    runAction(apply((previous) => {
       const creatureNames = { ...previous.creatureNames };
       if (clean) creatureNames[id] = clean;
       else delete creatureNames[id];
       return { ...previous, creatureNames };
-    }).then(() => setEditing(false));
+    }).then(() => setEditing(false)));
   };
 
   if (!editing) {

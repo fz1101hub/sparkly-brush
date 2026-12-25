@@ -11,6 +11,7 @@ import {
   villageStyles,
 } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { contentLocale } from "@/lib/locale-types";
 import { useVillage } from "@/contexts/village-context";
 import { useColors } from "@/hooks/use-colors";
@@ -20,6 +21,7 @@ type Game = { foods: Food[]; index: number; score: number; answer: FoodGroup | n
 
 /** «Orto dei cibi»: put each food in the right basket. One round costs one energy. */
 export default function GardenScreen() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, locale: appLocale } = useI18n();
   // Educational content in the languages it exists in (voce 71: newer UI languages read English).
@@ -50,7 +52,7 @@ export default function GardenScreen() {
     if (!game) return;
     const index = game.index + 1;
     setGame({ ...game, index, answer: null });
-    if (index >= game.foods.length && game.score > village.state.gardenBest) void village.update({ gardenBest: game.score });
+    if (index >= game.foods.length && game.score > village.state.gardenBest) runAction(village.update({ gardenBest: game.score }));
   };
 
   if (!game) {
@@ -62,7 +64,7 @@ export default function GardenScreen() {
           {village.state.gardenBest ? (
             <Text style={[villageStyles.small, { color: colors.muted }]}>{t("garden.best", { score: village.state.gardenBest })}</Text>
           ) : null}
-          <VillageButton testID="garden-start" icon="play-arrow" label={t("toothNames.startGame")} disabled={starting || !village.ready} onPress={() => void start()} />
+          <VillageButton testID="garden-start" icon="play-arrow" label={t("toothNames.startGame")} disabled={starting || !village.ready} onPress={() => runAction(start())} />
         </VillageCard>
         {blocked ? <NoEnergyNotice /> : null}
         <Text style={[villageStyles.small, { color: colors.muted }]}>{t("quiz.reviewNote")}</Text>

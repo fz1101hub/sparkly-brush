@@ -5,6 +5,7 @@ import { SessionMirror } from "@/components/session-mirror";
 import { useBrush } from "@/contexts/brush-context";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import type { TranslationKey } from "@/lib/i18n";
 import { surfaceAt, type Surface } from "@/lib/session-tips";
 
@@ -23,6 +24,7 @@ function clock(seconds: number): string {
  * own countdown next to the child's, and the mirror (voce 76) when the parent turned it on.
  */
 export function SessionExtras({ ink }: { ink: string }) {
+  const runAction = useAsyncAction();
   const { t } = useI18n();
   const brush = useBrush();
   const { extras, apply, ready } = useExtras();
@@ -56,7 +58,7 @@ export function SessionExtras({ ink }: { ink: string }) {
         accessibilityState={{ checked: extras.brushTogether }}
         aria-checked={extras.brushTogether}
         disabled={!ready}
-        onPress={() => void apply((previous) => ({ ...previous, brushTogether: !previous.brushTogether }))}
+        onPress={() => runAction(apply((previous) => ({ ...previous, brushTogether: !previous.brushTogether })))}
         style={[styles.together, { borderColor: ink }]}
       >
         <Text style={[styles.chipText, { color: ink }]}>

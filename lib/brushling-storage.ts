@@ -22,22 +22,15 @@ function buildProfileStorage(profileId: string) {
   const CUSTOMIZATION_KEY = "sparkly-brush.brushling.customization.v1";
 
   async function loadBrushlingProfile(): Promise<BrushlingProfile> {
-    try {
-      const [storedId, starterChosen] = await Promise.all([
-        AsyncStorage.getItem(SELECTED_BRUSHLING_KEY),
-        AsyncStorage.getItem(STARTER_CHOSEN_KEY),
-      ]);
-
-      return {
-        selectedId: storedId && isBrushlingId(storedId) ? storedId : DEFAULT_BRUSHLING_ID,
-        hasChosenStarter: starterChosen === "true",
-      };
-    } catch {
-      return {
-        selectedId: DEFAULT_BRUSHLING_ID,
-        hasChosenStarter: false,
-      };
-    }
+    // A failed read is an error, not a child who has not chosen yet.
+    const [storedId, starterChosen] = await Promise.all([
+      AsyncStorage.getItem(SELECTED_BRUSHLING_KEY),
+      AsyncStorage.getItem(STARTER_CHOSEN_KEY),
+    ]);
+    return {
+      selectedId: storedId && isBrushlingId(storedId) ? storedId : DEFAULT_BRUSHLING_ID,
+      hasChosenStarter: starterChosen === "true",
+    };
   }
 
   async function saveSelectedBrushling(id: BrushlingId): Promise<void> {
@@ -73,10 +66,9 @@ function buildProfileStorage(profileId: string) {
   }
 
   async function loadCustomizationState(): Promise<CustomizationState> {
+    const raw = await AsyncStorage.getItem(CUSTOMIZATION_KEY);
+    if (!raw) return DEFAULT_CUSTOMIZATION_STATE;
     try {
-      const raw = await AsyncStorage.getItem(CUSTOMIZATION_KEY);
-      if (!raw) return DEFAULT_CUSTOMIZATION_STATE;
-
       const parsed = JSON.parse(raw) as Partial<CustomizationState>;
       const ownedIds = validOwnedIds(parsed.ownedIds);
       const habitat = validEquipped(parsed.equippedHabitatId, ownedIds, "habitat") ?? "bubble-room";

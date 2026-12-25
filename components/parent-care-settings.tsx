@@ -5,6 +5,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { localDateKey } from "@/lib/day-progress";
@@ -32,6 +33,7 @@ export function ParentCareSettings() {
 }
 
 function ParentCareForm() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
@@ -54,15 +56,15 @@ function ParentCareForm() {
     }
     setError(null);
     // The reminder lifecycle schedules the notification from the saved visit.
-    void apply((previous) => ({ ...previous, dentistVisit: { day: clean, noticeDays: notice } })).then(async () => {
+    runAction(apply((previous) => ({ ...previous, dentistVisit: { day: clean, noticeDays: notice } })).then(async () => {
       const allowed = await requestNotifications(t("reminders.channel.normal"));
       setMessage(allowed ? t("dentist.saved") : `${t("dentist.saved")} ${t("reminderSettings.permissionOff")}`);
-    });
+    }));
   };
   const clearVisit = () => {
     setDay("");
     setError(null);
-    void apply((previous) => ({ ...previous, dentistVisit: null })).then(() => setMessage(null));
+    runAction(apply((previous) => ({ ...previous, dentistVisit: null })).then(() => setMessage(null)));
   };
 
   return (
@@ -128,7 +130,7 @@ function ParentCareForm() {
           icon="save"
           label={t("babysitter.noteSave")}
           disabled={!ready}
-          onPress={() => void apply((previous) => ({ ...previous, babysitterNote: note.trim() }))}
+          onPress={() => runAction(apply((previous) => ({ ...previous, babysitterNote: note.trim() })))}
         />
         {extras.babysitterNote && extras.babysitterNote === note.trim() ? (
           <Text accessibilityLiveRegion="polite" style={[styles.text, { color: colors.success }]}>

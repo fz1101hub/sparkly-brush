@@ -7,6 +7,7 @@ import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { localDateKey } from "@/lib/day-progress";
 import { DENTAL_RECORD_KINDS, MAX_DENTAL_NOTE, type DentalRecordKind } from "@/lib/extras";
@@ -26,6 +27,7 @@ function isCalendarDay(value: string): boolean {
  * report for the dentist and in the backup with the child's extras.
  */
 export function DentalBooklet() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t, formatDate } = useI18n();
   const { extras, apply } = useExtras();
@@ -45,7 +47,7 @@ export function DentalBooklet() {
     }
     setError(null);
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    void apply((previous) => ({ ...previous, dentalRecords: [...previous.dentalRecords, { id, kind, day: clean, note: note.trim() }] })).then(() => setNote(""));
+    runAction(apply((previous) => ({ ...previous, dentalRecords: [...previous.dentalRecords, { id, kind, day: clean, note: note.trim() }] })).then(() => setNote("")));
   };
 
   return (
@@ -105,7 +107,7 @@ export function DentalBooklet() {
             testID="booklet-remove"
             accessibilityRole="button"
             accessibilityLabel={t("booklet.remove")}
-            onPress={() => void apply((previous) => ({ ...previous, dentalRecords: previous.dentalRecords.filter((item) => item.id !== record.id) }))}
+            onPress={() => runAction(apply((previous) => ({ ...previous, dentalRecords: previous.dentalRecords.filter((item) => item.id !== record.id) })))}
             style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
           >
             <MaterialIcons accessible={false} name="delete-outline" size={22} color="#B33A55" />

@@ -8,6 +8,7 @@ import { useBrush } from "@/contexts/brush-context";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useFamilyHistories } from "@/hooks/use-family-histories";
@@ -198,6 +199,7 @@ export function MyStatsCard() {
 
 /** The child chooses the goal and its length (voce 19); the parent approves it in the parent area. */
 export function ChildGoalCard() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
@@ -220,7 +222,7 @@ export function ChildGoalCard() {
             testID="child-goal-withdraw"
             secondary
             label={t("goal.withdraw")}
-            onPress={() => void apply((previous) => ({ ...previous, goalProposal: null }))}
+            onPress={() => runAction(apply((previous) => ({ ...previous, goalProposal: null })))}
           />
         </>
       ) : (
@@ -244,7 +246,7 @@ export function ChildGoalCard() {
             testID="child-goal-propose"
             label={t("goal.propose")}
             icon="send"
-            onPress={() => void apply((previous) => ({ ...previous, goalProposal: { goal, target, proposedAt: Date.now() } }))}
+            onPress={() => runAction(apply((previous) => ({ ...previous, goalProposal: { goal, target, proposedAt: Date.now() } })))}
           />
         </>
       )}

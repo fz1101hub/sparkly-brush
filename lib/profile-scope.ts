@@ -20,11 +20,25 @@ export function profileDatabase(name: string, id: string): string {
   return id === PRIMARY_PROFILE_ID ? name : `${id}-${name}`;
 }
 
+const READ_RETRIES_MS = [150, 600];
+
+/** The phone's storage may be busy for a moment at start: a read is tried again before it fails. */
+async function readItem(key: string): Promise<string | null> {
+  for (const wait of READ_RETRIES_MS) {
+    try {
+      return await AsyncStorage.getItem(key);
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+  return AsyncStorage.getItem(key);
+}
+
 // Each instance captures its identity. A delayed write cannot land in a newly selected profile.
 export function createProfileStorage(id: string) {
   const key = (value: string) => profileKey(value, id);
   return {
-    getItem: (name: string) => AsyncStorage.getItem(key(name)),
+    getItem: (name: string) => readItem(key(name)),
     setItem: (name: string, value: string) =>
       AsyncStorage.setItem(key(name), value),
     removeItem: (name: string) => AsyncStorage.removeItem(key(name)),

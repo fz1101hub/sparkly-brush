@@ -7,6 +7,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { VillageButton, VillageCard, VillageScreen, villageStyles } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
+import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import type { TranslationKey } from "@/lib/i18n";
 
@@ -21,6 +22,7 @@ const STEPS: readonly { icon: ComponentProps<typeof MaterialIcons>["name"]; titl
 
 /** «Prepara la visita»: what happens at the dentist, step by step, to take the fear away. Free. */
 export default function DentistVisitScreen() {
+  const runAction = useAsyncAction();
   const colors = useColors();
   const router = useRouter();
   const { t } = useI18n();
@@ -45,7 +47,7 @@ export default function DentistVisitScreen() {
             icon="check"
             label={t("visit.done")}
             onPress={() => {
-              void village.update({ visits: village.state.visits + 1 });
+              runAction(village.update({ visits: village.state.visits + 1 }));
               router.back();
             }}
           />
