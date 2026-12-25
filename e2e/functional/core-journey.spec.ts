@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+/** Always the same morning: in the evening the good-night screen follows the reward and covers the tabs. */
+const MORNING = new Date(2026, 9, 27, 9, 0);
+
 /** History and toothbrush left the tab bar: they open from the Family tab (PR #10 layout). */
 async function openFromFamily(page: Page, target: "family-nav-history" | "family-nav-device") {
   await page.getByTestId("tab-family").click();
@@ -19,8 +22,9 @@ async function completeFirstRun(page: Page) {
 }
 
 test.describe("percorso funzionale web", () => {
-  test.beforeEach(async ({ context }) => {
+  test.beforeEach(async ({ context, page }) => {
     await context.clearCookies();
+    await page.clock.install({ time: MORNING });
   });
 
   test("completa una sessione, mostra la ricompensa e conserva lo storico dopo reload", async ({
@@ -159,7 +163,7 @@ test.describe("percorso funzionale web", () => {
     const legacyCode = `BRUSHLINGS-BACKUP-1:${JSON.stringify({
       format: "brushlings-backup",
       version: 1,
-      createdAt: Date.now(),
+      createdAt: MORNING.getTime(),
       profile: { selectedId: "spriggo", hasChosenStarter: true },
       customization: { ownedIds: ["bubble-room"] },
       preferences: {
@@ -172,7 +176,7 @@ test.describe("percorso funzionale web", () => {
       history: [
         {
           id: "legacy-imported-session",
-          startedAt: Date.now() - 60_000,
+          startedAt: MORNING.getTime() - 60_000,
           durationSeconds: 120,
           targetSeconds: 120,
           completed: true,
