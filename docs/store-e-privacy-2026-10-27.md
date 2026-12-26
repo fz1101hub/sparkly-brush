@@ -1,6 +1,6 @@
 # Testi per gli store e privacy policy — bozze da validare (voce B)
 
-Bozze per App Store e Google Play nelle cinque lingue con contenuti completi. Vanno riviste prima della pubblicazione da chi gestisce l’account sviluppatore (nome del titolare, contatto, paese) e, per la privacy policy, da un consulente: qui sono scritte in modo coerente con il comportamento attuale dell’app, verificato nel codice il 27 ottobre 2026.
+Bozze per App Store e Google Play nelle cinque lingue con contenuti completi. Vanno riviste prima della pubblicazione da chi gestisce l’account sviluppatore (nome del titolare, contatto, paese) e, per la privacy policy, da un consulente: qui sono scritte in modo coerente con il comportamento attuale dell’app, verificato nel codice il 27 ottobre 2026 e aggiornato il 26 dicembre 2026.
 
 Limiti degli store: titolo App Store 30 caratteri, sottotitolo 30; titolo Play 30, descrizione breve 80; descrizione lunga 4.000.
 
@@ -10,13 +10,20 @@ Limiti degli store: titolo App Store 30 caratteri, sottotitolo 30; titolo Play 3
 - I dati (spazzolate, premi, impostazioni, villaggio, libretto dentale, date dei denti, nomi e spazzolate dei grandi di casa) restano sul telefono, in SQLite e nella memoria locale dell’app.
 - Bluetooth: solo per collegarsi al Philips Sonicare for Kids e leggere le sessioni registrate dal manico (`neverForLocation` su Android).
 - Notifiche: solo locali (promemoria, visita dal dentista, riepilogo settimanale); nessun token push.
-- Backup: file creati solo quando il genitore lo chiede o, se lo attiva, ogni settimana nella memoria dell’app e in una cartella che sceglie; escono dal telefono solo tramite il foglio di condivisione o la cartella scelta. Non sono protetti da una password.
+- Backup: file creati solo quando il genitore lo chiede o, se lo attiva, ogni settimana nella memoria dell’app e in una cartella che sceglie; escono dal telefono solo tramite il foglio di condivisione o la cartella scelta. Il genitore può mettere una password al file di famiglia (cifrato sul telefono, AES-GCM); il backup di un solo bambino, i rapporti e i file precedenti restano leggibili da chi li riceve.
+- Password dimenticata: la recuperano solo il codice di recupero o un telefono che ha già aperto il file. Non esiste una chiave nostra: non va promesso il recupero nei testi degli store.
 - Copia automatica del telefono (iCloud, Google): se è attiva nel telefono, comprende anche i dati dell’app; la gestisce il sistema, non l’app.
 - Foto (solo iOS): permesso di sola aggiunta, usato quando si sceglie «Salva immagine» per la cartolina.
-- L’informativa in breve è anche nell’app, nelle otto lingue.
+- L’informativa in breve è anche nell’app, nelle undici lingue.
 - Face ID / impronta: solo per aprire l’area genitori; l’app riceve solo «riuscito» o «non riuscito».
-- Microfono: solo quando il genitore registra il messaggio vocale per il bambino (al massimo 20 secondi); l’audio resta negli extra di quel bambino sul telefono e nei backup che il genitore fa.
+- Microfono: solo quando il genitore registra il messaggio vocale per il bambino (al massimo 20 secondi); l’audio resta negli extra di quel bambino sul telefono e nei backup che il genitore fa. Anche quando un adulto registra una storia (al massimo 40 secondi per pagina): i file restano sul telefono e nel file di famiglia.
 - Fotocamera: solo lo «Specchio» durante la spazzolata, se il genitore lo attiva; mostra l’immagine e basta, non scatta foto, non registra e non salva nulla.
+
+## Da decidere prima della pubblicazione: la cifratura
+
+L’app ora cifra il file di famiglia con algoritmi standard (AES-GCM e scrypt). In `app.config.ts` la dichiarazione per Apple è `ITSAppUsesNonExemptEncryption: false`, cioè «solo cifratura esente». È la risposta usata di solito dalle app che proteggono i dati dell’utente con algoritmi standard, ma è una dichiarazione legale: **chi pubblica deve confermarla** con il questionario di App Store Connect. Google Play chiede una dichiarazione simile sulle norme di esportazione.
+
+Il diario dei fastidi è un’informazione di salute scritta dal genitore: resta sul telefono e l’app non fa diagnosi, ma nei questionari degli store (App Privacy, Sicurezza dei dati, app per la salute) va considerato.
 
 ## Italiano
 
@@ -83,11 +90,11 @@ Limiti degli store: titolo App Store 30 caratteri, sottotitolo 30; titolo Play 3
 **Titolare:** [nome e contatto del titolare da completare]. **Ultimo aggiornamento:** [data].
 
 1. **Quali dati raccogliamo.** Nessuno. L’app non ha account, server, pubblicità né strumenti di analisi. Non riceviamo né conserviamo dati dei bambini o dei genitori.
-2. **Dati sul telefono.** Le spazzolate, i premi, le impostazioni, il villaggio, il libretto dentale, le date dei denti, le note dei genitori e i nomi e le spazzolate degli adulti aggiunti in «I grandi di casa» sono salvati solo sul telefono, nella memoria dell’app. Cancellando l’app o usando «Cancella tutti i dati della famiglia» vengono eliminati.
+2. **Dati sul telefono.** Le spazzolate, i premi, le impostazioni, il villaggio, il libretto dentale, le date dei denti, i fastidi segnati e le domande per il dentista, le note dei genitori e i nomi e le spazzolate degli adulti aggiunti in «I grandi di casa» sono salvati solo sul telefono, nella memoria dell’app. Cancellando l’app o usando «Cancella tutti i dati della famiglia» vengono eliminati.
 3. **Bluetooth.** Serve solo per collegarsi allo spazzolino Philips Sonicare for Kids e leggere le sessioni che il manico registra. Non viene usato per conoscere la posizione.
 4. **Notifiche.** Sono solo locali: promemoria, visita dal dentista e riepilogo settimanale, programmati sul telefono. Non usiamo notifiche push.
-5. **Backup e condivisioni.** I file di backup, i rapporti, i PDF e la cartolina escono dal telefono solo se il genitore li condivide (foglio di condivisione) o se attiva il backup automatico in una cartella che sceglie. I file non sono protetti da una password: chi li riceve può leggerli. Se sul telefono è attiva la copia automatica di iCloud o di Google, anche i dati dell’app ne fanno parte e valgono le regole di quel servizio.
-6. **Microfono e fotocamera.** Il microfono si usa solo quando il genitore registra un messaggio vocale per il bambino: la registrazione resta sul telefono (e nei backup che il genitore crea) e si può cancellare in qualsiasi momento. La fotocamera frontale si usa solo come specchio durante la spazzolata, se il genitore lo attiva: l’immagine non viene scattata, registrata né salvata. Entrambi i permessi vengono chiesti solo al primo uso.
+5. **Backup e condivisioni.** I file di backup, i rapporti, i PDF e la cartolina escono dal telefono solo se il genitore li condivide (foglio di condivisione) o se attiva il backup automatico in una cartella che sceglie. Il file di famiglia può essere protetto con una password scelta dal genitore, che noi non conosciamo e non possiamo recuperare; gli altri file può leggerli chi li riceve. Se sul telefono è attiva la copia automatica di iCloud o di Google, anche i dati dell’app ne fanno parte e valgono le regole di quel servizio.
+6. **Microfono e fotocamera.** Il microfono si usa solo quando un adulto registra un messaggio o una storia per il bambino: la registrazione resta sul telefono (e nei backup che il genitore crea) e si può cancellare in qualsiasi momento. La fotocamera frontale si usa solo come specchio durante la spazzolata, se il genitore lo attiva: l’immagine non viene scattata, registrata né salvata. Entrambi i permessi vengono chiesti solo al primo uso.
 7. **Face ID e impronta.** Servono solo ad aprire l’area genitori; l’app riceve dal sistema solo l’esito della verifica, mai i dati biometrici.
 8. **Bambini.** L’app è pensata per bambini con un adulto: le aree con impostazioni, backup e rapporti possono essere protette con il blocco genitori.
 9. **Contatti.** [indirizzo e-mail del titolare].

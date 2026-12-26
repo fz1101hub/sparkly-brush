@@ -13,7 +13,15 @@ Arrivati con la PR #10 e portati su questo ramo (Expo 57) il 25 ottobre 2026; le
 - Due notifiche locali al giorno per bambino, orari distinti e canale silenzioso, nella lingua della famiglia. Il permesso si chiede solo con un salvataggio esplicito; il riallineamento all'avvio non apre richieste. Il tocco sulla notifica apre il bambino giusto, ma non interrompe una sessione in corso. Il web spiega che servono le app native. L'entitlement push di iOS viene rimosso: non esistono notifiche remote.
 - Dal 26 dicembre 2026 il sabato e la domenica possono avere orari propri. La notifica ha due pulsanti, che aprono l'app: «Tra 10 minuti» programma un nuovo avviso, «Già fatto» segna la spazzolata fatta senza telefono e toglie gli avvisi rimasti; con il blocco genitori attivo chiede prima l'adulto.
 - «I grandi di casa» sono al massimo quattro, della famiglia e non di un bambino (`brushlings.grown-ups.v1`): solo nome e spazzolate, nel backup di famiglia e in «Cancella tutto».
+- «Il quiz di casa» (`brushlings.family-quiz.v1`) e le storie registrate (`brushlings.home-voices.v1`, audio in `documents/storie`) sono della famiglia: entrano nel file di famiglia e in «Cancella tutto».
 - Lo schermo resta acceso solo durante una sessione.
+
+## Password del file e telefono in più
+
+- La password protegge solo il file di famiglia. Una chiave casuale cifra il file; password e codice di recupero aprono quella chiave, e il telefono che crea o apre un file la ricorda (`brushlings.backup-lock.v1`). Cambiare password non rende inutili i file vecchi sul telefono che li conosce.
+- La password vale solo dopo che il genitore ha confermato di aver messo al sicuro il codice. Ogni 60 giorni l'app chiede di provarla; se non la ricorda, la cambia lì.
+- Il file resta chiuso solo se mancano password, codice e ogni telefono che lo conosce. «Cancella tutto» avvisa, perché cancella anche la chiave ricordata.
+- «Unisci a questo telefono» abbina i bambini per nome (si può correggere), aggiunge quello che manca e non toglie nulla; la stessa sessione del manico si riconosce anche con orari un po' diversi.
 
 ## Persistenza e concorrenza
 

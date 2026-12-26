@@ -6,19 +6,23 @@ completamento del 27 ottobre (nuovi tipi di domanda, «ascolta e ripeti», orto,
 perché siano rivisti **prima della pubblicazione**:
 
 - da un **dentista pediatrico** o un ortodontista per i contenuti di salute (quiz, consigli per l’apparecchio, visita);
-- da **madrelingua** per i nomi dei denti e le traduzioni in inglese, tedesco, francese, spagnolo, portoghese (brasiliano), olandese e polacco.
+- da **madrelingua** per i nomi dei denti e le traduzioni in inglese, tedesco, francese, spagnolo, portoghese (brasiliano), olandese, polacco, rumeno, ucraino e arabo.
 
 Il documento è generato dai file sorgente: se si corregge un testo, va corretto lì. Dal 26 dicembre quiz, storie,
 episodi, nomi dei denti, cibi e bolle sono in `lib/learning/content/`, **un file per lingua** (`it.ts`, `en.ts`, `de.ts`,
-`fr.ts`, `es.ts`, `pt.ts`, `nl.ts`, `pl.ts`): a ogni madrelingua basta il suo. Le fonti e la risposta giusta di ogni
+`fr.ts`, `es.ts`, `pt.ts`, `nl.ts`, `pl.ts`, `ro.ts`, `uk.ts`, `ar.ts`): a ogni madrelingua basta il suo. Le fonti e la risposta giusta di ogni
 domanda sono in `lib/learning/quiz-content.ts`. I testi delle schermate sono in `locales/it/` e
-`locales/{en,de,fr,es,pt,nl,pl}.ts` con le stesse chiavi indicate qui.
+`locales/{en,de,fr,es,pt,nl,pl,ro,uk,ar}.ts` con le stesse chiavi indicate qui.
 
 **25 dicembre 2026:** l’audit ha corretto 508 testi nelle otto lingue (grammatica, plurali, frasi che non corrispondevano all’app). Non è una validazione clinica né di madrelingua: portoghese, olandese e polacco vanno rivisti come le altre lingue.
 
 **26 dicembre 2026:** aggiunti 12 domande del quiz, 3 storie, la seconda stagione della storia a puntate, le età di
 eruzione dei denti e la traduzione in portoghese, olandese e polacco di tutti i contenuti educativi, prima in inglese.
 Niente di questo è stato rivisto da un dentista o da un madrelingua: i dubbi già noti sono nella sezione 11.
+
+**26 dicembre 2026, terza serie:** aggiunti rumeno, ucraino e arabo (interfaccia, storie, quiz, nomi dei denti e testi
+nativi) e i testi su fastidi, domande per il dentista e spazzolino manuale: sezione 12. Controllati solo struttura,
+plurali, alfabeto e nomi dei pulsanti; **da validare tutti**.
 
 Legenda della revisione: ☐ da rivedere · ☑ approvato · ✎ da correggere (annotare accanto).
 
@@ -424,7 +428,7 @@ le versioni nelle altre lingue sono in `lib/learning/content/`, con lo stesso id
 - Curiosità mostrata dopo la risposta: Vero! Usano pochissima acqua, perché lassù le gocce galleggiano.
 - Fonte: NASA ed ESA: igiene orale degli astronauti sulla Stazione spaziale internazionale.
 
-## 2. Nomi dei denti in otto lingue
+## 2. Nomi dei denti in undici lingue
 
 Usati nella mappa della bocca (Esplora, Trova il dente, Memory) e letti ad alta voce con la sintesi vocale
 del telefono. I denti da latte sono 20 (senza premolari né denti del giudizio), i permanenti 32.
@@ -446,6 +450,15 @@ del telefono. I denti da latte sono 20 (senza premolari né denti del giudizio),
 | ☐ premolar | pré-molar | kleine kies | przedtrzonowiec |
 | ☐ molar | molar | grote kies | trzonowiec |
 | ☐ wisdom | dente do siso | verstandskies | ząb mądrości |
+
+| Tipo | Română | Українська | العربية |
+| --- | --- | --- | --- |
+| ☐ centralIncisor | incisiv central | центральний різець | القاطع المركزي |
+| ☐ lateralIncisor | incisiv lateral | бічний різець | القاطع الجانبي |
+| ☐ canine | canin | ікло | الناب |
+| ☐ premolar | premolar | премоляр | الضاحك |
+| ☐ molar | molar | моляр | الضرس |
+| ☐ wisdom | măsea de minte | зуб мудрості | ضرس العقل |
 
 Domande per i madrelingua: il termine è quello che un bambino sente dal dentista? (per esempio «muela» o
 «molar» in spagnolo, «Backenzahn» o «Molar» in tedesco). La mappa mostra la bocca vista di fronte: il lato destro
@@ -1030,3 +1043,41 @@ Nomi inventati e parole scelte da chi ha tradotto: un madrelingua dica se suonan
 | Deutsch | «Kapitän Borste», «Klecks», il drago «Schmelz»; «Spucke» o «Speichel»; «Raspelzunge» |
 | Français | «capitaine Poil-de-Brosse», «Grumeau», il drago «Émail» |
 | Español | «capitán Cepillo», «Grumo», «¡Hace crunch!» |
+
+## 12. Terza serie di funzioni (26 dicembre 2026)
+
+### Diario dei fastidi (dentista o pediatra)
+
+L’elenco delle cose da segnare e, soprattutto, l’avviso su quando chiamare subito.
+
+- ☐ `discomfort.text`: Mal di denti, afte, gengive che sanguinano: segna il giorno e ritrovi tutto nel rapporto per il dentista.
+- ☐ `discomfort.note`: È un promemoria, non una diagnosi. Se il dolore è forte o dura, se c’è gonfiore o febbre, o dopo un colpo ai denti, chiama subito il dentista o il pediatra.
+- ☐ `discomfort.kind.toothache`: Mal di denti
+- ☐ `discomfort.kind.ulcer`: Afta in bocca
+- ☐ `discomfort.kind.gums`: Gengive che sanguinano
+- ☐ `discomfort.kind.sensitive`: Fastidio con caldo o freddo
+- ☐ `discomfort.kind.knock`: Colpo ai denti
+- ☐ `discomfort.kind.other`: Altro
+
+### Domande per il dentista
+
+- ☐ `questions.text`: Scrivile quando ti vengono in mente: il giorno della visita le ritrovi qui e nel rapporto.
+- ☐ `questions.placeholder`: Per esempio: servono le sigillature?
+
+### Spazzolino manuale: ogni quanto cambiarlo
+
+- ☐ `manualBrush.text`: Anche lo spazzolino senza motore si cambia circa ogni 3 mesi, o prima se le setole si aprono. Segna il giorno e l’app te lo ricorda.
+- ☐ `manualBrush.overdue`: Sono passati 3 mesi: è ora di uno spazzolino nuovo.
+- ☐ `manualBrush.home`: È ora di uno spazzolino nuovo: dillo a un grande
+
+### Rumeno, ucraino e arabo: dubbi già noti
+
+| Lingua | Da controllare |
+| --- | --- |
+| Română | «Căpitanul Periuț», «Cocoloș», «Bunica Balenă», il drago «Smalț»; «Microbul-șef» per il boss; i termini dell’apparecchio («bracketuri», «gutiere», «expandor»); «Zâna Dinților» per la Tooth Fairy; «mâner» per il manico |
+| Українська | «капітан Щетинка», «Липчик», «Бабуся Китиха», «Емалик», «докторка Дентіна»; «апарат» e «брекети» per l’apparecchio; «насадка» per la testina; frasi senza genere al posto del passato («ти зробив/зробила») |
+| العربية | «القبطان شعيرة», «كتلول», «الجدة حوتة», «مينا», «كراميلو», «الدكتورة دنتينا»; al bambino si parla al maschile singolare, come uso comune: va bene anche per le bambine?; «العرين» per la tana; «سن» al femminile; poche vocali brevi: la voce del telefono legge bene? |
+
+In arabo va anche guardata l’app intera su un telefono: righe, frecce e fogli stampati sono specchiati, mentre la mappa
+dei denti, gli orari, i codici e i disegni restano da sinistra a destra. Le cifre sono 0-9 e il calendario è gregoriano.
+Il fine settimana dei promemoria resta sabato e domenica.

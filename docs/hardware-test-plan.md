@@ -68,6 +68,15 @@ Da eseguire con lo stesso report, una riga per piattaforma. Le funzioni marcate 
 | Pulsanti della notifica | Da eseguire | Da eseguire | Tenendo premuta (iOS) o allargando (Android) la notifica compaiono «Tra 10 minuti» e «Già fatto»; il primo fa arrivare un nuovo avviso dopo 10 minuti anche ad app chiusa, il secondo toglie i promemoria rimasti per quella spazzolata; provare anche con l’app chiusa del tutto e con il blocco genitori attivo |
 | Promemoria del fine settimana | Da eseguire | Da eseguire | Con orari diversi, venerdì sera arriva l’orario normale e sabato mattina quello del fine settimana |
 | Passa al telefono nuovo | Da eseguire | Da eseguire | Seguendo la guida su due telefoni veri (anche da iPhone ad Android e viceversa) arrivano bambini, grandi, spazzolate e premi; l’app si riavvia da sola e il manico si riabbina |
+| Unire due telefoni | Da eseguire | Da eseguire | Su due telefoni con lo stesso bambino e spazzolate diverse, «Unisci a questo telefono» aggiunge quelle mancanti; la stessa sessione del manico letta da entrambi conta una volta; creatura, premi e impostazioni non cambiano |
+| Password sul file: tempo | Da eseguire | Da eseguire | Mettere e provare la password richiede pochi secondi anche su un telefono vecchio, con la percentuale che avanza e l’app che risponde; annotare modello e secondi |
+| Password dimenticata | Da eseguire | Da eseguire | Il file si apre senza password sul telefono che l’ha creato, con il codice di recupero su un altro telefono, e con una password nuova messa dal primo; con password e codice sbagliati resta chiuso e i dati del telefono non cambiano |
+| Foglio con il codice di recupero | Da eseguire | Da eseguire | «Stampa» apre la stampa del telefono e il codice si legge bene; «Condividi» manda solo il codice, non il file |
+| Storie con la vostra voce | Da eseguire | Da eseguire | Il microfono viene chiesto solo premendo «registra»; ogni pezzo si ferma a 40 secondi, si riascolta e si rifà; il bambino sceglie la voce nella biblioteca; dopo il ripristino del file di famiglia su un altro telefono le voci ci sono |
+| Calendario e orologio | Da eseguire | Da eseguire | Si scelgono data e ora toccando, anche con caratteri ingranditi e con VoiceOver o TalkBack |
+| Spazzolino manuale | Da eseguire | Da eseguire | Con la data di 3 mesi prima l’avviso compare nelle impostazioni e sulla Home |
+| Arabo da destra a sinistra | Da eseguire | Da eseguire | Con il telefono in arabo e con il telefono in italiano e l’app in arabo: righe, frecce, barra e finestre (calendario, orologio, premio) sono specchiate, la mappa dei denti no; tornando all’italiano tutto torna a sinistra senza riavviare; lettere unite e leggibili |
+| Rumeno e ucraino | Da eseguire | Da eseguire | Nessuna lettera di carattere diverso nei titoli; la voce del telefono legge storie e nomi dei denti, oppure tace se non è installata |
 
 ## Procedura dettagliata
 

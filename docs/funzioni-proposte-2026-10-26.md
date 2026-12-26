@@ -85,6 +85,25 @@ Dopo l'unione in `main`, la famiglia ha chiesto di sviluppare tutto il possibile
 
 Lasciati fuori di proposito: widget per iPhone, Apple Salute e app per orologio (servono un Mac e un account Apple); altri spazzolini e due manici insieme (servono i manici da provare).
 
+## Terza serie di proposte (26 dicembre 2026)
+
+Dieci proposte, sviluppate tutte su richiesta della famiglia, con una condizione in più: dimenticare la password non deve far perdere i dati.
+
+| # | Proposta | Stato |
+|---:|---|---|
+| 1 | Date e orari da toccare | ☑ Calendario e orologio al posto della tastiera per visite, denti, vacanze, promemoria e libretto. |
+| 2 | Unire due telefoni | ☑ Aprendo un file di famiglia si sceglie «Unisci a questo telefono» o «Sostituisci con il file». Unendo si aggiungono spazzolate, denti e note mancanti; la stessa spazzolata vista da due telefoni conta una volta. Impostazioni, creatura e premi restano quelli del telefono. |
+| 3 | Password sul file di famiglia | ☑ Il file si cifra (AES-GCM, chiave ricavata con scrypt). **Se la password si dimentica:** il telefono che l'ha creata apre i file da solo; un codice di recupero da stampare apre gli stessi file; ogni 60 giorni l'app chiede di provare la password; da un telefono che conosce il file se ne può mettere una nuova. I dati nel telefono non dipendono mai dalla password. Il file resta chiuso solo se mancano insieme password, codice e ogni telefono che l'ha già aperto. |
+| 4 | Diario dei fastidi | ☑ Mal di denti, afte, gengive, caldo e freddo, colpi: giorno e nota, nel rapporto per il dentista. Con l'avviso su quando chiamare subito. |
+| 5 | Domande per il dentista | ☑ Elenco da spuntare, mostrato vicino alla visita e nel rapporto. |
+| 6 | Cambio dello spazzolino manuale | ☑ Avviso dopo 3 mesi, anche sulla Home. |
+| 7 | Storie con la vostra voce | ☑ Ogni storia si registra a pezzi (fino a 40 secondi l'uno) e il bambino sceglie la voce. Le registrazioni restano sul telefono e nel file di famiglia. |
+| 8 | Quiz di casa | ☑ La famiglia scrive le sue domande; un giro a parte nel quiz, senza energia né carte. |
+| 9 | Cerca nelle impostazioni | ☑ Trova la voce anche con un sinonimo o senza accenti e porta al punto giusto. |
+| 10 | Altre lingue | ☑ Rumeno, ucraino e arabo, con i plurali di ciascuna; l'arabo si legge da destra a sinistra. Traduzioni da far rileggere a un madrelingua. |
+
+Il backup di un solo bambino, i rapporti e i file fatti prima di mettere la password restano leggibili da chi li riceve: l'app lo dice.
+
 ## Durante i due minuti
 
 | # | Funzione | Descrizione | Impegno | Note |
