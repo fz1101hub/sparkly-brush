@@ -1,8 +1,7 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
 import type { BrushSession } from "@/lib/brush-types";
 import { localDateKey } from "@/lib/day-progress";
 import { MAX_PROFILE_NAME_LENGTH } from "@/lib/family-profiles";
+import { createFamilyRecord } from "@/lib/family-record";
 import { forgivingStreak } from "@/lib/forgiving-streak";
 import { challengeOfWeek, type ChallengeId } from "@/lib/weekly";
 
@@ -138,30 +137,6 @@ export function mergeGrownUps(current: GrownUps, restored: GrownUps): GrownUps {
   });
 }
 
-let writes: Promise<unknown> = Promise.resolve();
-
-async function read(): Promise<GrownUps> {
-  const raw = await AsyncStorage.getItem(GROWN_UPS_KEY);
-  if (!raw) return NO_GROWN_UPS;
-  try {
-    return normalizeGrownUps(JSON.parse(raw));
-  } catch {
-    return NO_GROWN_UPS;
-  }
-}
-
-/** After any change still being saved, for example by the screens of the child just left. */
-export function loadGrownUps(): Promise<GrownUps> {
-  return writes.catch(() => undefined).then(read);
-}
-
-/** One change at a time, on what is saved now. */
-export function changeGrownUps(change: (previous: GrownUps) => GrownUps): Promise<GrownUps> {
-  const operation = writes.catch(() => undefined).then(async () => {
-    const next = normalizeGrownUps(change(await read()));
-    await AsyncStorage.setItem(GROWN_UPS_KEY, JSON.stringify(next));
-    return next;
-  });
-  writes = operation;
-  return operation;
-}
+const record = createFamilyRecord(GROWN_UPS_KEY, normalizeGrownUps);
+export const loadGrownUps = record.load;
+export const changeGrownUps = record.change;

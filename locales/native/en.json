@@ -3,7 +3,7 @@
     "CFBundleDisplayName": "Sparkly Brush",
     "NSBluetoothAlwaysUsageDescription": "Sparkly Brush uses Bluetooth to connect to your Philips Sonicare for Kids toothbrush and record brushing sessions.",
     "NSFaceIDUsageDescription": "Sparkly Brush uses Face ID only to open the parents’ area.",
-    "NSMicrophoneUsageDescription": "Sparkly Brush uses the microphone only when you record a message for your child.",
+    "NSMicrophoneUsageDescription": "Sparkly Brush uses the microphone only when you record a message or a story for your child.",
     "NSCameraUsageDescription": "Sparkly Brush uses the front camera only as a mirror while brushing: it takes no photos and records nothing.",
     "NSPhotoLibraryAddUsageDescription": "Sparkly Brush saves the postcard to your photos only when you choose “Save Image”."
   },

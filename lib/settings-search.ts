@@ -58,6 +58,8 @@ export const SETTINGS_INDEX: readonly SettingsEntry[] = [
   { id: "rewards", title: "family.parent.rewardsTitle", words: "find.words.rewards", route: "/(tabs)/parent" },
   { id: "braces", title: "braces.title", words: "find.words.braces", route: "/(tabs)/braces" },
   { id: "grownUps", title: "grownUps.title", words: "find.words.grownUps", route: "/(tabs)/grown-ups" },
+  { id: "familyQuiz", title: "familyQuiz.title", words: "find.words.familyQuiz", route: "/(tabs)/family-quiz" },
+  { id: "homeVoices", title: "homeVoices.title", words: "find.words.homeVoices", route: "/(tabs)/home-voices" },
   { id: "newPhone", title: "newPhone.title", words: "find.words.newPhone", route: "/(tabs)/new-phone" },
   { id: "babysitter", title: "babysitter.open", words: "find.words.babysitter", route: "/(tabs)/babysitter" },
 ];

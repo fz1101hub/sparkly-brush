@@ -161,7 +161,7 @@ const config: ExpoConfig = {
       // English fallback; `locales` provides the translated InfoPlist.strings.
       "expo-audio",
       {
-        microphonePermission: "Sparkly Brush uses the microphone only when you record a message for your child.",
+        microphonePermission: "Sparkly Brush uses the microphone only when you record a message or a story for your child.",
         recordAudioAndroid: true,
         enableBackgroundRecording: false,
         enableBackgroundPlayback: false,
@@ -173,7 +173,7 @@ const config: ExpoConfig = {
       "expo-camera",
       {
         cameraPermission: "Sparkly Brush uses the front camera only as a mirror while brushing: it takes no photos and records nothing.",
-        microphonePermission: "Sparkly Brush uses the microphone only when you record a message for your child.",
+        microphonePermission: "Sparkly Brush uses the microphone only when you record a message or a story for your child.",
         recordAudioAndroid: false,
         barcodeScannerEnabled: false,
       },

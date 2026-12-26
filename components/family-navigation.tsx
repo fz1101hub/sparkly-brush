@@ -21,6 +21,8 @@ export function FamilyNavigation() {
     { title: t("booklet.open"), icon: "menu-book", route: "/(tabs)/dental-booklet", testID: "family-nav-booklet" },
     { title: t("together.siblings.title"), icon: "groups", route: "/(tabs)/siblings", testID: "family-nav-siblings" },
     { title: t("grownUps.title"), icon: "person", route: "/(tabs)/grown-ups", testID: "family-nav-grown-ups" },
+    { title: t("familyQuiz.title"), icon: "quiz", route: "/(tabs)/family-quiz", testID: "family-nav-quiz" },
+    { title: t("homeVoices.title"), icon: "record-voice-over", route: "/(tabs)/home-voices", testID: "family-nav-voices" },
     { title: t("newPhone.title"), icon: "phonelink-setup", route: "/(tabs)/new-phone", testID: "family-nav-new-phone" },
   ] as const;
   return (

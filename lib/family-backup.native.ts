@@ -19,6 +19,7 @@ import { createBackupManifest, parseBackupManifest, type BrushlingsBackupManifes
 import { getBracesStorage } from "@/lib/braces";
 import { getBrushStorage } from "./brush-storage.native";
 import { getBrushlingStorage } from "@/lib/brushling-storage";
+import { addReadings, deleteHomeVoiceFiles, saveReadings } from "./home-voice-files.native";
 import { clearLeftoverFiles } from "./leftover-files.native";
 import { getExtrasStorage } from "@/lib/extras";
 import {
@@ -35,6 +36,7 @@ import {
 import { localDateKey } from "@/lib/day-progress";
 import { joinGrownUps, mergeExtras, mergePlanProblem, mergeVillage, type MergePlan } from "@/lib/family-merge";
 import { loadFamilyProfiles, saveFamilyProfiles } from "@/lib/family-profiles";
+import { familyQuizRecord, joinFamilyQuiz } from "@/lib/family-quiz";
 import { changeGrownUps, loadGrownUps, mergeGrownUps } from "@/lib/grown-ups";
 import { runRestoreOperation } from "@/lib/history-operation";
 import { getParentRewardsStorage } from "@/lib/parent-rewards";
@@ -93,7 +95,16 @@ export async function buildFamilyBackup(defaultName: string): Promise<FamilyBack
       if (file.exists) file.delete();
     }
   }
-  return { format: FAMILY_BACKUP_FORMAT, version: 1, createdAt: Date.now(), profiles: family.profiles, children, grownUps: await loadGrownUps() };
+  return {
+    format: FAMILY_BACKUP_FORMAT,
+    version: 1,
+    createdAt: Date.now(),
+    profiles: family.profiles,
+    children,
+    grownUps: await loadGrownUps(),
+    familyQuiz: await familyQuizRecord.load(),
+    homeVoices: await saveReadings(),
+  };
 }
 
 /** As it leaves the phone: closed with the family's password, when there is one. */
@@ -221,6 +232,7 @@ export async function restoreFamilyBackup(backup: FamilyBackupFile, defaultName:
       }
       const { grownUps } = backup;
       if (grownUps) await changeGrownUps((current) => mergeGrownUps(current, grownUps));
+      await addFamilyContents(backup);
       return restored;
     });
   } finally {
@@ -229,6 +241,12 @@ export async function restoreFamilyBackup(backup: FamilyBackupFile, defaultName:
       if (copy.exists) copy.delete();
     }
   }
+}
+
+/** What the parents made for everyone; adding it twice changes nothing. */
+async function addFamilyContents({ familyQuiz, homeVoices }: FamilyBackupFile): Promise<void> {
+  if (familyQuiz) await familyQuizRecord.change((current) => joinFamilyQuiz(current, familyQuiz));
+  if (homeVoices) await addReadings(homeVoices);
 }
 
 /** What the merge did for one child; `added`: null for a child who was not on this phone. */
@@ -270,6 +288,7 @@ export async function mergeFamilyBackup(backup: FamilyBackupFile, plan: MergePla
       }
       const { grownUps } = backup;
       if (grownUps) await changeGrownUps((current) => joinGrownUps(current, grownUps));
+      await addFamilyContents(backup);
       return done;
     });
   } finally {
@@ -370,6 +389,7 @@ export async function shareAutoBackup(uri: string, dialogTitle: string): Promise
 export async function deleteFamilyFiles(): Promise<void> {
   const folder = autoBackupFolder();
   if (folder.exists) folder.delete();
+  deleteHomeVoiceFiles();
   clearLeftoverFiles(true);
 }
 

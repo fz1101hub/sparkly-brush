@@ -1,41 +1,67 @@
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { BrushlingAvatar } from "@/components/brushling-avatar";
 import { DesignText as Text } from "@/components/design-text";
-import { VillageButton, VillageCard, VillageScreen, villageStyles } from "@/components/village-ui";
+import { ChoiceChips, VillageButton, VillageCard, VillageScreen, villageStyles } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useVillage } from "@/contexts/village-context";
 import { useColors } from "@/hooks/use-colors";
+import { useFamilyRecord } from "@/hooks/use-family-record";
 import { BRUSHLINGS } from "@/lib/brushlings";
+import { homeVoicesAvailable, homeVoiceUri } from "@/lib/home-voice-files";
+import { homeVoicesRecord, readingsOf } from "@/lib/home-voices";
 import { SPEECH_LANGUAGE } from "@/lib/learning/tooth-names";
 import { STORIES, type Story } from "@/lib/learning/stories";
 import { speak, stopSpeaking } from "@/lib/speech";
+import { playVoiceFile, stopVoiceMessage } from "@/lib/voice-playback";
 
-/** «Biblioteca delle storie»: short stories read aloud; free, also at bedtime. */
+function silence(): void {
+  stopSpeaking();
+  stopVoiceMessage();
+}
+
+/**
+ * «Biblioteca delle storie»: short stories read aloud, by the phone or by a voice from
+ * home; free, also at bedtime.
+ */
 export default function LibraryScreen() {
   const runAction = useAsyncAction();
+  const router = useRouter();
   const colors = useColors();
   const { t, locale } = useI18n();
   const village = useVillage();
   const [story, setStory] = useState<Story | null>(null);
   const [page, setPage] = useState(0);
+  const voices = useFamilyRecord(homeVoicesRecord);
+  /** Who reads: a reading of the family, or null for the phone's voice. */
+  const [readerId, setReaderId] = useState<string | null>(null);
 
   const open = (next: Story) => {
     setStory(next);
+    // A voice from home comes first: it is why it was recorded.
+    setReaderId(readingsOf(voices, next.id)[0]?.id ?? null);
     setPage(0);
   };
   // Tabs stay mounted: leaving the library, the story stops being read.
-  useFocusEffect(useCallback(() => stopSpeaking, []));
+  useFocusEffect(useCallback(() => silence, []));
   const close = () => {
-    stopSpeaking();
+    silence();
     setStory(null);
   };
 
   if (story) {
     const text = story.text[locale];
+    const readings = readingsOf(voices, story.id);
+    const reading = readings.find((item) => item.id === readerId);
+    const listen = () => {
+      silence();
+      const recorded = reading?.pages[page];
+      if (recorded) runAction(playVoiceFile(homeVoiceUri(recorded)));
+      else speak(text.pages[page], SPEECH_LANGUAGE[locale]);
+    };
     const last = page === text.pages.length - 1;
     const hero = BRUSHLINGS.find((creature) => creature.id === story.hero);
     return (
@@ -46,12 +72,30 @@ export default function LibraryScreen() {
             {t("library.page", { current: page + 1, total: text.pages.length })}
           </Text>
           <Text testID="library-page" style={[styles.page, { color: colors.foreground }]}>{text.pages[page]}</Text>
-          <VillageButton secondary icon="volume-up" label={t("quiz.listen")} onPress={() => speak(text.pages[page], SPEECH_LANGUAGE[locale])} />
+          <VillageButton secondary icon="volume-up" label={t("quiz.listen")} onPress={listen} />
+          {readings.length ? (
+            <>
+              <Text style={[villageStyles.small, { color: colors.muted }]}>{t("homeVoices.voice")}</Text>
+              <ChoiceChips<string>
+                label={t("homeVoices.voice")}
+                testIDPrefix="library-voice"
+                value={reading?.id ?? "phone"}
+                onChange={(value) => {
+                  silence();
+                  setReaderId(value === "phone" ? null : value);
+                }}
+                options={[...readings.map((item) => ({ value: item.id, label: item.reader })), { value: "phone", label: t("homeVoices.phone") }]}
+              />
+            </>
+          ) : null}
         </VillageCard>
         <View style={villageStyles.row}>
           {page > 0 ? (
             <View style={styles.action}>
-              <VillageButton secondary icon="arrow-back" label={t("visit.previous")} onPress={() => setPage(page - 1)} />
+              <VillageButton secondary icon="arrow-back" label={t("visit.previous")} onPress={() => {
+                silence();
+                setPage(page - 1);
+              }} />
             </View>
           ) : null}
           <View style={styles.action}>
@@ -73,7 +117,7 @@ export default function LibraryScreen() {
                 icon="arrow-forward"
                 label={t("quiz.next")}
                 onPress={() => {
-                  stopSpeaking();
+                  silence();
                   setPage(page + 1);
                 }}
               />
@@ -89,6 +133,7 @@ export default function LibraryScreen() {
       <Text style={[villageStyles.body, { color: colors.foreground }]}>{t("library.intro")}</Text>
       {STORIES.map((item) => {
         const hero = BRUSHLINGS.find((creature) => creature.id === item.hero);
+        const readers = readingsOf(voices, item.id).map((reading) => reading.reader);
         const read = village.state.storiesRead.includes(item.id);
         return (
           <VillageCard key={item.id}>
@@ -96,6 +141,7 @@ export default function LibraryScreen() {
               {hero ? <BrushlingAvatar creature={hero} size={64} framed={false} /> : null}
               <View style={styles.copy}>
                 <Text accessibilityRole="header" style={[villageStyles.title, { color: colors.foreground }]}>{item.text[locale].title}</Text>
+                {readers.length ? <Text testID={`library-voices-${item.id}`} style={[villageStyles.small, { color: colors.foreground }]}>{t("homeVoices.readBy", { names: readers.join(", ") })}</Text> : null}
                 {read ? <Text style={[villageStyles.small, { color: colors.muted }]}>{t("library.read")}</Text> : null}
               </View>
             </View>
@@ -103,6 +149,7 @@ export default function LibraryScreen() {
           </VillageCard>
         );
       })}
+      {homeVoicesAvailable ? <VillageButton testID="library-record" secondary icon="record-voice-over" label={t("homeVoices.record")} onPress={() => router.push("/(tabs)/home-voices")} /> : null}
     </VillageScreen>
   );
 }

@@ -68,6 +68,8 @@ export function FamilyFilePreview({ backup, lock, disabled, replaceOnly = false,
           • {t("familyBackup.child", { name: person.name, count: backup.grownUps?.sessions.filter((session) => session.person === person.id).length ?? 0 })}
         </Text>
       ))}
+      {backup.familyQuiz?.questions.length ? <Text style={text}>• {t("familyQuiz.inBackup", { count: backup.familyQuiz.questions.length })}</Text> : null}
+      {backup.homeVoices?.length ? <Text style={text}>• {t("homeVoices.inBackup", { count: backup.homeVoices.length })}</Text> : null}
       {replaceOnly ? null : (
         <>
           <Text style={[styles.label, { color: colors.foreground }]}>{t("merge.choose")}</Text>

@@ -38,6 +38,8 @@ const ADDITIONAL_ROUTES = [
   { name: "dental-booklet", path: "/dental-booklet", title: "Libretto dentale" },
   { name: "siblings", path: "/siblings", title: "Tutti insieme" },
   { name: "grown-ups", path: "/grown-ups", title: "I grandi di casa" },
+  { name: "family-quiz", path: "/family-quiz", title: "Il quiz di casa" },
+  { name: "home-voices", path: "/home-voices", title: "Storie con la vostra voce" },
   { name: "new-phone", path: "/new-phone", title: "Passa al telefono nuovo" },
   { name: "not-found", path: "/collegamento-inesistente", title: "Pagina non trovata" },
 ] as const;
