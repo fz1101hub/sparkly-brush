@@ -1,5 +1,6 @@
 import type { CollectibleItemId } from "@/lib/game-inventory";
-import type { ContentLocale } from "@/lib/locale-types";
+import { contentText } from "@/lib/learning/content";
+import type { SupportedLocale } from "@/lib/locale-types";
 
 /**
  * «Laboratorio delle bolle»: the collectibles found by brushing are the materials. Owning enough
@@ -11,46 +12,47 @@ export type BubbleRecipe = {
   picture: string;
   color: string;
   needs: Partial<Record<CollectibleItemId, number>>;
-  name: Record<ContentLocale, string>;
+  name: Record<SupportedLocale, string>;
 };
 
-export const BUBBLE_RECIPES: readonly BubbleRecipe[] = [
+const RECIPES = [
   {
     id: "rainbow",
     picture: "🌈",
     color: "#F9D7F0",
     needs: { "bubble-pearl": 1, "smile-star": 1 },
-    name: { it: "Bolla arcobaleno", en: "Rainbow bubble", de: "Regenbogenblase", fr: "Bulle arc-en-ciel", es: "Burbuja arcoíris" },
   },
   {
     id: "forest",
     picture: "🌿",
     color: "#D5F2D9",
     needs: { "fresh-leaf": 2, "bubble-pearl": 1 },
-    name: { it: "Bolla del bosco", en: "Forest bubble", de: "Waldblase", fr: "Bulle de la forêt", es: "Burbuja del bosque" },
   },
   {
     id: "spark",
     picture: "⚡",
     color: "#FFF1B8",
     needs: { "spark-crystal": 2, "bubble-pearl": 1 },
-    name: { it: "Bolla scintilla", en: "Spark bubble", de: "Funkenblase", fr: "Bulle étincelle", es: "Burbuja chispa" },
   },
   {
     id: "moon",
     picture: "🌙",
     color: "#DCD6FF",
     needs: { "moon-shard": 2, "spark-crystal": 1 },
-    name: { it: "Bolla di luna", en: "Moon bubble", de: "Mondblase", fr: "Bulle de lune", es: "Burbuja de luna" },
   },
   {
     id: "smile",
     picture: "😁",
     color: "#FFE0B8",
     needs: { "bubble-pearl": 2, "fresh-leaf": 2, "spark-crystal": 2, "moon-shard": 2, "smile-star": 2 },
-    name: { it: "Super bolla del sorriso", en: "Super smile bubble", de: "Super-Lächelblase", fr: "Super bulle du sourire", es: "Súper burbuja de la sonrisa" },
   },
-];
+] as const satisfies readonly Omit<BubbleRecipe, "name">[];
+export type BubbleId = (typeof RECIPES)[number]["id"];
+
+export const BUBBLE_RECIPES: readonly BubbleRecipe[] = RECIPES.map((recipe) => ({
+  ...recipe,
+  name: contentText((pack) => pack.bubbles[recipe.id]),
+}));
 
 /** What is still missing for a recipe, given the collectibles found so far. */
 export function missingMaterials(

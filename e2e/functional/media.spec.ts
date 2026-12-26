@@ -46,7 +46,7 @@ test.describe("messaggio vocale e specchio (lotto 10)", () => {
     test.setTimeout(120_000);
     await page.clock.install({ time: new Date(2026, 9, 27, 7, 30) });
     await completeFirstRun(page);
-    await page.goto("/settings");
+    await page.goto("/settings?group=brushing");
     await expect(page.getByTestId("media-settings")).toContainText("Un messaggio per");
     await expect(page.getByTestId("voice-app-only")).toBeVisible();
     await expect(page.getByTestId("mirror-setting").locator("input")).toBeDisabled();
@@ -72,20 +72,20 @@ test.describe("messaggio vocale e specchio (lotto 10)", () => {
       .not.toBeNull();
     await page.getByTestId("session-reward-dismiss").click();
 
-    await page.goto("/settings");
+    await page.goto("/settings?group=brushing");
     await expect(page.getByTestId("voice-message-heard")).toContainText("l’ha ascoltato il");
     // Heard once: the next reward has no message, unless the parent wants it every time.
     await brushOnce(page);
     await expect(page.getByTestId("reward-voice-message")).toHaveCount(0);
     await page.getByTestId("session-reward-dismiss").click();
-    await page.goto("/settings");
+    await page.goto("/settings?group=brushing");
     await page.getByTestId("voice-repeat").click();
     await expect(page.getByTestId("voice-repeat").locator("input")).toBeChecked();
     await brushOnce(page);
     await expect(page.getByTestId("reward-voice-message")).toBeVisible();
     await page.getByTestId("session-reward-dismiss").click();
 
-    await page.goto("/settings");
+    await page.goto("/settings?group=brushing");
     page.once("dialog", (dialog) => void dialog.accept());
     await page.getByTestId("voice-delete").click();
     await expect(page.getByTestId("voice-message-saved")).toHaveCount(0);

@@ -5,8 +5,10 @@ import { SessionCompanion } from "@/components/session-companion";
 import { SessionMirror } from "@/components/session-mirror";
 import { useBrush } from "@/contexts/brush-context";
 import { useExtras } from "@/contexts/extras-context";
+import { useGrownUps } from "@/contexts/grown-ups-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
+import { companionOf } from "@/lib/grown-ups";
 import type { TranslationKey } from "@/lib/i18n";
 import { surfaceAt, type Surface } from "@/lib/session-tips";
 
@@ -30,6 +32,7 @@ export function SessionExtras({ ink, paper }: { ink: string; paper: string }) {
   const { t } = useI18n();
   const brush = useBrush();
   const { extras, apply, ready } = useExtras();
+  const person = companionOf(useGrownUps().data);
   if (!brush.isActive) return null;
   const current = surfaceAt(brush.activeElapsed, brush.activeTarget);
   const label = t(`surface.${current}` as TranslationKey);
@@ -65,7 +68,9 @@ export function SessionExtras({ ink, paper }: { ink: string; paper: string }) {
       >
         <Text style={[styles.chipText, { color: ink }]}>
           {extras.brushTogether
-            ? t("together.parent", { time: clock(brush.activeTarget - brush.activeElapsed) })
+            ? person
+              ? t("together.person", { name: person.name, time: clock(brush.activeTarget - brush.activeElapsed) })
+              : t("together.parent", { time: clock(brush.activeTarget - brush.activeElapsed) })
             : t("together.toggle")}
         </Text>
       </Pressable>}

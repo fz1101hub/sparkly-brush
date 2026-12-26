@@ -16,6 +16,11 @@ export function parseLocalDateKey(key: string): Date {
   return new Date(year, month - 1, day);
 }
 
+/** A real day of the calendar written as YYYY-MM-DD (2026-02-30 is not one). */
+export function isCalendarDay(key: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(key) && localDateKey(parseLocalDateKey(key).getTime()) === key;
+}
+
 export function startOfLocalDay(timestamp: number): Date {
   return parseLocalDateKey(localDateKey(timestamp));
 }

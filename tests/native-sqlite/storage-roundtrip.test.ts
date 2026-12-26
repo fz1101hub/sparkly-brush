@@ -260,6 +260,9 @@ describe("native storage on real SQLite", () => {
       quiet: true,
       lastCall: false,
       lastCallTime: "21:00",
+      weekend: false,
+      weekendMorning: "09:00",
+      weekendEvening: "20:30",
     });
     target.completeBackup.discardCompleteBackupPreview(preview!);
   });

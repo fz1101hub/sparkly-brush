@@ -26,7 +26,7 @@ test.describe("screenshot per gli store", () => {
     test(`schermate principali in ${language.id}`, async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 9, 27, 8, 0));
       await completeFirstRun(page);
-      await page.goto("/settings");
+      await page.goto("/settings?group=app");
       await page.getByRole("radio", { name: language.label }).click();
       await page.goto("/");
       await expect(page.getByTestId("today-screen")).toBeVisible();

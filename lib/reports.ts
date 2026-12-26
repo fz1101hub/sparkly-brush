@@ -208,11 +208,16 @@ function page(title: string, body: string): string {
 export type DentalRecordKind = "visit" | "sealant" | "fluoride" | "ortho";
 export type DentalRecord = { id: string; kind: DentalRecordKind; day: string; note: string };
 
+/** `label`: the dentists' FDI number and the name of the tooth. */
+export type ReportTooth = { day: string | null; label: string };
+
 type ReportOptions = {
   childName: string;
   clinic: ClinicHeader;
   months: readonly MonthStat[];
   records: readonly DentalRecord[];
+  /** Baby teeth lost and adult teeth come through, oldest first; no day when it is not known. */
+  teeth?: { lost: readonly ReportTooth[]; grown: readonly ReportTooth[] };
   t: Translate;
   formatDate: (timestamp: number) => string;
   /** «2026-10» as the reader writes it. */
@@ -220,7 +225,7 @@ type ReportOptions = {
 };
 
 export function dentistReportHtml(report: DentistReport, options: ReportOptions): string {
-  const { childName, clinic, months, records, t, formatDate, formatMonth } = options;
+  const { childName, clinic, months, records, teeth, t, formatDate, formatMonth } = options;
   const percent = (value: number, total: number) => (total ? `${Math.round((value / total) * 100)}%` : "—");
   const clinicBlock = clinic.name
     ? `<div class="clinic"><strong>${escapeHtml(clinic.name)}</strong><br><span class="muted">${escapeHtml([clinic.address, clinic.phone].filter(Boolean).join(" · "))}</span></div>`
@@ -240,6 +245,9 @@ export function dentistReportHtml(report: DentistReport, options: ReportOptions)
     return `<tr><td>${escapeHtml(formatMonth(stat.month))}</td><td>${stat.mornings} / ${total}</td><td>${stat.evenings} / ${total}</td><td>${stat.sessions}</td></tr>`;
   }).join("");
   const recordRows = records.map((record) => `<tr><td>${escapeHtml(formatDate(new Date(`${record.day}T12:00:00`).getTime()))}</td><td>${escapeHtml(t(`booklet.kind.${record.kind}`))}</td><td>${escapeHtml(record.note)}</td></tr>`).join("");
+  const teethTable = (title: string, list: readonly ReportTooth[] | undefined) => (list?.length
+    ? `<h2>${escapeHtml(title)}</h2><table>${list.map((tooth) => `<tr><td>${escapeHtml(tooth.day ? formatDate(new Date(`${tooth.day}T12:00:00`).getTime()) : t("teeth.noDay"))}</td><td>${escapeHtml(tooth.label)}</td></tr>`).join("")}</table>`
+    : "");
   return page(t("report.title", { name: childName }), `
     ${clinicBlock}
     <h1>${escapeHtml(t("report.title", { name: childName }))}</h1>
@@ -247,6 +255,8 @@ export function dentistReportHtml(report: DentistReport, options: ReportOptions)
     <table>${rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</table>
     ${monthRows ? `<h2>${escapeHtml(t("report.months"))}</h2><table><tr><th>${escapeHtml(t("report.month"))}</th><th>${escapeHtml(t("report.row.mornings"))}</th><th>${escapeHtml(t("report.row.evenings"))}</th><th>${escapeHtml(t("report.row.sessions"))}</th></tr>${monthRows}</table>` : ""}
     ${recordRows ? `<h2>${escapeHtml(t("booklet.title"))}</h2><table>${recordRows}</table>` : ""}
+    ${teethTable(t("report.lostTeeth"), teeth?.lost)}
+    ${teethTable(t("report.grownTeeth"), teeth?.grown)}
     <p class="muted">${escapeHtml(t("report.footer"))}</p>`);
 }
 

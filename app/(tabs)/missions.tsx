@@ -20,6 +20,7 @@ import {
   LIGHT_CARD_MUTED,
 } from "@/constants/accessibility-colors";
 import { useBrushling } from "@/contexts/brushling-context";
+import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useBack } from "@/hooks/use-back";
 import { useColors } from "@/hooks/use-colors";
@@ -31,6 +32,7 @@ export default function MissionsScreen() {
   const goBack = useBack();
   const { t, formatNumber } = useI18n();
   const { missionCenter, walletCoins } = useBrushling();
+  const challengesShown = !useExtras().extras.hiddenFeatures.includes("challenges");
   const today = missionCenter.today;
   const missions = today.missions.map((mission) =>
     localizeDailyMission(mission, t),
@@ -199,8 +201,12 @@ export default function MissionsScreen() {
         </View>
         <BracesMissions />
         <BedtimeRoutineCard />
-        <WeeklyChallengeCard />
-        <FamilyBossCard />
+        {challengesShown ? (
+          <>
+            <WeeklyChallengeCard />
+            <FamilyBossCard />
+          </>
+        ) : null}
         <ChildGoalCard />
         <View
           style={[

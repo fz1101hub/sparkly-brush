@@ -10,7 +10,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { BEDTIME_ITEMS, bedtimeAllowed, onHoliday, type BedtimeItem } from "@/lib/bedtime";
 import { localDateKey } from "@/lib/day-progress";
-import { EPISODES, nextEpisode } from "@/lib/learning/serial-story";
+import { episodePlace, nextEpisode, SEASON_LENGTH, SEASON_TITLES } from "@/lib/learning/serial-story";
 
 function Row({ testID, label, hint, value, disabled, onChange }: {
   testID: string;
@@ -56,22 +56,25 @@ export function InclusionSettings() {
 export function CompanionSettings() {
   const runAction = useAsyncAction();
   const colors = useColors();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { extras, apply, ready } = useExtras();
   if (!ready) return null;
+  const next = episodePlace(nextEpisode(extras.serialHeard));
   const set = (key: "creatureVoice" | "serialStory" | "sessionSong") => (value: boolean) =>
     runAction(apply((previous) => ({ ...previous, [key]: value })));
   return (
     <View testID="companion-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("companion.title")}</Text>
       <Row testID="companion-voice" label={t("companion.voice")} hint={t("companion.voiceHint")} value={extras.creatureVoice} onChange={set("creatureVoice")} />
-      <Row
-        testID="companion-story"
-        label={t("companion.story")}
-        hint={t("companion.storyHint", { episode: nextEpisode(extras.serialHeard) + 1, total: EPISODES.length })}
-        value={extras.serialStory}
-        onChange={set("serialStory")}
-      />
+      {extras.hiddenFeatures.includes("stories") ? null : (
+        <Row
+          testID="companion-story"
+          label={t("companion.story")}
+          hint={t("companion.storyHint", { title: SEASON_TITLES[next.season][locale], episode: next.episode, total: SEASON_LENGTH })}
+          value={extras.serialStory}
+          onChange={set("serialStory")}
+        />
+      )}
       <Row testID="companion-song" label={t("companion.song")} hint={t("companion.songHint")} value={extras.sessionSong} onChange={set("sessionSong")} />
     </View>
   );

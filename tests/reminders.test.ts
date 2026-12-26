@@ -40,7 +40,7 @@ pendingLimit: null,
       replace: vi.fn(async () => {}),
     };
     await getReminderService("child-a").save(enabled, TEXT, adapter);
-    expect(adapter.replace).toHaveBeenCalledWith("child-a", { ...enabled, lastCall: false, lastCallTime: "21:00" }, true, TEXT, expect.any(Array));
+    expect(adapter.replace).toHaveBeenCalledWith("child-a", { ...enabled, lastCall: false, lastCallTime: "21:00", weekend: false, weekendMorning: "09:00", weekendEvening: "20:30" }, true, TEXT, expect.any(Array));
     expect(await getReminderService("child-b").load()).toEqual(
       DEFAULT_REMINDERS,
     );
@@ -97,12 +97,12 @@ pendingLimit: null,
     await service.restoreSettings(DEFAULT_REMINDERS);
 
     expect(seen).toHaveBeenCalledTimes(1);
-    expect(seen).toHaveBeenCalledWith({ ...restored, lastCall: false, lastCallTime: "21:00" });
+    expect(seen).toHaveBeenCalledWith({ ...restored, lastCall: false, lastCallTime: "21:00", weekend: false, weekendMorning: "09:00", weekendEvening: "20:30" });
     await expect(service.restoreSettings({ ...restored, morning: "99:00" })).rejects.toThrow();
     await service.restoreSettings(restored);
     const adapter = { available: true, pendingLimit: null, replace: vi.fn(async () => {}) };
     await service.reconcile(TEXT, adapter, true);
-    expect(adapter.replace).toHaveBeenCalledWith("child-a", { ...restored, lastCall: false, lastCallTime: "21:00" }, true, TEXT, expect.any(Array));
+    expect(adapter.replace).toHaveBeenCalledWith("child-a", { ...restored, lastCall: false, lastCallTime: "21:00", weekend: false, weekendMorning: "09:00", weekendEvening: "20:30" }, true, TEXT, expect.any(Array));
   });
   it("does not claim browser background notifications are available", async () => {
     await expect(

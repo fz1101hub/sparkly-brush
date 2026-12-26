@@ -65,7 +65,7 @@ export default function CollectionScreen() {
             { title: t("world.exploreLink"), route: "/(tabs)/explore", testID: "world-explore" },
             { title: t("world.missionsLink"), route: "/(tabs)/missions", testID: "world-missions" },
             { title: t("album.link"), route: "/(tabs)/album", testID: "world-album" },
-          ] as const).map((item) => (
+          ] as const).filter((item) => item.testID !== "world-album" || !extras.hiddenFeatures.includes("album")).map((item) => (
             <Pressable
               key={item.route}
               testID={item.testID}

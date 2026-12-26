@@ -29,10 +29,32 @@ export type PlanSettings = {
   evening: string;
   lastCall: boolean;
   lastCallTime: string;
+  /** Other times on Saturday and Sunday; null: the same all week. */
+  weekend?: { morning: string; evening: string } | null;
 };
 
 /** Which of today's routine brushings are already done. */
 export type DoneToday = { morning: boolean; evening: boolean };
+
+/** The two moments a reminder asks for; the «ultimo richiamo» belongs to the evening. */
+export type RoutineMoment = "morning" | "evening";
+export function momentOf(slot: ReminderSlot): RoutineMoment {
+  return slot === "morning" ? "morning" : "evening";
+}
+
+/** «Tra 10 minuti» on a reminder: one more notification, for that brushing of that day only. */
+export const SNOOZE_MINUTES = 10;
+export type Snooze = { moment: RoutineMoment; day: string; at: number };
+
+/** Adds the brushings of today the parent recorded without the phone («Già fatto»). */
+export function withOffline(
+  done: DoneToday,
+  offline: { day: string; morning: boolean; evening: boolean } | null,
+  now: number,
+): DoneToday {
+  if (!offline || offline.day !== localDateKey(now)) return done;
+  return { morning: done.morning || offline.morning, evening: done.evening || offline.evening };
+}
 
 /** Today's completed brushings in the morning and evening windows of the daily missions. */
 export function doneTodayFrom(history: readonly BrushSession[], now: number): DoneToday {
@@ -61,6 +83,7 @@ export function planReminders(
   now: number,
   doneToday: DoneToday = { morning: false, evening: false },
   days = PLANNED_DAYS,
+  snooze: Snooze | null = null,
 ): PlannedReminder[] {
   if (!settings.enabled) return [];
   const today = new Date(now);
@@ -69,15 +92,19 @@ export function planReminders(
     const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, 12);
     const key = localDateKey(day.getTime());
     const isToday = offset === 0;
+    const weekend = day.getDay() === 0 || day.getDay() === 6 ? settings.weekend : null;
     const slots: [ReminderSlot, string, boolean][] = [
-      ["morning", settings.morning, isToday && doneToday.morning],
-      ["evening", settings.evening, isToday && doneToday.evening],
+      ["morning", weekend?.morning ?? settings.morning, isToday && doneToday.morning],
+      ["evening", weekend?.evening ?? settings.evening, isToday && doneToday.evening],
       ["lastCall", settings.lastCallTime, !settings.lastCall || (isToday && doneToday.evening)],
     ];
     for (const [slot, time, skip] of slots) {
       const when = at(day, time);
       if (!skip && when > now) plan.push({ id: `${reminderIdPrefix(profileId)}${slot}-${key}`, slot, at: when });
     }
+  }
+  if (snooze && snooze.at > now && !(snooze.day === localDateKey(now) && doneToday[snooze.moment])) {
+    plan.push({ id: `${reminderIdPrefix(profileId)}snooze`, slot: snooze.moment, at: snooze.at });
   }
   return plan;
 }

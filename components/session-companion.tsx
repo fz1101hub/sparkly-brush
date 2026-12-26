@@ -8,7 +8,6 @@ import { useBrushling } from "@/contexts/brushling-context";
 import { useI18n } from "@/contexts/locale-context";
 import { EPISODES, heardAfter, nextEpisode } from "@/lib/learning/serial-story";
 import { stainsLeft, storyPartCue, voiceCue, ZONES } from "@/lib/session-companions";
-import { contentLocale } from "@/lib/locale-types";
 import { ZONE_KEYS } from "@/lib/session-tips";
 import { speak, stopSpeaking } from "@/lib/speech";
 
@@ -32,7 +31,7 @@ export function SessionNarrator() {
   const previous = useRef(0);
   const episode = useRef<number | null>(null);
   const last = useRef({ elapsed: 0, target: 120 });
-  const story = extras?.serialStory === true;
+  const story = extras?.serialStory === true && !extras.hiddenFeatures.includes("stories");
   const voice = extras?.creatureVoice === true;
   const apply = record?.apply;
 
@@ -47,9 +46,8 @@ export function SessionNarrator() {
       const part = storyPartCue(before, elapsed, target);
       if (part !== null) {
         if (part === 0 || episode.current === null) episode.current = nextEpisode(extras.serialHeard);
-        const content = contentLocale(locale);
-        const text = EPISODES[episode.current][content];
-        speak(part === 0 ? `${text.title}. ${text.parts[0]}` : text.parts[part], content);
+        const text = EPISODES[episode.current][locale];
+        speak(part === 0 ? `${text.title}. ${text.parts[0]}` : text.parts[part], locale);
       }
       return;
     }

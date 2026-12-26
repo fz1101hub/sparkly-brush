@@ -1,0 +1,611 @@
+import type { ContentPack } from "@/lib/learning/content/types";
+
+/** Educational texts in Italian: to be checked by a dentist and a native speaker before release. */
+export const it: ContentPack = {
+  toothNames: {
+    centralIncisor: "incisivo centrale",
+    lateralIncisor: "incisivo laterale",
+    canine: "canino",
+    premolar: "premolare",
+    molar: "molare",
+    wisdom: "dente del giudizio",
+  },
+  foods: {
+    cheese: "Formaggio",
+    carrot: "Carota",
+    apple: "Mela",
+    water: "Acqua",
+    milk: "Latte",
+    broccoli: "Broccoli",
+    egg: "Uovo",
+    cucumber: "Cetriolo",
+    candy: "Caramelle",
+    lollipop: "Lecca-lecca",
+    fizzy: "Bibita gassata",
+    chocolate: "Cioccolato",
+    cookies: "Biscotti",
+    donut: "Ciambella",
+    cake: "Torta",
+    honey: "Miele",
+  },
+  bubbles: {
+    rainbow: "Bolla arcobaleno",
+    forest: "Bolla del bosco",
+    spark: "Bolla scintilla",
+    moon: "Bolla di luna",
+    smile: "Super bolla del sorriso",
+  },
+  seasons: [
+    {
+      title: "La mappa del Sorriso d’Oro",
+      episodes: [
+        {
+          title: "La mappa nella bottiglia",
+          parts: [
+            "Sulla spiaggia del villaggio, Bloopi trovò una bottiglia che luccicava.",
+            "Dentro c’era una mappa: «Chi segue la strada troverà il Sorriso d’Oro».",
+            "Spriggo, Flarello, Voltuff e Moonbit corsero a vedere.",
+            "In fondo alla mappa c’era una piccola impronta di zampa. Di chi sarà?",
+          ],
+        },
+        {
+          title: "Il ponte delle bolle",
+          parts: [
+            "La prima tappa era un fiume largo, senza ponte.",
+            "Bloopi soffiò, e dalle sue pinne uscirono bolle grandi come palloni.",
+            "Saltando di bolla in bolla, gli amici arrivarono dall’altra parte.",
+            "Sulla riva li aspettava un biglietto: «Bravi. Ma la prossima prova è al buio».",
+          ],
+        },
+        {
+          title: "La grotta senza luce",
+          parts: [
+            "La grotta era così buia che nessuno vedeva la propria coda.",
+            "Moonbit chiuse gli occhi, si concentrò e cominciò a brillare come la luna.",
+            "Alla sua luce apparvero, sulle pareti, disegni di denti felici.",
+            "In fondo alla grotta qualcosa si mosse, e fece: «Squit!».",
+          ],
+        },
+        {
+          title: "Il topolino Pip",
+          parts: [
+            "Era un topolino con un sacchetto pieno di dentini da latte.",
+            "«Mi chiamo Pip», disse. «Custodisco i denti che i bambini perdono.»",
+            "«Anch’io cerco il Sorriso d’Oro: viene con voi chi ha un sacchetto?»",
+            "Pip guardò la mappa e diventò pallido: «Oh no. Il passo del Vento Zuccherino!».",
+          ],
+        },
+        {
+          title: "Il Vento Zuccherino",
+          parts: [
+            "Sul passo soffiava un vento dolce dolce, che sapeva di caramelle.",
+            "Dove passava, sui denti di tutti restava un velo appiccicoso.",
+            "«Niente paura», disse Spriggo. «Due minuti di spazzolino e il velo sparisce.»",
+            "Il vento si fermò di colpo. Dietro le nuvole, qualcuno rideva.",
+          ],
+        },
+        {
+          title: "Il gigante Caramello",
+          parts: [
+            "Dalle nuvole scese un gigante gentile fatto di zucchero filato.",
+            "«Sono Caramello. Soffio il vento perché mi sento solo.»",
+            "Flarello gli offrì una mela croccante: «Prova questa, è dolce e fa bene».",
+            "Il gigante sorrise, e un suo dente d’oro brillò. Era quello il Sorriso d’Oro?",
+          ],
+        },
+        {
+          title: "Non è ancora finita",
+          parts: [
+            "«Il mio dente d’oro è solo una corona», rise Caramello.",
+            "«Il vero Sorriso d’Oro è oltre la Foresta dei Fili.»",
+            "Il gigante li salutò e promise di soffiare solo aria fresca.",
+            "Ma quando entrarono nella foresta, la mappa cominciò a sparire!",
+          ],
+        },
+        {
+          title: "La Foresta dei Fili",
+          parts: [
+            "Tra gli alberi pendevano fili sottili e lucenti, come filo interdentale.",
+            "«Passano dove lo spazzolino non arriva», spiegò Pip.",
+            "Voltuff fece una scintilla, e sulla mappa riapparve la strada.",
+            "La strada portava dritta a un lago. E nel lago c’era un’ombra enorme.",
+          ],
+        },
+        {
+          title: "Nonna Balena",
+          parts: [
+            "L’ombra era una balena anziana, con i fanoni bianchi come la neve.",
+            "«Sono Nonna Balena. Mangio piccoli pesci e bevo solo acqua.»",
+            "«Per questo ho ancora il sorriso di quando ero giovane», disse fiera.",
+            "Poi sussurrò: «Il Sorriso d’Oro ha un guardiano. E non ama i dolci».",
+          ],
+        },
+        {
+          title: "Il guardiano Smalto",
+          parts: [
+            "Sulla cima della collina stava un drago tutto bianco e lucido.",
+            "«Sono Smalto. Proteggo i denti come una corazza.»",
+            "«Passerà solo chi sa dirmi quanto dura una buona spazzolata.»",
+            "Tutti guardarono Pip. Pip guardò te. Tu lo sai?",
+          ],
+        },
+        {
+          title: "Due minuti",
+          parts: [
+            "«Due minuti!» gridarono tutti insieme, e Pip più forte di tutti.",
+            "Smalto annuì: «E mattina e sera, senza dimenticare quelli in fondo».",
+            "Il drago si fece da parte e mostrò un sentiero di stelle.",
+            "Il sentiero finiva davanti a una porta chiusa con un lucchetto a forma di dente.",
+          ],
+        },
+        {
+          title: "La chiave",
+          parts: [
+            "«Ci vuole una chiave», disse Spriggo, «ma noi non ce l’abbiamo.»",
+            "Pip aprì il suo sacchetto: dentro, tra i dentini, brillava un dente d’oro.",
+            "«Me l’ha dato un bambino che si lavava sempre i denti», disse commosso.",
+            "Il dente entrò nel lucchetto. Clic. La porta cominciò ad aprirsi…",
+          ],
+        },
+        {
+          title: "Lo specchio",
+          parts: [
+            "Dietro la porta non c’era un tesoro, ma un grande specchio.",
+            "Nello specchio, ognuno vide il proprio sorriso, pulito e luminoso.",
+            "«Il Sorriso d’Oro è quello che vi portate dietro», disse una voce.",
+            "La voce veniva dall’alto. Era qualcuno che conoscevano bene…",
+          ],
+        },
+        {
+          title: "La festa del sorriso",
+          parts: [
+            "Era la dottoressa Dentina, arrivata in volo su una mongolfiera.",
+            "«La mappa l’ho scritta io, per vedere quanto siete coraggiosi.»",
+            "Al villaggio fecero una festa: Caramello portò la frutta, Nonna Balena cantò.",
+            "E la sera, prima di dormire, tutti si lavarono i denti. La prossima avventura? Presto!",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Il faro che aveva perso la luce",
+      episodes: [
+        {
+          title: "Il faro spento",
+          parts: [
+            "Una sera il faro del villaggio si spense, tutto d’un colpo.",
+            "Senza la sua luce, le barche non trovano più il porto.",
+            "Pip salì fino in cima: la lampada era intera, ma la luce non c’era più.",
+            "Sul vetro restavano delle piccole impronte appiccicose. Chi era salito fin lassù?",
+          ],
+        },
+        {
+          title: "Capitan Setola",
+          parts: [
+            "Al porto li aspettava un riccio con il berretto da marinaio.",
+            "Aveva gli aculei dritti e ordinati, come le setole di uno spazzolino.",
+            "«Sono Capitan Setola. Ho visto cinque scintille volare via dal faro!»",
+            "La barca partì subito. Ma nella stiva qualcosa faceva: tic, tic, tic…",
+          ],
+        },
+        {
+          title: "Il passeggero nascosto",
+          parts: [
+            "Dentro un barile c’era una lucciola, abbracciata a una sveglia.",
+            "«Sono Lumi. Abito nel faro e ogni sera conto i due minuti.»",
+            "«Quando la luce si è rotta ho avuto paura, e mi sono nascosta.»",
+            "Poi il capitano gridò: «Isola in vista! Ma… perché si muove?».",
+          ],
+        },
+        {
+          title: "L’isola che si muove",
+          parts: [
+            "Non era un’isola: era Nonna Balena, che faceva un pisolino!",
+            "«Buongiorno, piccoli. C’è qualcosa che mi fa il solletico sulla schiena.»",
+            "In una pozza d’acqua limpida brillava la prima scintilla: le piaceva solo l’acqua.",
+            "«La seconda», sussurrò Nonna Balena, «è dove non smette mai di piovere.»",
+          ],
+        },
+        {
+          title: "La valle della pioggia",
+          parts: [
+            "Nella valle pioveva sempre, e tutti correvano di qua e di là.",
+            "Anche la scintilla scappava, appena qualcuno le correva incontro.",
+            "«Piano», disse Moonbit. «Con dolcezza, come quando ci laviamo i denti.»",
+            "La scintilla si lasciò prendere e smise di piovere. A terra, di nuovo quelle impronte!",
+          ],
+        },
+        {
+          title: "Il segreto di Grumo",
+          parts: [
+            "Le impronte finivano in una grotta, dietro una cascata.",
+            "Lì viveva Grumo, un mostriciattolo tondo e tutto appiccicoso.",
+            "«Non volevo rubare la luce! L’ho solo toccata, perché era bella, e si è rotta.»",
+            "«So dov’è la terza scintilla», disse piano. «È in fondo. In fondo in fondo.»",
+          ],
+        },
+        {
+          title: "In fondo in fondo",
+          parts: [
+            "La grotta finiva in una galleria stretta, dove non andava mai nessuno.",
+            "«È come con gli ultimi denti», disse Spriggo, «quelli che tutti dimenticano.»",
+            "Flarello fece luce con una fiammella: la scintilla era proprio lì, dietro l’angolo.",
+            "Ne mancavano due! Ma quando uscirono, la barca non c’era più.",
+          ],
+        },
+        {
+          title: "La barca sparita",
+          parts: [
+            "La marea aveva portato la barca al largo, lontano lontano.",
+            "Bloopi soffiò la bolla più grande della sua vita, e tutti ci saltarono dentro.",
+            "La bolla salì, salì, fino a una nuvola a forma di gelato.",
+            "«Chi bussa?» disse una voce gentile. Dalla nuvola spuntò… Caramello!",
+          ],
+        },
+        {
+          title: "Il cestino di mele",
+          parts: [
+            "«Nel mio vento è finita una cosa strana», disse il gigante.",
+            "In un cestino di mele saltellava la quarta scintilla, e non voleva più uscire.",
+            "Grumo assaggiò una mela per la prima volta. «Fa crunch!» rise.",
+            "«L’ultima scintilla», disse Caramello, «è da qualcuno che non dorme più.»",
+          ],
+        },
+        {
+          title: "Il drago che non dorme",
+          parts: [
+            "Sulla collina il drago Smalto aveva gli occhi spalancati.",
+            "«Da quando il faro è spento faccio la guardia tutta la notte. Sono così stanco!»",
+            "La scintilla gli brillava sul naso, ma lui era troppo stanco per accorgersene.",
+            "«Mi servirebbe una ninna nanna», sospirò. «Ne sapete una?»",
+          ],
+        },
+        {
+          title: "La ninna nanna",
+          parts: [
+            "Moonbit cantò piano piano, e Lumi teneva il tempo con la sveglia.",
+            "Tutti canticchiavano. Prova anche tu, con lo spazzolino in bocca!",
+            "Smalto sbadigliò, chiuse gli occhi, e la scintilla volò nel sacchetto di Pip.",
+            "Cinque scintille! Ma il faro era lontano, e stava scendendo la notte.",
+          ],
+        },
+        {
+          title: "La corsa contro il buio",
+          parts: [
+            "Nonna Balena riportò la barca, spingendola con la fronte.",
+            "Nel mare scuro tante lucine aspettavano: erano le barche che cercavano casa.",
+            "Grumo si guardò le mani. «Se tocco il vetro lo sporco di nuovo», disse triste.",
+            "«Allora prima lo laviamo», rispose Pip. «Qui c’è uno spazzolino per tutti!»",
+          ],
+        },
+        {
+          title: "Due minuti per il faro",
+          parts: [
+            "Sopra, sotto, dentro, fuori: due minuti interi, contati da Lumi.",
+            "Il vetro tornò trasparente come una goccia d’acqua.",
+            "Le cinque scintille entrarono nella lampada, una alla volta. Ma restò tutto buio.",
+            "«Ne manca una», disse Lumi piano piano. «La più piccola. Sono io.»",
+          ],
+        },
+        {
+          title: "La luce torna a casa",
+          parts: [
+            "Lumi volò nella lampada, e il faro illuminò tutto il mare.",
+            "Una dopo l’altra le barche tornarono in porto, suonando la sirena.",
+            "Grumo diventò il guardiano del faro: pulisce il vetro ogni mattina e ogni sera.",
+            "E il tuo sorriso, stasera? Splende come il faro. Buonanotte, marinai!",
+          ],
+        },
+      ],
+    },
+  ],
+  stories: {
+    plaque: {
+      title: "Bloopi e la placca dispettosa",
+      pages: [
+        "Una mattina Bloopi si svegliò con una sensazione strana: i denti sembravano coperti da un maglioncino appiccicoso.",
+        "«È la placca!» disse Moonbit. «Si forma ogni giorno, ma lo spazzolino la porta via.»",
+        "Bloopi spazzolò in alto, in basso, a destra e a sinistra, piano piano, per due minuti interi.",
+        "Alla fine sorrise allo specchio: i denti erano lisci e brillanti. «Ci vediamo stasera, placca: ti mando via di nuovo!»",
+      ],
+    },
+    "lost-tooth": {
+      title: "Il dente di Spriggo",
+      pages: [
+        "A Spriggo dondolava un dente da giorni. Una sera, mordendo una mela, il dente cadde.",
+        "Spriggo lo mise in una scatolina sotto il cuscino. «Chissà se stanotte passerà il topolino…»",
+        "Nella notte il topolino arrivò in punta di piedi e prese il dente con cura: «Che dente pulito! Lo porterò nella mia casetta.»",
+        "Al mattino Spriggo trovò un biglietto: «Grazie! Lava bene il dente nuovo che spunterà.»",
+      ],
+    },
+    braces: {
+      title: "Flarello e l’apparecchio",
+      pages: [
+        "Un giorno l’ortodontista disse a Flarello: «Con un apparecchio i tuoi denti si metteranno in fila, come in una parata.»",
+        "All’inizio Flarello si sentiva un po’ strano. Poi scelse elastici arancioni, come le sue fiamme.",
+        "Ogni sera, dopo lo spazzolino, Flarello passava lo scovolino tra gli attacchi, con calma.",
+        "Il giorno in cui l’apparecchio fu tolto, Flarello fece il sorriso più grande di tutto il villaggio.",
+      ],
+    },
+    water: {
+      title: "Voltuff ha sete",
+      pages: [
+        "Dopo una lunga corsa, Voltuff aveva tanta sete e vide una bibita frizzante e zuccherata.",
+        "«Aspetta!» disse Bloopi. «I batteri della bocca adorano lo zucchero e lo trasformano in acidi che rovinano i denti.»",
+        "Voltuff bevve un bel bicchiere d’acqua fresca. «È buonissima, e i miei denti sono contenti!»",
+        "Da quel giorno, quando ha sete, Voltuff sceglie l’acqua. Le bibite dolci? Solo ogni tanto.",
+      ],
+    },
+    "night-snack": {
+      title: "Moonbit e la notte",
+      pages: [
+        "Moonbit si era già lavato i denti, quando sentì un profumino arrivare dalla cucina.",
+        "«Un biscottino solo…» pensò. Poi si toccò i denti con la lingua: erano lisci lisci.",
+        "«Se mangio adesso, i batteri faranno festa tutta la notte!» Così bevve un sorso d’acqua e tornò a letto.",
+        "Il biscotto lo mangiò il giorno dopo, a merenda. Ed era ancora più buono.",
+      ],
+    },
+    "first-visit": {
+      title: "Voltuff conta fino a venti",
+      pages: [
+        "Voltuff andava dalla dottoressa Dentina per la prima volta, e la coda gli faceva le scintille.",
+        "«Oggi contiamo e basta», disse lei. «Uno specchietto, una luce, e i tuoi denti in fila.»",
+        "Contarono insieme, piano piano: uno, due, tre… fino a venti! Il diciottesimo faceva il solletico.",
+        "«Torno presto!» disse Voltuff uscendo. «Magari la prossima volta conto io.»",
+      ],
+    },
+    "new-molar": {
+      title: "Il nuovo vicino",
+      pages: [
+        "In fondo alla bocca di Spriggo spuntò un dente nuovo, grande e un po’ timido.",
+        "«Nessuno mi vede, quaggiù», sospirava il dente. «E lo spazzolino non passa mai.»",
+        "Quella sera Spriggo aprì bene la bocca e arrivò fino in fondo. «Ciao! Non sapevo che ci fossi!»",
+        "Da allora, ogni mattina e ogni sera, Spriggo comincia proprio da lui: il suo nuovo vicino.",
+      ],
+    },
+  },
+  quiz: {
+    choice: {
+      "body-baby-teeth": {
+        question: "Quanti denti da latte ha un bambino?",
+        answers: ["20", "32", "10"],
+        fact: "I denti da latte sono 20. Poi, uno alla volta, lasciano il posto ai denti definitivi.",
+      },
+      "body-adult-teeth": {
+        question: "Quanti denti ha un adulto, contando quelli del giudizio?",
+        answers: ["32", "20", "40"],
+        fact: "Un adulto ha 32 denti, compresi i 4 denti del giudizio, che a volte non spuntano mai.",
+      },
+      "body-incisors": {
+        question: "Quali denti servono per tagliare il cibo, come quando mordi una mela?",
+        answers: ["Gli incisivi", "I molari", "I denti del giudizio"],
+        fact: "Gli incisivi, davanti, tagliano. I canini strappano e i molari, in fondo, macinano il cibo.",
+      },
+      "hygiene-twice": {
+        question: "Quante volte al giorno bisogna lavarsi i denti?",
+        answers: ["Almeno 2", "Una alla settimana", "Solo quando fanno male"],
+        fact: "Almeno 2 volte al giorno: al mattino e soprattutto la sera, prima di dormire.",
+      },
+      "hygiene-two-minutes": {
+        question: "Quanto deve durare una spazzolata?",
+        answers: ["2 minuti", "10 secondi", "Mezz’ora"],
+        fact: "2 minuti: 30 secondi per ognuna delle quattro zone della bocca.",
+      },
+      "hygiene-replace-brush": {
+        question: "Ogni quanto si cambia lo spazzolino o la testina?",
+        answers: ["Ogni 3 mesi", "Ogni giorno", "Ogni 5 anni"],
+        fact: "Circa ogni 3 mesi, o prima se le setole sono rovinate: setole stanche puliscono peggio.",
+      },
+      "hygiene-floss": {
+        question: "Dove arriva il filo interdentale meglio dello spazzolino?",
+        answers: ["Tra un dente e l’altro", "Sulla lingua", "Sul palato"],
+        fact: "Tra un dente e l’altro, dove le setole fanno fatica a entrare. Ai più piccoli lo passa un adulto.",
+      },
+      "food-cheese": {
+        question: "Quale spuntino è più amico dei denti?",
+        answers: ["Un pezzetto di formaggio", "Le caramelle", "Una bibita gassata"],
+        fact: "Il formaggio! Caramelle e bibite zuccherate restano sui denti e nutrono i batteri.",
+      },
+      "food-frequency": {
+        question: "Cosa fa più male ai denti?",
+        answers: ["Mangiare dolcetti tante volte durante il giorno", "Mangiare un dolce dopo pranzo", "Mangiare frutta a colazione"],
+        fact: "Piluccare dolci tante volte al giorno: i denti non hanno mai il tempo di riposare dagli attacchi degli acidi.",
+      },
+      "animals-beaver": {
+        question: "Perché i denti del castoro sono arancioni?",
+        answers: ["Contengono ferro", "Mangia carote", "Sono sporchi"],
+        fact: "Lo smalto del castoro contiene ferro, che lo rende arancione e molto resistente per rosicchiare il legno.",
+      },
+      "history-china-toothbrush": {
+        question: "Dove è nato lo spazzolino con le setole simile a quello di oggi?",
+        answers: ["In Cina", "In Australia", "Sulla Luna"],
+        fact: "In Cina, alla fine del Quattrocento: le setole erano di maiale e il manico di osso o di bambù.",
+      },
+      "history-fauchard": {
+        question: "Chi è considerato il padre del dentista moderno?",
+        answers: ["Pierre Fauchard", "Leonardo da Vinci", "Cristoforo Colombo"],
+        fact: "Il francese Pierre Fauchard: nel 1728 scrisse il primo grande libro su come curare i denti.",
+      },
+      "history-addis": {
+        question: "In Inghilterra, alla fine del Settecento, William Addis iniziò a produrre tanti spazzolini. Dove si racconta che gli venne l’idea?",
+        answers: ["In prigione", "In spiaggia", "Al circo"],
+        fact: "In prigione, così si racconta: con un osso e delle setole costruì uno spazzolino e, uscito, aprì una fabbrica.",
+      },
+      "world-ratoncito-perez": {
+        question: "In Spagna, chi porta un regalino in cambio del dente caduto?",
+        answers: ["Il topolino Ratoncito Pérez", "Un drago", "Il gatto"],
+        fact: "Il Ratoncito Pérez, un topolino! In Italia arrivano il topolino o la fatina dei denti.",
+      },
+      "world-petite-souris": {
+        question: "In Francia, chi passa a prendere il dente sotto il cuscino?",
+        answers: ["La petite souris, una topolina", "Un pirata", "Un orso"],
+        fact: "La petite souris, la piccola topolina: lascia una monetina in cambio del dente.",
+      },
+      "world-tooth-fairy": {
+        question: "Nei paesi di lingua inglese, chi porta un dono per il dente caduto?",
+        answers: ["La fatina dei denti", "Il lupo", "Un robot"],
+        fact: "La Tooth Fairy, la fatina dei denti: prende il dente e lascia una sorpresa.",
+      },
+      "world-oral-health-day": {
+        question: "In che giorno si celebra la Giornata mondiale della salute orale?",
+        answers: ["20 marzo", "25 dicembre", "1 gennaio"],
+        fact: "Il 20 marzo: in tutto il mondo si ricorda quanto sono importanti denti e bocca sani.",
+      },
+      "whose-shark": {
+        question: "Di chi è questo dente? È a punta come un triangolo, e dietro ce ne sono file intere di ricambio.",
+        answers: ["Dello squalo", "Della mucca", "Del coniglio"],
+        fact: "Dello squalo! Quando perde un dente, quello della fila dietro si sposta in avanti e prende il suo posto.",
+      },
+      "whose-child": {
+        question: "Di chi sono questi denti? Sono 20, piccoli e bianchi, e verso i 6 anni cominciano a cadere uno alla volta.",
+        answers: ["Di un bambino", "Dello squalo", "Della mucca"],
+        fact: "Di un bambino! Sono i denti da latte: sotto, i denti definitivi aspettano il loro turno.",
+      },
+      "whose-cow": {
+        question: "Di chi sono questi denti? In fondo alla bocca sono larghi e piatti per macinare l’erba, e davanti, in alto, non ci sono incisivi.",
+        answers: ["Della mucca", "Dello squalo", "Del serpente"],
+        fact: "Della mucca! Al posto degli incisivi di sopra ha un cuscinetto duro di gengiva: strappa l’erba e poi la mastica a lungo.",
+      },
+      "whose-snake": {
+        question: "Di chi sono questi denti? Sono due, lunghi e sottili, e alcuni hanno dentro un canale, come una cannuccia.",
+        answers: ["Del serpente velenoso", "Del coniglio", "Della mucca"],
+        fact: "Del serpente velenoso! Da quei denti, chiamati zanne, esce il veleno. Gli animali selvatici si guardano da lontano.",
+      },
+      "whose-crocodile": {
+        question: "Di chi sono questi denti? Sono tanti, a forma di cono, quasi tutti uguali, e quando uno cade ne cresce uno nuovo, moltissime volte.",
+        answers: ["Del coccodrillo", "Dell’elefante", "Del cavallo"],
+        fact: "Del coccodrillo! Ogni dente può essere sostituito decine di volte nella vita. Noi invece abbiamo solo due serie: da latte e definitivi.",
+      },
+      "body-root": {
+        question: "Quale parte del dente non si vede?",
+        answers: ["La radice", "La corona", "Lo smalto"],
+        fact: "La radice sta nascosta sotto la gengiva e tiene il dente ben fermo, come le radici di un albero.",
+      },
+      "hygiene-pea": {
+        question: "Quanto dentifricio serve a un bambino dai 3 ai 6 anni?",
+        answers: ["Quanto un pisello", "Mezzo tubetto", "Un cucchiaio pieno"],
+        fact: "Ne basta quanto un pisello. Alla fine si sputa, senza ingoiarlo.",
+      },
+      "hygiene-gentle": {
+        question: "Come si passa lo spazzolino sui denti?",
+        answers: ["Con dolcezza, su tutti i denti", "Fortissimo, su un dente solo", "Solo sui denti davanti"],
+        fact: "Con dolcezza: premere troppo può dare fastidio alle gengive. E senza dimenticare i denti in fondo.",
+      },
+      "animals-narwhal": {
+        question: "Che cos’è la lunga punta che spunta dalla testa del narvalo?",
+        answers: ["Un dente", "Un corno", "Un ramo"],
+        fact: "È un dente! Cresce a spirale e può superare i 2 metri.",
+      },
+      "history-nylon": {
+        question: "Nel 1938 arrivarono gli spazzolini con setole di un materiale nuovo. Quale?",
+        answers: ["Il nylon", "Il ferro", "La carta"],
+        fact: "Il nylon! Prima le setole erano spesso peli di animali, per esempio di cinghiale.",
+      },
+    },
+    truefalse: {
+      "body-enamel": {
+        question: "Lo smalto dei denti è la parte più dura del corpo umano.",
+        fact: "Vero! Lo smalto è più duro delle ossa. Però non si ripara da solo: per questo va protetto ogni giorno.",
+      },
+      "body-six-year-molars": {
+        question: "Verso i 6 anni spuntano i primi molari definitivi, dietro i denti da latte, senza che ne cada nessuno.",
+        fact: "Vero! Sono i «molari dei sei anni»: arrivano in fondo alla bocca e vanno spazzolati bene, perché sono difficili da raggiungere.",
+      },
+      "hygiene-tongue": {
+        question: "Anche la lingua si può spazzolare, con delicatezza.",
+        fact: "Vero! Sulla lingua vivono tanti batteri: spazzolarla piano aiuta ad avere l’alito fresco.",
+      },
+      "food-plaque-acids": {
+        question: "I batteri della placca trasformano lo zucchero in acidi che rovinano lo smalto.",
+        fact: "Vero! Per questo la placca va tolta ogni giorno con lo spazzolino.",
+      },
+      "food-water": {
+        question: "Bere un po’ d’acqua dopo uno spuntino aiuta a portare via lo zucchero.",
+        fact: "Vero! L’acqua è la bevanda migliore per i denti.",
+      },
+      "food-acidic-drinks": {
+        question: "Le bibite acide, anche senza zucchero, possono indebolire lo smalto.",
+        fact: "Vero! Gli acidi di alcune bibite consumano piano piano lo smalto. Meglio l’acqua.",
+      },
+      "animals-sharks": {
+        question: "Gli squali perdono e sostituiscono tantissimi denti durante la vita.",
+        fact: "Vero! Hanno file di denti di ricambio pronte a prendere il posto di quelli persi.",
+      },
+      "animals-elephant": {
+        question: "Le zanne dell’elefante sono denti.",
+        fact: "Vero! Sono incisivi lunghissimi che continuano a crescere per tutta la vita.",
+      },
+      "animals-chickens": {
+        question: "Le galline hanno i denti.",
+        fact: "Falso! Gli uccelli non hanno denti: le galline ingoiano piccoli sassolini che le aiutano a sminuzzare il cibo.",
+      },
+      "animals-rabbits": {
+        question: "I denti dei conigli non smettono mai di crescere.",
+        fact: "Vero! Si consumano masticando fieno ed erba, per questo i conigli rosicchiano sempre.",
+      },
+      "history-egyptians": {
+        question: "Già gli antichi Egizi usavano polveri speciali per pulirsi i denti.",
+        fact: "Vero! Mescolavano ingredienti come gusci d’uovo e cenere per strofinare i denti.",
+      },
+      "history-washington": {
+        question: "La dentiera di George Washington era di legno.",
+        fact: "Falso! È una leggenda: era fatta di avorio, metallo e denti veri.",
+      },
+      "world-roof": {
+        question: "In alcuni paesi dell’Asia i bambini lanciano il dente da latte sul tetto, sperando che il nuovo cresca forte.",
+        fact: "Vero! È una tradizione di vari paesi asiatici: i denti di sotto vanno sul tetto, quelli di sopra verso terra.",
+      },
+      "body-saliva": {
+        question: "La saliva aiuta a proteggere i denti.",
+        fact: "Vero! La saliva porta via i resti di cibo e rende meno forti gli acidi.",
+      },
+      "hygiene-spit": {
+        question: "Dopo lo spazzolino si sputa il dentifricio, e non serve sciacquarsi con tanta acqua.",
+        fact: "Vero! Così il fluoro del dentifricio resta più a lungo sui denti.",
+      },
+      "food-after-brushing": {
+        question: "Dopo lo spazzolino della sera, prima di dormire, è meglio bere solo acqua.",
+        fact: "Vero! Di notte in bocca c’è meno saliva: l’acqua non lascia zuccheri sui denti.",
+      },
+      "animals-snail": {
+        question: "Le chiocciole hanno migliaia di dentini piccolissimi.",
+        fact: "Vero! Stanno su una specie di lingua ruvida, che si chiama radula, e servono a grattare le foglie.",
+      },
+      "animals-blue-whale": {
+        question: "La balenottera azzurra mastica con denti enormi.",
+        fact: "Falso! Non ha denti: ha i fanoni, che filtrano l’acqua e trattengono gamberetti piccolissimi.",
+      },
+      "world-astronauts": {
+        question: "Anche gli astronauti si lavano i denti nello spazio.",
+        fact: "Vero! Usano pochissima acqua, perché lassù le gocce galleggiano.",
+      },
+    },
+    order: {
+      "order-evening": {
+        question: "Metti in ordine: che cosa fai la sera?",
+        items: ["Mangio la cena", "Mi lavo i denti", "Vado a dormire"],
+        fact: "Prima la cena, poi lo spazzolino e poi a nanna: dopo aver lavato i denti, solo un po’ d’acqua.",
+      },
+      "order-growing-up": {
+        question: "Metti in ordine, dal primo all’ultimo: che cosa succede ai denti crescendo?",
+        items: ["Spunta il primo dente da latte", "Cade il primo dente da latte", "Spunta un dente del giudizio"],
+        fact: "Il primo dente spunta verso i 6 mesi, il primo cade verso i 6 anni e i denti del giudizio arrivano da grandi, a volte mai.",
+      },
+      "order-toothbrush": {
+        question: "Metti in ordine, dal più antico al più recente.",
+        items: ["Gli antichi Egizi puliscono i denti con una polvere", "In Cina nasce lo spazzolino con le setole", "Arriva lo spazzolino elettrico"],
+        fact: "Le polveri egizie hanno migliaia di anni, lo spazzolino con le setole nasce in Cina nel 1498 e quello elettrico negli anni Cinquanta del Novecento.",
+      },
+      "order-dentistry": {
+        question: "Metti in ordine, dal più antico al più recente.",
+        items: ["Pierre Fauchard scrive il primo grande libro sui denti", "William Addis produce tanti spazzolini in Inghilterra", "Nasce la Giornata mondiale della salute orale"],
+        fact: "Fauchard scrisse il suo libro nel 1728, Addis iniziò verso il 1780 e la Giornata mondiale della salute orale esiste dal 2007.",
+      },
+      "order-brushing": {
+        question: "Metti in ordine: come ci si lava i denti?",
+        items: ["Metto il dentifricio sullo spazzolino", "Spazzolo per 2 minuti", "Sputo il dentifricio"],
+        fact: "Prima il dentifricio, poi 2 minuti di spazzolino, e alla fine si sputa. Fatto!",
+      },
+    },
+  },
+};

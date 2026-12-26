@@ -1,5 +1,5 @@
 import { LocalizedError } from "@/lib/localized-error";
-import type { ReminderAdapter } from "@/lib/reminders";
+import type { ReminderAdapter, ReminderTap } from "@/lib/reminders";
 
 // Web has no scheduled local notifications: reminders exist only in the installed app.
 export const reminderAdapter: ReminderAdapter = {
@@ -11,7 +11,7 @@ export const reminderAdapter: ReminderAdapter = {
 };
 
 export function subscribeReminderTap(
-  _listener: (profileId: string) => void,
+  _listener: (tap: ReminderTap) => void,
 ): () => void {
   return () => {};
 }

@@ -1,4 +1,5 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
@@ -14,6 +15,7 @@ export function OnboardingOverlay() {
   const { preferences, ready, completeOnboarding } = usePreferences();
   const { t } = useI18n();
   const runAction = useAsyncAction();
+  const router = useRouter();
   const [index, setIndex] = useState(0);
   const [fade] = useState(() => new Animated.Value(1));
   const reducedMotion = useReducedMotion();
@@ -139,6 +141,16 @@ export function OnboardingOverlay() {
               />
             </Pressable>
           </View>
+          {index === 0 ? (
+            <Pressable
+              testID="onboarding-new-phone"
+              accessibilityRole="button"
+              onPress={() => runAction(completeOnboarding().then(() => router.push("/(tabs)/new-phone?side=new")))}
+              style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+            >
+              <Text style={styles.linkText}>{t("onboarding.newPhone")}</Text>
+            </Pressable>
+          ) : null}
         </Animated.View>
         </ScrollView>
       </View>
@@ -186,5 +198,7 @@ const styles = StyleSheet.create({
   secondaryText: { color: "#5D6474", fontSize: 12, lineHeight: 17, fontWeight: "900" },
   primary: { flex: 1, minHeight: 50, borderRadius: 17, backgroundColor: "#2457D6", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 14 },
   primaryText: { color: "#FFFFFF", fontSize: 12, lineHeight: 17, fontWeight: "900" },
+  link: { minHeight: 48, justifyContent: "center", marginTop: 8, paddingHorizontal: 12 },
+  linkText: { color: "#2457D6", fontSize: 14, lineHeight: 20, fontWeight: "800", textAlign: "center" },
   pressed: { opacity: 0.84, transform: [{ scale: 0.985 }] },
 });

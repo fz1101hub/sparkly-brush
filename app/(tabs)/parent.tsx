@@ -17,6 +17,7 @@ import { StreakDays } from "@/components/streak-days";
 import { ParentCareSettings } from "@/components/parent-care-settings";
 import { DemoModeNotice } from "@/components/demo-mode-notice";
 import { ParentGuard } from "@/components/parent-guard";
+import { SessionGrowthCard } from "@/components/session-growth-card";
 import { ScreenContainer } from "@/components/screen-container";
 import {
   LIGHT_CARD_FOREGROUND,
@@ -158,6 +159,7 @@ export default function ParentDashboardScreen() {
         </View>
 
         {demoMode ? <DemoModeNotice onExit={() => runAction(setDemoMode(false))} /> : null}
+        <SessionGrowthCard />
 
         <View
           style={[

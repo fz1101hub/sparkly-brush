@@ -64,7 +64,10 @@ Da eseguire con lo stesso report, una riga per piattaforma. Le funzioni marcate 
 | Manico mai sincronizzato | Da eseguire | Da eseguire | Dopo una prima spazzolata dal vivo la sincronizzazione non la conta una seconda volta |
 | Telefono bloccato per 2 minuti | Da eseguire | Da eseguire | Allo sblocco la spazzolata è una sola e completa |
 | Lettere dei testi (Nunito) | Da eseguire | — | Nelle schermate si distinguono il grassetto e il nero |
-| Fratelli insieme | Da eseguire | Da eseguire | Da Famiglia → «Fratelli insieme» un solo timer salva la spazzolata nel profilo di ogni bambino scelto |
+| Tutti insieme | Da eseguire | Da eseguire | Da Famiglia → «Tutti insieme» un solo timer salva la spazzolata nel profilo di ogni bambino scelto e nella storia di ogni grande |
+| Pulsanti della notifica | Da eseguire | Da eseguire | Tenendo premuta (iOS) o allargando (Android) la notifica compaiono «Tra 10 minuti» e «Già fatto»; il primo fa arrivare un nuovo avviso dopo 10 minuti anche ad app chiusa, il secondo toglie i promemoria rimasti per quella spazzolata; provare anche con l’app chiusa del tutto e con il blocco genitori attivo |
+| Promemoria del fine settimana | Da eseguire | Da eseguire | Con orari diversi, venerdì sera arriva l’orario normale e sabato mattina quello del fine settimana |
+| Passa al telefono nuovo | Da eseguire | Da eseguire | Seguendo la guida su due telefoni veri (anche da iPhone ad Android e viceversa) arrivano bambini, grandi, spazzolate e premi; l’app si riavvia da sola e il manico si riabbina |
 
 ## Procedura dettagliata
 

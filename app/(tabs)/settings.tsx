@@ -1,4 +1,6 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -14,25 +16,29 @@ import { ParentGuard } from "@/components/parent-guard";
 import { PrivacyCard } from "@/components/privacy-card";
 import { QuickGuide } from "@/components/quick-guide";
 import { ReminderSettings } from "@/components/reminder-settings";
+import { SessionGrowthCard } from "@/components/session-growth-card";
 import { SessionLengthSettings } from "@/components/session-length-settings";
 import { FamilyWipe } from "@/components/family-wipe";
 import { ParentLockSettings } from "@/components/parent-lock-settings";
 import { BedtimeSettings, CompanionSettings, HolidaySettings, InclusionSettings } from "@/components/routine-settings";
 import { MediaSettings } from "@/components/voice-message";
 import { ScreenContainer } from "@/components/screen-container";
+import { SettingsGroups } from "@/components/settings-groups";
 import { ThemePicker } from "@/components/theme-picker";
 import { VillageSettings } from "@/components/village-settings";
+import { VisibleFeaturesSettings } from "@/components/visible-features-settings";
 import {
   LIGHT_CARD_FOREGROUND,
-  LIGHT_CARD_MUTED,
   readableAccent,
 } from "@/constants/accessibility-colors";
+import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { usePreferences } from "@/contexts/preferences-context";
 import { useBack } from "@/hooks/use-back";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
-import { isContentLocale, type LanguagePreference } from "@/lib/locale-types";
+import type { LanguagePreference } from "@/lib/locale-types";
+import { settingsGroupOf } from "@/lib/settings-groups";
 
 const LANGUAGE_OPTIONS = [
   { value: "system", labelKey: "language.system" },
@@ -62,8 +68,17 @@ export default function SettingsScreen() {
   const colors = useColors();
   const goBack = useBack();
   const { preferences, setPreference } = usePreferences();
-  const { languagePreference, setLanguagePreference, t, locale } = useI18n();
+  const { languagePreference, setLanguagePreference, t } = useI18n();
   const runAction = useAsyncAction();
+  const villageShown = !useExtras().extras.hiddenFeatures.includes("village");
+  // `?group=` opens a group directly; the screen stays mounted, so a new link moves it again.
+  const params = useLocalSearchParams<{ group?: string }>();
+  const [linked, setLinked] = useState(params.group);
+  const [group, setGroup] = useState(() => settingsGroupOf(params.group));
+  if (params.group !== linked) {
+    setLinked(params.group);
+    setGroup(settingsGroupOf(params.group));
+  }
 
   const rows = [
     {
@@ -122,37 +137,30 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        <ThemePicker />
-        <FamilyPicker />
-        <ReminderSettings />
-        <SessionLengthSettings />
-        <InclusionSettings />
-        <CompanionSettings />
-        <MediaSettings />
-        <BedtimeSettings />
-        <HolidaySettings />
-        <VillageSettings />
-        <ParentLockSettings />
-        <FamilyWipe />
-        <QuickGuide />
+        <SettingsGroups value={group} onChange={setGroup} />
 
-        <View
-          style={[
-            styles.hero,
-            { backgroundColor: "#F0ECFF", borderColor: "#D4C9F5" },
-          ]}
-        >
-          <MaterialIcons name="tune" size={28} color="#51369C" />
-          <View style={styles.heroCopy}>
-            <Text style={[styles.heroTitle, { color: LIGHT_CARD_FOREGROUND }]}>
-              {t("family.settings.heroTitle")}
-            </Text>
-            <Text style={[styles.heroText, { color: LIGHT_CARD_MUTED }]}>
-              {t("family.settings.heroDescription")}
-            </Text>
-          </View>
-        </View>
-
+        {group === "child" ? (
+          <>
+            <FamilyPicker />
+            <ThemePicker />
+            <VisibleFeaturesSettings />
+            <InclusionSettings />
+            {villageShown ? <VillageSettings /> : null}
+          </>
+        ) : null}
+        {group === "brushing" ? (
+          <>
+            <SessionGrowthCard />
+            <SessionLengthSettings />
+            <CompanionSettings />
+            <MediaSettings />
+            <BedtimeSettings />
+            <HolidaySettings />
+          </>
+        ) : null}
+        {group === "reminders" ? <ReminderSettings /> : null}
+        {group === "app" ? (
+        <>
         <View
           style={[
             styles.languageCard,
@@ -209,11 +217,6 @@ export default function SettingsScreen() {
               );
             })}
           </View>
-          {!isContentLocale(locale) ? (
-            <Text testID="language-content-note" style={[styles.languageDescription, { color: colors.muted }]}>
-              {t("language.contentNote")}
-            </Text>
-          ) : null}
         </View>
 
         <View
@@ -270,7 +273,12 @@ export default function SettingsScreen() {
           </Text>
         </View>
 
+        <ParentLockSettings />
         <PrivacyCard />
+        <QuickGuide />
+        <FamilyWipe />
+        </>
+        ) : null}
       </ScrollView>
       </ParentGuard>
     </ScreenContainer>
@@ -294,17 +302,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   headerWrap: { flex: 1 },
-  hero: {
-    borderWidth: 1,
-    borderRadius: 22,
-    padding: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  heroCopy: { flex: 1 },
-  heroTitle: { fontSize: 15, lineHeight: 20, fontWeight: "900" },
-  heroText: { fontSize: 10, lineHeight: 15, marginTop: 2 },
   languageCard: { borderWidth: 1, borderRadius: 22, padding: 14 },
   languageTitle: { fontSize: 16, lineHeight: 21, fontWeight: "900" },
   languageDescription: { fontSize: 11, lineHeight: 16, marginTop: 3 },

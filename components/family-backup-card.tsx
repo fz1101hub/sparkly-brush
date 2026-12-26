@@ -33,8 +33,9 @@ import { getReminderService, reminderText } from "@/lib/reminders";
 /**
  * The whole family in one file (voce 69) and the automatic weekly backup (voce 44), in the backup
  * screen. Restoring a family file brings back every child in it, then the app starts again.
+ * `only`: just that half, inside a step of the new-phone guide.
  */
-export function FamilyBackupCard() {
+export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
   const colors = useColors();
   const { t, formatDate } = useI18n();
   const restart = useAppRestart();
@@ -111,13 +112,15 @@ export function FamilyBackupCard() {
   };
 
   return (
-    <View testID="family-backup" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("familyBackup.title")}</Text>
-      <Text style={[styles.text, { color: colors.muted }]}>
-        {familyBackupAvailable ? t("familyBackup.text") : t("familyBackup.webOnly")}
-      </Text>
+    <View testID="family-backup" style={only ? styles.inside : [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      {only ? null : <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("familyBackup.title")}</Text>}
+      {only && familyBackupAvailable ? null : (
+        <Text style={[styles.text, { color: colors.muted }]}>
+          {familyBackupAvailable ? t("familyBackup.text") : t("familyBackup.webOnly")}
+        </Text>
+      )}
       <View style={styles.actions}>
-        <VillageButton
+        {only === "restore" ? null : <VillageButton
           testID="family-backup-export"
           icon="family-restroom"
           label={t("familyBackup.export")}
@@ -126,15 +129,15 @@ export function FamilyBackupCard() {
             const result = await exportFamilyBackup(t("familyBackup.title"), defaultName);
             setMessage(t("familyBackup.exported", { children: result.children, sessions: result.sessions }));
           })}
-        />
-        <VillageButton
+        />}
+        {only === "export" ? null : <VillageButton
           testID="family-backup-pick"
           secondary
           icon="folder-open"
           label={t("familyBackup.pick")}
           disabled={blocked}
           onPress={() => void run(async () => setPreview(await pickFamilyBackup()))}
-        />
+        />}
       </View>
       {preview ? (
         <View testID="family-backup-preview" style={styles.preview}>
@@ -144,6 +147,11 @@ export function FamilyBackupCard() {
           {preview.children.map((child) => (
             <Text key={child.profileId} style={[styles.text, { color: colors.foreground }]}>
               • {t("familyBackup.child", { name: child.name, count: child.sessionCount })}
+            </Text>
+          ))}
+          {preview.grownUps?.people.map((person) => (
+            <Text key={person.id} style={[styles.text, { color: colors.foreground }]}>
+              • {t("familyBackup.child", { name: person.name, count: preview.grownUps?.sessions.filter((session) => session.person === person.id).length ?? 0 })}
             </Text>
           ))}
           {skipped.length ? (
@@ -166,7 +174,7 @@ export function FamilyBackupCard() {
           />
         </View>
       ) : null}
-      {auto ? (
+      {auto && !only ? (
         <View style={styles.preview}>
           <View style={styles.row}>
             <Text style={[styles.label, { color: colors.foreground, flex: 1 }]}>{t("familyBackup.auto")}</Text>
@@ -225,6 +233,7 @@ export function FamilyBackupCard() {
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 22, padding: 16, gap: 10 },
+  inside: { gap: 10 },
   title: { fontSize: 18, lineHeight: 24, fontWeight: "900" },
   text: { fontSize: 14, lineHeight: 21 },
   label: { fontSize: 15, lineHeight: 22, fontWeight: "700" },

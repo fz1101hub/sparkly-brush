@@ -75,6 +75,19 @@ describe("rapporto per il dentista (voce 29)", () => {
     expect(html).toContain("Studio &amp; Co");
     expect(html).not.toContain("<Sofia>");
     expect(html).not.toContain("<b>36</b>");
+    expect(html).not.toContain("report.grownTeeth");
+    const withTeeth = dentistReportHtml(report, {
+      childName: "Sofia",
+      clinic: { name: "", address: "", phone: "" },
+      months: [],
+      records: [],
+      teeth: { lost: [{ day: "2026-09-30", label: "incisivo centrale (71)" }], grown: [{ day: null, label: "molare (36)" }] },
+      t: t as never,
+      formatDate: (value) => new Date(value).toISOString().slice(0, 10),
+      formatMonth: (month) => month,
+    });
+    expect(withTeeth).toContain("<h2>report.lostTeeth</h2><table><tr><td>2026-09-30</td><td>incisivo centrale (71)</td></tr></table>");
+    expect(withTeeth).toContain("<h2>report.grownTeeth</h2><table><tr><td>teeth.noDay</td><td>molare (36)</td></tr></table>");
     expect(escapeHtml(`<a href="x">'`)).toBe("&lt;a href=&quot;x&quot;&gt;&#39;");
   });
 });

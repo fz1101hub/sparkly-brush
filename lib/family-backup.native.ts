@@ -19,6 +19,7 @@ import {
 } from "@/lib/family-backup-format";
 import { localDateKey } from "@/lib/day-progress";
 import { loadFamilyProfiles, saveFamilyProfiles } from "@/lib/family-profiles";
+import { changeGrownUps, loadGrownUps, mergeGrownUps } from "@/lib/grown-ups";
 import { runRestoreOperation } from "@/lib/history-operation";
 import { getParentRewardsStorage } from "@/lib/parent-rewards";
 import { getPreferencesStorage } from "@/lib/preferences";
@@ -76,7 +77,7 @@ export async function buildFamilyBackup(defaultName: string): Promise<FamilyBack
       if (file.exists) file.delete();
     }
   }
-  return { format: FAMILY_BACKUP_FORMAT, version: 1, createdAt: Date.now(), profiles: family.profiles, children };
+  return { format: FAMILY_BACKUP_FORMAT, version: 1, createdAt: Date.now(), profiles: family.profiles, children, grownUps: await loadGrownUps() };
 }
 
 export async function exportFamilyBackup(dialogTitle: string, defaultName: string): Promise<{ children: number; sessions: number }> {
@@ -171,6 +172,8 @@ export async function restoreFamilyBackup(backup: FamilyBackupFile, defaultName:
       } catch (error) {
         throw new FamilyRestoreInterrupted(error instanceof Error ? error.message : undefined);
       }
+      const { grownUps } = backup;
+      if (grownUps) await changeGrownUps((current) => mergeGrownUps(current, grownUps));
       return restored;
     });
   } finally {

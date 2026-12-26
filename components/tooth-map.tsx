@@ -4,7 +4,6 @@ import { DesignText as Text } from "@/components/design-text";
 import { useContentWidth } from "@/hooks/use-content-width";
 
 import { useI18n } from "@/contexts/locale-context";
-import { contentLocale } from "@/lib/locale-types";
 import {
   TOOTH_NAMES,
   fdiNumber,
@@ -36,8 +35,11 @@ const SIZE: Record<ToothType, number> = {
   wisdom: 0.088,
 };
 
-/** "lost": a baby tooth that fell out (the mouse's house), drawn as a dashed gap. */
-export type ToothMark = "selected" | "correct" | "wrong" | "lost";
+/**
+ * "lost": a baby tooth that fell out (the mouse's house), drawn as a dashed gap; "grown": an adult
+ * tooth that came through.
+ */
+export type ToothMark = "selected" | "correct" | "wrong" | "lost" | "grown";
 
 /**
  * The mouth seen from the front, as when looking at a friend: the child's right side is on the
@@ -63,9 +65,7 @@ export function ToothMap({
   /** A star on the first adult molars, the new teeth to protect. */
   starSixYear?: boolean;
 }) {
-  const { t, locale: appLocale } = useI18n();
-  // Educational content in the languages it exists in (voce 71: newer UI languages read English).
-  const locale = contentLocale(appLocale);
+  const { t, locale } = useI18n();
   const { width: screen } = useContentWidth();
   const width = Math.min(screen - 48, 360);
   const height = width * 0.92;
@@ -106,6 +106,7 @@ export function ToothMap({
           star ? t("toothMap.sixYear") : null,
           showFdi ? t("toothMap.fdi", { number: fdi }) : null,
           mark === "lost" ? t("toothMap.lost") : null,
+          mark === "grown" ? t("toothMap.grown") : null,
         ]
           .filter(Boolean)
           .join(", ");
@@ -127,7 +128,7 @@ export function ToothMap({
               height: size,
               borderRadius: size * 0.38,
               backgroundColor:
-                mark === "correct"
+                mark === "correct" || mark === "grown"
                   ? "#7BD88F"
                   : mark === "wrong"
                     ? "#FF9B9B"
@@ -143,7 +144,7 @@ export function ToothMap({
                   ? "#1D4ED8"
                   : mark === "wrong"
                     ? "#B42318"
-                    : mark === "correct"
+                    : mark === "correct" || mark === "grown"
                       ? "#17633F"
                       : mark === "lost"
                         ? "#6B7280"

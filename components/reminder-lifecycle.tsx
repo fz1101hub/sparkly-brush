@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
@@ -9,12 +9,24 @@ import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { getBrushStorage } from "@/lib/brush-storage";
 import { errorText } from "@/lib/localized-error";
-import { doneTodayFrom } from "@/lib/reminder-plan";
-import { getReminderService, reminderText } from "@/lib/reminders";
+import { useParentGate } from "@/contexts/parent-gate-context";
+import { usePreferences } from "@/contexts/preferences-context";
+import { localDateKey } from "@/lib/day-progress";
+import { getExtrasStorage } from "@/lib/extras";
+import { offlineBrushing } from "@/lib/offline-brushing";
+import { doneTodayFrom, SNOOZE_MINUTES, withOffline, type DoneToday } from "@/lib/reminder-plan";
+import { getReminderService, reminderText, type ReminderTap } from "@/lib/reminders";
 import { reminderAdapter, scheduleDentistReminder, scheduleWeeklySummary, subscribeReminderTap } from "@/lib/reminder-platform";
 import { nextSummaryAt } from "@/lib/weekly";
 import { useExtras } from "@/contexts/extras-context";
 import { dentistReminderAt } from "@/lib/dental-care";
+
+/** What a child who is not on screen already brushed today, from their own records. */
+async function siblingDone(profileId: string): Promise<DoneToday> {
+  const sessions = await getBrushStorage(profileId).loadHistoryBundle().then((bundle) => bundle.recentHistory, () => []);
+  const offline = await getExtrasStorage(profileId).load().then((record) => record.offlineToday, () => null);
+  return withOffline(doneTodayFrom(sessions, Date.now()), offline, Date.now());
+}
 
 /** Keeps every child's scheduled reminders in step and opens the child a reminder was for. */
 export function ReminderLifecycle() {
@@ -23,13 +35,17 @@ export function ReminderLifecycle() {
   const router = useRouter();
   const { locale, t } = useI18n();
   const [error, setError] = useState<unknown>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const { requireParent } = useParentGate();
+  const { ready: preferencesReady } = usePreferences();
+  const { extras, apply } = useExtras();
   const { profiles, switchProfile } = family;
   const activeId = family.active.id;
   const activeName = family.active.name;
   const { history, demoMode } = useBrush();
   // Real sessions only: a demo session must not silence tonight's reminder.
   const today = useCurrentDayTimestamp();
-  const done = doneTodayFrom(demoMode ? [] : history, today);
+  const done = withOffline(doneTodayFrom(demoMode ? [] : history, today), extras.offlineToday, today);
   const doneMorning = done.morning;
   const doneEvening = done.evening;
 
@@ -43,16 +59,14 @@ export function ReminderLifecycle() {
       if (profile.id === activeId) continue;
       void (async () => {
         // A sibling who already brushed is not reminded, whoever is using the phone now.
-        const sessions = await getBrushStorage(profile.id).loadHistoryBundle().then((bundle) => bundle.recentHistory, () => []);
         await getReminderService(profile.id).reconcile(
-          reminderText(t, profile.name), reminderAdapter, false, doneTodayFrom(sessions, Date.now()), children,
+          reminderText(t, profile.name), reminderAdapter, false, await siblingDone(profile.id), children,
         );
       })().catch(() => {});
     }
   }, [activeId, children, locale, profiles, t, today]);
 
   // The dentist visit of the active child (voce 32): set in the family area or restored.
-  const { extras } = useExtras();
   const visit = extras.dentistVisit;
   const visitDay = visit?.day ?? null;
   const visitNotice = visit?.noticeDays ?? null;
@@ -82,24 +96,60 @@ export function ReminderLifecycle() {
       .catch(() => {});
   }, [activeId, activeName, children, doneEvening, doneMorning, locale, t, today]);
 
+  // The buttons under a reminder act on the child it was for, without switching the profile.
+  const act = useEffectEvent((tap: ReminderTap, name: string) => {
+    const { profileId: id, moment, day } = tap;
+    if (!moment || !day) return;
+    const service = getReminderService(id);
+    const text = reminderText(t, name);
+    if (tap.action === "snooze") {
+      // Yesterday's reminder still in the list: its brushing cannot be asked for any more.
+      if (day !== localDateKey(Date.now())) return;
+      void (async () => {
+        await service.snooze(moment, text, reminderAdapter, id === activeId ? done : await siblingDone(id), children);
+        setNotice(t("reminders.snoozed", { name, minutes: SNOOZE_MINUTES }));
+      })().catch(setError);
+      return;
+    }
+    requireParent(() => {
+      void (async () => {
+        if (id === activeId) await apply((previous) => offlineBrushing(previous, day, moment));
+        else {
+          const storage = getExtrasStorage(id);
+          await storage.save(offlineBrushing(await storage.load(), day, moment));
+          await service.reconcile(text, reminderAdapter, false, await siblingDone(id), children);
+        }
+        setNotice(t(moment === "morning" ? "reminders.doneMorning" : "reminders.doneEvening", { name }));
+      })().catch(setError);
+    });
+  });
+
+  // A button can open a closed app: until the settings are read the parent lock still looks off.
+  // The tap is not lost, the subscription asks for the last one.
   useEffect(
     () =>
-      subscribeReminderTap((id) => {
-        if (!profiles.some((p) => p.id === id)) return;
+      !preferencesReady ? undefined : subscribeReminderTap((tap) => {
+        const profile = profiles.find((p) => p.id === tap.profileId);
+        if (!profile) return;
+        if (tap.action !== "open") {
+          act(tap, profile.name);
+          return;
+        }
         void (async () => {
           try {
-            if (id !== activeId) await switchProfile(id);
+            if (profile.id !== activeId) await switchProfile(profile.id);
             else router.replace("/(tabs)");
           } catch (caught) {
             setError(caught);
           }
         })();
       }),
-    [activeId, profiles, router, switchProfile],
+    [activeId, preferencesReady, profiles, router, switchProfile],
   );
 
-  return error ? (
+  return error || notice ? (
     <View
+      testID="reminder-notice"
       accessibilityLiveRegion="polite"
       style={{
         padding: 16,
@@ -109,11 +159,14 @@ export function ReminderLifecycle() {
       }}
     >
       <Text style={{ color: colors.foreground, fontSize: 16 }}>
-        {errorText(error, t, "family.switch.error.sessionActive")}
+        {error ? errorText(error, t, "family.switch.error.sessionActive") : notice}
       </Text>
       <Pressable
         accessibilityRole="button"
-        onPress={() => setError(null)}
+        onPress={() => {
+          setError(null);
+          setNotice(null);
+        }}
         style={{ minHeight: 48, justifyContent: "center" }}
       >
         <Text style={{ color: colors.primary, fontSize: 16 }}>{t("reminders.tap.dismiss")}</Text>

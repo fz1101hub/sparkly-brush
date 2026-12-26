@@ -1,0 +1,611 @@
+import type { ContentPack } from "@/lib/learning/content/types";
+
+/** Educational texts in English: to be checked by a dentist and a native speaker before release. */
+export const en: ContentPack = {
+  toothNames: {
+    centralIncisor: "central incisor",
+    lateralIncisor: "lateral incisor",
+    canine: "canine",
+    premolar: "premolar",
+    molar: "molar",
+    wisdom: "wisdom tooth",
+  },
+  foods: {
+    cheese: "Cheese",
+    carrot: "Carrot",
+    apple: "Apple",
+    water: "Water",
+    milk: "Milk",
+    broccoli: "Broccoli",
+    egg: "Egg",
+    cucumber: "Cucumber",
+    candy: "Sweets",
+    lollipop: "Lollipop",
+    fizzy: "Fizzy drink",
+    chocolate: "Chocolate",
+    cookies: "Biscuits",
+    donut: "Doughnut",
+    cake: "Cake",
+    honey: "Honey",
+  },
+  bubbles: {
+    rainbow: "Rainbow bubble",
+    forest: "Forest bubble",
+    spark: "Spark bubble",
+    moon: "Moon bubble",
+    smile: "Super smile bubble",
+  },
+  seasons: [
+    {
+      title: "The map of the Golden Smile",
+      episodes: [
+        {
+          title: "The map in the bottle",
+          parts: [
+            "On the village beach, Bloopi found a bottle that sparkled.",
+            "Inside was a map: “Whoever follows the path will find the Golden Smile.”",
+            "Spriggo, Flarello, Voltuff and Moonbit ran to have a look.",
+            "At the bottom of the map there was a tiny paw print. Whose could it be?",
+          ],
+        },
+        {
+          title: "The bubble bridge",
+          parts: [
+            "The first stop was a wide river with no bridge.",
+            "Bloopi blew, and bubbles as big as balloons floated from its fins.",
+            "Hopping from bubble to bubble, the friends reached the other side.",
+            "On the bank a note was waiting: “Well done. But the next test is in the dark.”",
+          ],
+        },
+        {
+          title: "The cave without light",
+          parts: [
+            "The cave was so dark that nobody could see their own tail.",
+            "Moonbit closed its eyes, concentrated and began to glow like the moon.",
+            "In its light, drawings of happy teeth appeared on the walls.",
+            "At the back of the cave something moved and said: “Squeak!”",
+          ],
+        },
+        {
+          title: "Pip the little mouse",
+          parts: [
+            "It was a little mouse with a pouch full of baby teeth.",
+            "“My name is Pip,” it said. “I look after the teeth that children lose.”",
+            "“I’m looking for the Golden Smile too: may someone with a pouch come along?”",
+            "Pip looked at the map and turned pale: “Oh no. The Sugary Wind Pass!”",
+          ],
+        },
+        {
+          title: "The Sugary Wind",
+          parts: [
+            "A very sweet wind blew over the pass, smelling of sweets.",
+            "Wherever it went, it left a sticky film on everyone’s teeth.",
+            "“Don’t worry,” said Spriggo. “Two minutes of brushing and the film is gone.”",
+            "The wind stopped all at once. Behind the clouds, someone was laughing.",
+          ],
+        },
+        {
+          title: "Caramello the giant",
+          parts: [
+            "A kind giant made of candyfloss came down from the clouds.",
+            "“I’m Caramello. I blow the wind because I feel lonely.”",
+            "Flarello offered him a crunchy apple: “Try this, it’s sweet and good for you.”",
+            "The giant smiled, and one of his teeth shone like gold. Was that the Golden Smile?",
+          ],
+        },
+        {
+          title: "It isn’t over yet",
+          parts: [
+            "“My golden tooth is only a crown,” laughed Caramello.",
+            "“The real Golden Smile is beyond the Forest of Threads.”",
+            "The giant waved goodbye and promised to blow only fresh air.",
+            "But as they entered the forest, the map began to fade away!",
+          ],
+        },
+        {
+          title: "The Forest of Threads",
+          parts: [
+            "Thin, shiny threads hung between the trees, like dental floss.",
+            "“They go where the toothbrush can’t reach,” Pip explained.",
+            "Voltuff made a spark, and the path reappeared on the map.",
+            "The path led straight to a lake. And in the lake there was a huge shadow.",
+          ],
+        },
+        {
+          title: "Granny Whale",
+          parts: [
+            "The shadow was an old whale, with baleen as white as snow.",
+            "“I’m Granny Whale. I eat little fish and only drink water.”",
+            "“That’s why I still have the smile I had when I was young,” she said proudly.",
+            "Then she whispered: “The Golden Smile has a guardian. And it doesn’t like sweets.”",
+          ],
+        },
+        {
+          title: "Enamel the guardian",
+          parts: [
+            "On top of the hill stood a dragon, all white and shiny.",
+            "“I am Enamel. I protect teeth like a suit of armour.”",
+            "“Only those who can tell me how long a good brushing lasts may pass.”",
+            "Everyone looked at Pip. Pip looked at you. Do you know?",
+          ],
+        },
+        {
+          title: "Two minutes",
+          parts: [
+            "“Two minutes!” everyone shouted together, and Pip loudest of all.",
+            "Enamel nodded: “And morning and evening, without forgetting the ones at the back.”",
+            "The dragon stepped aside and showed them a path of stars.",
+            "The path ended at a door locked with a tooth-shaped padlock.",
+          ],
+        },
+        {
+          title: "The key",
+          parts: [
+            "“We need a key,” said Spriggo, “but we don’t have one.”",
+            "Pip opened his pouch: inside, among the baby teeth, a golden tooth was shining.",
+            "“A child who always brushed gave it to me,” he said, moved.",
+            "The tooth slid into the padlock. Click. The door began to open…",
+          ],
+        },
+        {
+          title: "The mirror",
+          parts: [
+            "Behind the door there was no treasure, but a big mirror.",
+            "In the mirror, everyone saw their own smile, clean and bright.",
+            "“The Golden Smile is the one you carry with you,” said a voice.",
+            "The voice came from above. It was someone they knew well…",
+          ],
+        },
+        {
+          title: "The smile party",
+          parts: [
+            "It was Doctor Dentina, who had flown in on a hot-air balloon.",
+            "“I wrote the map myself, to see how brave you are.”",
+            "Back in the village they threw a party: Caramello brought fruit, Granny Whale sang.",
+            "And in the evening, before sleeping, everyone brushed their teeth. The next adventure? Soon!",
+          ],
+        },
+      ],
+    },
+    {
+      title: "The lighthouse that lost its light",
+      episodes: [
+        {
+          title: "The dark lighthouse",
+          parts: [
+            "One evening the village lighthouse went out, all of a sudden.",
+            "Without its light, the boats can’t find the harbour any more.",
+            "Pip climbed right to the top: the lamp was whole, but the light was gone.",
+            "On the glass there were small, sticky fingerprints. Who had been up there?",
+          ],
+        },
+        {
+          title: "Captain Bristle",
+          parts: [
+            "At the harbour a hedgehog in a sailor’s cap was waiting for them.",
+            "Its spines were straight and tidy, like the bristles of a toothbrush.",
+            "“I’m Captain Bristle. I saw five sparks fly away from the lighthouse!”",
+            "The boat set off at once. But down below something went: tick, tick, tick…",
+          ],
+        },
+        {
+          title: "The hidden passenger",
+          parts: [
+            "Inside a barrel there was a firefly, hugging an alarm clock.",
+            "“I’m Lumi. I live in the lighthouse and every evening I count the two minutes.”",
+            "“When the light broke I got scared, and I hid.”",
+            "Then the captain shouted: “Island ahead! But… why is it moving?”",
+          ],
+        },
+        {
+          title: "The moving island",
+          parts: [
+            "It wasn’t an island: it was Granny Whale, having a nap!",
+            "“Good morning, little ones. Something is tickling my back.”",
+            "In a pool of clear water shone the first spark: water was the only thing it liked.",
+            "“The second one,” whispered Granny Whale, “is where it never stops raining.”",
+          ],
+        },
+        {
+          title: "The valley of rain",
+          parts: [
+            "In the valley it was always raining, and everyone was rushing here and there.",
+            "The spark rushed away too, as soon as anyone ran towards it.",
+            "“Slowly,” said Moonbit. “Gently, like when we brush our teeth.”",
+            "The spark let itself be caught and the rain stopped. On the ground, those prints again!",
+          ],
+        },
+        {
+          title: "Gloop’s secret",
+          parts: [
+            "The prints ended in a cave, behind a waterfall.",
+            "There lived Gloop, a round little monster, sticky all over.",
+            "“I didn’t want to steal the light! I only touched it, because it was lovely, and it broke.”",
+            "“I know where the third spark is,” said Gloop softly. “At the back. Right at the very back.”",
+          ],
+        },
+        {
+          title: "Right at the very back",
+          parts: [
+            "The cave ended in a narrow tunnel where nobody ever went.",
+            "“It’s like the last teeth,” said Spriggo, “the ones everyone forgets.”",
+            "Flarello lit a little flame: the spark was right there, round the corner.",
+            "Two to go! But when they came out, the boat was gone.",
+          ],
+        },
+        {
+          title: "The missing boat",
+          parts: [
+            "The tide had carried the boat out to sea, far, far away.",
+            "Bloopi blew the biggest bubble of its life, and everyone jumped inside.",
+            "The bubble rose and rose, up to a cloud shaped like an ice cream.",
+            "“Who’s knocking?” said a gentle voice. And out of the cloud peeped… Caramello!",
+          ],
+        },
+        {
+          title: "The basket of apples",
+          parts: [
+            "“Something strange got caught in my wind,” said the giant.",
+            "In a basket of apples the fourth spark was hopping about, and wouldn’t come out.",
+            "Gloop tasted an apple for the very first time. “It goes crunch!” it laughed.",
+            "“The last spark,” said Caramello, “is with someone who can’t sleep any more.”",
+          ],
+        },
+        {
+          title: "The dragon who can’t sleep",
+          parts: [
+            "On the hill, Enamel the dragon had its eyes wide open.",
+            "“Since the lighthouse went dark I’ve kept watch all night. I’m so tired!”",
+            "The spark was shining on its nose, but the dragon was too tired to notice.",
+            "“What I need is a lullaby,” it sighed. “Do you know one?”",
+          ],
+        },
+        {
+          title: "The lullaby",
+          parts: [
+            "Moonbit sang very softly, and Lumi kept time with the alarm clock.",
+            "Everyone hummed along. You try too, with your toothbrush in your mouth!",
+            "Enamel yawned, closed its eyes, and the spark flew into Pip’s little bag.",
+            "Five sparks! But the lighthouse was far away, and night was falling.",
+          ],
+        },
+        {
+          title: "The race against the dark",
+          parts: [
+            "Granny Whale brought the boat back, pushing it with her forehead.",
+            "On the dark sea lots of little lights were waiting: the boats looking for home.",
+            "Gloop looked at its hands. “If I touch the glass I’ll make it dirty again,” it said sadly.",
+            "“Then we’ll wash it first,” said Pip. “There’s a toothbrush here for everyone!”",
+          ],
+        },
+        {
+          title: "Two minutes for the lighthouse",
+          parts: [
+            "Above, below, inside, outside: two whole minutes, counted by Lumi.",
+            "The glass was as clear as a drop of water again.",
+            "The five sparks went into the lamp, one by one. But everything stayed dark.",
+            "“There’s one missing,” said Lumi very quietly. “The smallest one. It’s me.”",
+          ],
+        },
+        {
+          title: "The light comes home",
+          parts: [
+            "Lumi flew into the lamp, and the lighthouse lit up the whole sea.",
+            "One after another the boats came back to the harbour, sounding their horns.",
+            "Gloop became the lighthouse keeper: it cleans the glass every morning and every evening.",
+            "And your smile tonight? It shines like the lighthouse. Good night, sailors!",
+          ],
+        },
+      ],
+    },
+  ],
+  stories: {
+    plaque: {
+      title: "Bloopi and the cheeky plaque",
+      pages: [
+        "One morning Bloopi woke up feeling strange: its teeth seemed to be wearing a sticky little jumper.",
+        "“That’s plaque!” said Moonbit. “It builds up every day, but a toothbrush sweeps it away.”",
+        "Bloopi brushed up, down, right and left, gently, for two whole minutes.",
+        "At the end it smiled at the mirror: its teeth were smooth and shiny. “See you tonight, plaque: I’ll send you away again!”",
+      ],
+    },
+    "lost-tooth": {
+      title: "Spriggo’s tooth",
+      pages: [
+        "One of Spriggo’s teeth had been wobbling for days. One evening, biting into an apple, the tooth came out.",
+        "Spriggo put it in a little box under the pillow. “I wonder if the Tooth Fairy will come tonight…”",
+        "In the night the Tooth Fairy came on tiptoe and took the tooth with great care: “What a clean tooth! I’ll take it to my little house.”",
+        "In the morning Spriggo found a note: “Thank you! Brush the new tooth well when it comes through.”",
+      ],
+    },
+    braces: {
+      title: "Flarello and the braces",
+      pages: [
+        "One day the orthodontist said to Flarello: “With braces your teeth will line up, like in a parade.”",
+        "At first Flarello felt a bit strange. Then it chose orange bands, just like its flames.",
+        "Every evening, after brushing, Flarello cleaned between the brackets with a little brush, taking its time.",
+        "On the day the braces came off, Flarello gave the biggest smile in the whole village.",
+      ],
+    },
+    water: {
+      title: "Voltuff is thirsty",
+      pages: [
+        "After a long run, Voltuff was very thirsty and spotted a sweet fizzy drink.",
+        "“Wait!” said Bloopi. “The germs in your mouth love sugar and turn it into acids that harm your teeth.”",
+        "Voltuff drank a big glass of cool water. “It’s delicious, and my teeth are happy!”",
+        "Since that day, when Voltuff is thirsty, it chooses water. Sweet drinks? Only now and then.",
+      ],
+    },
+    "night-snack": {
+      title: "Moonbit and the night",
+      pages: [
+        "Moonbit had already brushed its teeth when a lovely smell came from the kitchen.",
+        "“Just one little biscuit…” it thought. Then it touched its teeth with its tongue: they were so smooth.",
+        "“If I eat now, the bacteria will have a party all night!” So it took a sip of water and went back to bed.",
+        "It ate the biscuit the next day, at snack time. And it tasted even better.",
+      ],
+    },
+    "first-visit": {
+      title: "Voltuff counts to twenty",
+      pages: [
+        "Voltuff was going to see Doctor Dentina for the first time, and its tail was giving off sparks.",
+        "“Today we’re only counting,” she said. “A little mirror, a light, and your teeth all in a row.”",
+        "They counted together, nice and slowly: one, two, three… up to twenty! Number eighteen tickled.",
+        "“I’ll be back soon!” said Voltuff on the way out. “Maybe next time I’ll do the counting.”",
+      ],
+    },
+    "new-molar": {
+      title: "The new neighbour",
+      pages: [
+        "At the back of Spriggo’s mouth a new tooth came through, big and a little shy.",
+        "“Nobody sees me down here,” sighed the tooth. “And the toothbrush never comes by.”",
+        "That evening Spriggo opened wide and reached right to the back. “Hello! I didn’t know you were there!”",
+        "Ever since, every morning and every evening, Spriggo starts with that very tooth: its new neighbour.",
+      ],
+    },
+  },
+  quiz: {
+    choice: {
+      "body-baby-teeth": {
+        question: "How many baby teeth does a child have?",
+        answers: ["20", "32", "10"],
+        fact: "Children have 20 baby teeth. One by one, they make room for adult teeth.",
+      },
+      "body-adult-teeth": {
+        question: "How many teeth does an adult have, counting wisdom teeth?",
+        answers: ["32", "20", "40"],
+        fact: "An adult has 32 teeth, including 4 wisdom teeth, which sometimes never come through.",
+      },
+      "body-incisors": {
+        question: "Which teeth cut food, like when you bite an apple?",
+        answers: ["The incisors", "The molars", "The wisdom teeth"],
+        fact: "The incisors at the front cut. Canines tear, and the molars at the back grind food.",
+      },
+      "hygiene-twice": {
+        question: "How many times a day should you brush your teeth?",
+        answers: ["At least twice", "Once a week", "Only when they hurt"],
+        fact: "At least twice a day: in the morning and especially in the evening, before bed.",
+      },
+      "hygiene-two-minutes": {
+        question: "How long should brushing last?",
+        answers: ["2 minutes", "10 seconds", "Half an hour"],
+        fact: "2 minutes: 30 seconds for each of the four areas of the mouth.",
+      },
+      "hygiene-replace-brush": {
+        question: "How often should you change your toothbrush or brush head?",
+        answers: ["Every 3 months", "Every day", "Every 5 years"],
+        fact: "About every 3 months, or sooner if the bristles are worn: tired bristles clean less well.",
+      },
+      "hygiene-floss": {
+        question: "Where does dental floss reach better than a toothbrush?",
+        answers: ["Between the teeth", "On the tongue", "On the roof of the mouth"],
+        fact: "Between the teeth, where bristles struggle to get in. For little ones, a grown-up does the flossing.",
+      },
+      "food-cheese": {
+        question: "Which snack is kinder to your teeth?",
+        answers: ["A piece of cheese", "Sweets", "A fizzy drink"],
+        fact: "Cheese! Sweets and sugary drinks stick to teeth and feed bacteria.",
+      },
+      "food-frequency": {
+        question: "What is worse for your teeth?",
+        answers: ["Nibbling sweets many times a day", "Having a dessert after lunch", "Eating fruit at breakfast"],
+        fact: "Nibbling sweets many times a day: your teeth never get a break from acid attacks.",
+      },
+      "animals-beaver": {
+        question: "Why are a beaver’s teeth orange?",
+        answers: ["They contain iron", "It eats carrots", "They are dirty"],
+        fact: "A beaver’s enamel contains iron, which makes it orange and very tough for gnawing wood.",
+      },
+      "history-china-toothbrush": {
+        question: "Where was the bristle toothbrush, like today’s, born?",
+        answers: ["In China", "In Australia", "On the Moon"],
+        fact: "In China, at the end of the 1400s: the bristles were hog hair and the handle was bone or bamboo.",
+      },
+      "history-fauchard": {
+        question: "Who is considered the father of modern dentistry?",
+        answers: ["Pierre Fauchard", "Leonardo da Vinci", "Christopher Columbus"],
+        fact: "The Frenchman Pierre Fauchard: in 1728 he wrote the first great book on caring for teeth.",
+      },
+      "history-addis": {
+        question: "In England, at the end of the 1700s, William Addis started making toothbrushes in large numbers. Where is he said to have had the idea?",
+        answers: ["In prison", "At the beach", "At the circus"],
+        fact: "In prison, so the story goes: he made a toothbrush from a bone and some bristles and, once free, opened a factory.",
+      },
+      "world-ratoncito-perez": {
+        question: "In Spain, who brings a little gift for a lost tooth?",
+        answers: ["Ratoncito Pérez, a little mouse", "A dragon", "The cat"],
+        fact: "Ratoncito Pérez, a little mouse! In English-speaking countries it’s the Tooth Fairy.",
+      },
+      "world-petite-souris": {
+        question: "In France, who comes to collect the tooth under the pillow?",
+        answers: ["La petite souris, a little mouse", "A pirate", "A bear"],
+        fact: "La petite souris, the little mouse: she leaves a coin in exchange for the tooth.",
+      },
+      "world-tooth-fairy": {
+        question: "In English-speaking countries, who brings a gift for a lost tooth?",
+        answers: ["The Tooth Fairy", "The wolf", "A robot"],
+        fact: "The Tooth Fairy: she takes the tooth and leaves a surprise.",
+      },
+      "world-oral-health-day": {
+        question: "On what day is World Oral Health Day celebrated?",
+        answers: ["20 March", "25 December", "1 January"],
+        fact: "On 20 March: all over the world, people celebrate healthy teeth and mouths.",
+      },
+      "whose-shark": {
+        question: "Whose tooth is this? It is pointed like a triangle, with whole rows of spare ones behind it.",
+        answers: ["A shark’s", "A cow’s", "A rabbit’s"],
+        fact: "A shark’s! When it loses a tooth, one from the row behind moves forward to take its place.",
+      },
+      "whose-child": {
+        question: "Whose teeth are these? There are 20, small and white, and at around 6 years old they start falling out one by one.",
+        answers: ["A child’s", "A shark’s", "A cow’s"],
+        fact: "A child’s! These are baby teeth: underneath, the adult teeth are waiting their turn.",
+      },
+      "whose-cow": {
+        question: "Whose teeth are these? At the back they are wide and flat for grinding grass, and at the top front there are no incisors.",
+        answers: ["A cow’s", "A shark’s", "A snake’s"],
+        fact: "A cow’s! Instead of upper front teeth it has a hard pad of gum: it tears the grass, then chews it for a long time.",
+      },
+      "whose-snake": {
+        question: "Whose teeth are these? There are two, long and thin, and some have a channel inside, like a straw.",
+        answers: ["A venomous snake’s", "A rabbit’s", "A cow’s"],
+        fact: "A venomous snake’s! The venom comes out of those teeth, called fangs. Wild animals are best watched from far away.",
+      },
+      "whose-crocodile": {
+        question: "Whose teeth are these? There are lots of them, cone-shaped and nearly all alike, and when one falls out a new one grows, many, many times.",
+        answers: ["A crocodile’s", "An elephant’s", "A horse’s"],
+        fact: "A crocodile’s! Each tooth can be replaced dozens of times in its life. We only get two sets: baby teeth and adult teeth.",
+      },
+      "body-root": {
+        question: "Which part of a tooth can’t you see?",
+        answers: ["The root", "The crown", "The enamel"],
+        fact: "The root is hidden under the gum and holds the tooth firmly in place, like the roots of a tree.",
+      },
+      "hygiene-pea": {
+        question: "How much toothpaste does a child from 3 to 6 years need?",
+        answers: ["As much as a pea", "Half a tube", "A full spoon"],
+        fact: "A pea-sized amount is enough. At the end you spit it out, without swallowing it.",
+      },
+      "hygiene-gentle": {
+        question: "How do you move the toothbrush over your teeth?",
+        answers: ["Gently, over all the teeth", "Very hard, on just one tooth", "Only over the front teeth"],
+        fact: "Gently: pressing too hard can bother your gums. And don’t forget the teeth at the back.",
+      },
+      "animals-narwhal": {
+        question: "What is the long spike that sticks out of a narwhal’s head?",
+        answers: ["A tooth", "A horn", "A branch"],
+        fact: "It’s a tooth! It grows in a spiral and can be more than 2 metres long.",
+      },
+      "history-nylon": {
+        question: "In 1938 toothbrushes arrived with bristles made of a new material. Which one?",
+        answers: ["Nylon", "Iron", "Paper"],
+        fact: "Nylon! Before that, bristles were often animal hair, for example from boars.",
+      },
+    },
+    truefalse: {
+      "body-enamel": {
+        question: "Tooth enamel is the hardest part of the human body.",
+        fact: "True! Enamel is harder than bone. But it can’t repair itself, so it needs looking after every day.",
+      },
+      "body-six-year-molars": {
+        question: "Around age 6 the first adult molars come through behind the baby teeth, without any tooth falling out.",
+        fact: "True! They are the “six-year molars”: they arrive at the back of the mouth and need careful brushing because they are hard to reach.",
+      },
+      "hygiene-tongue": {
+        question: "You can brush your tongue too, gently.",
+        fact: "True! Lots of bacteria live on the tongue: brushing it gently helps keep your breath fresh.",
+      },
+      "food-plaque-acids": {
+        question: "Plaque bacteria turn sugar into acids that damage enamel.",
+        fact: "True! That’s why plaque has to be brushed away every day.",
+      },
+      "food-water": {
+        question: "Drinking some water after a snack helps wash sugar away.",
+        fact: "True! Water is the best drink for your teeth.",
+      },
+      "food-acidic-drinks": {
+        question: "Acidic drinks, even sugar-free ones, can weaken enamel.",
+        fact: "True! The acids in some drinks slowly wear away enamel. Water is better.",
+      },
+      "animals-sharks": {
+        question: "Sharks lose and replace lots and lots of teeth during their lives.",
+        fact: "True! They have rows of spare teeth ready to replace the ones they lose.",
+      },
+      "animals-elephant": {
+        question: "An elephant’s tusks are teeth.",
+        fact: "True! They are very long incisors that keep growing throughout its life.",
+      },
+      "animals-chickens": {
+        question: "Chickens have teeth.",
+        fact: "False! Birds have no teeth: chickens swallow tiny stones that help them grind their food.",
+      },
+      "animals-rabbits": {
+        question: "Rabbits’ teeth never stop growing.",
+        fact: "True! They wear down as rabbits chew hay and grass, which is why rabbits are always nibbling.",
+      },
+      "history-egyptians": {
+        question: "The ancient Egyptians already used special powders to clean their teeth.",
+        fact: "True! They mixed ingredients such as eggshells and ash to rub their teeth clean.",
+      },
+      "history-washington": {
+        question: "George Washington’s false teeth were made of wood.",
+        fact: "False! That’s a legend: they were made of ivory, metal and real teeth.",
+      },
+      "world-roof": {
+        question: "In some Asian countries, children throw a baby tooth onto the roof, hoping the new one grows strong.",
+        fact: "True! It’s a tradition in several Asian countries: lower teeth go on the roof, upper teeth go towards the ground.",
+      },
+      "body-saliva": {
+        question: "Saliva helps to protect your teeth.",
+        fact: "True! Saliva carries away bits of food and makes acids weaker.",
+      },
+      "hygiene-spit": {
+        question: "After brushing you spit out the toothpaste, and there’s no need to rinse with lots of water.",
+        fact: "True! That way the fluoride in the toothpaste stays on your teeth for longer.",
+      },
+      "food-after-brushing": {
+        question: "After the evening brushing, before sleeping, it’s best to drink only water.",
+        fact: "True! At night there is less saliva in your mouth: water leaves no sugar on your teeth.",
+      },
+      "animals-snail": {
+        question: "Snails have thousands of tiny little teeth.",
+        fact: "True! They sit on a kind of rough tongue, called a radula, and are used to scrape leaves.",
+      },
+      "animals-blue-whale": {
+        question: "The blue whale chews with enormous teeth.",
+        fact: "False! It has no teeth: it has baleen plates, which filter the water and hold back tiny shrimps.",
+      },
+      "world-astronauts": {
+        question: "Astronauts brush their teeth in space too.",
+        fact: "True! They use very little water, because up there the drops float.",
+      },
+    },
+    order: {
+      "order-evening": {
+        question: "Put them in order: what do you do in the evening?",
+        items: ["I eat dinner", "I brush my teeth", "I go to sleep"],
+        fact: "Dinner first, then brushing, then bed: after brushing, only a little water.",
+      },
+      "order-growing-up": {
+        question: "Put them in order, first to last: what happens to teeth as you grow?",
+        items: ["The first baby tooth comes through", "The first baby tooth falls out", "A wisdom tooth comes through"],
+        fact: "The first tooth appears at around 6 months, the first one falls out at around 6 years, and wisdom teeth come when you are grown up, sometimes never.",
+      },
+      "order-toothbrush": {
+        question: "Put them in order, oldest to newest.",
+        items: ["The ancient Egyptians clean their teeth with a powder", "The bristle toothbrush is invented in China", "The electric toothbrush arrives"],
+        fact: "Egyptian tooth powders are thousands of years old, the bristle toothbrush appeared in China in 1498 and the electric one in the 1950s.",
+      },
+      "order-dentistry": {
+        question: "Put them in order, oldest to newest.",
+        items: ["Pierre Fauchard writes the first big book about teeth", "William Addis makes lots of toothbrushes in England", "World Oral Health Day begins"],
+        fact: "Fauchard wrote his book in 1728, Addis started around 1780, and World Oral Health Day has existed since 2007.",
+      },
+      "order-brushing": {
+        question: "Put in order: how do you brush your teeth?",
+        items: ["I put toothpaste on the toothbrush", "I brush for 2 minutes", "I spit out the toothpaste"],
+        fact: "First the toothpaste, then 2 minutes of brushing, and at the end you spit. Done!",
+      },
+    },
+  },
+};

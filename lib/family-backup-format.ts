@@ -1,4 +1,5 @@
 import { MAX_FAMILY_PROFILES, MAX_PROFILE_NAME_LENGTH, type ChildProfile, type FamilyProfiles } from "@/lib/family-profiles";
+import { normalizeGrownUps, type GrownUps } from "@/lib/grown-ups";
 import { PRIMARY_PROFILE_ID } from "@/lib/profile-scope";
 
 /**
@@ -15,6 +16,8 @@ export type FamilyBackupFile = {
   createdAt: number;
   profiles: ChildProfile[];
   children: FamilyBackupChild[];
+  /** The grown-ups' brushings; missing in the files made before they existed. */
+  grownUps?: GrownUps;
 };
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -48,6 +51,7 @@ export function parseFamilyBackup(text: string): FamilyBackupFile {
     createdAt: Number.isFinite(value.createdAt) ? Number(value.createdAt) : 0,
     profiles,
     children: children.map((child) => ({ ...child, name: profiles.find((profile) => profile.id === child.profileId)!.name })),
+    ...(value.grownUps !== undefined ? { grownUps: normalizeGrownUps(value.grownUps) } : {}),
   };
 }
 

@@ -3,13 +3,14 @@ import { AppState, Linking, Pressable, StyleSheet, Switch, TextInput, View } fro
 
 import { DesignText as Text } from "@/components/design-text";
 import { useBrush } from "@/contexts/brush-context";
+import { useExtras } from "@/contexts/extras-context";
 import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
 import type { TranslationKey } from "@/lib/i18n";
 import { errorText } from "@/lib/localized-error";
 import { reminderAdapter } from "@/lib/reminder-platform";
-import { doneTodayFrom } from "@/lib/reminder-plan";
+import { doneTodayFrom, withOffline } from "@/lib/reminder-plan";
 import {
   DEFAULT_REMINDERS,
   getReminderService,
@@ -23,6 +24,7 @@ export function ReminderSettings() {
   const { active, profiles } = useFamily();
   const { history, demoMode } = useBrush();
   const { t } = useI18n();
+  const { extras } = useExtras();
   const service = useRef(getReminderService(active.id));
   const [settings, setSettings] = useState<Settings>({ ...DEFAULT_REMINDERS });
   const [ready, setReady] = useState(false);
@@ -94,7 +96,7 @@ export function ReminderSettings() {
         settings,
         reminderText(t, active.name),
         reminderAdapter,
-        doneTodayFrom(demoMode ? [] : history, Date.now()),
+        withOffline(doneTodayFrom(demoMode ? [] : history, Date.now()), extras.offlineToday, Date.now()),
         profiles.length,
       );
       setSettings(value);
@@ -110,6 +112,25 @@ export function ReminderSettings() {
     styles.input,
     { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background },
   ];
+  const timeRow = ([key, label, accessibilityLabel]: readonly [
+    "morning" | "evening" | "weekendMorning" | "weekendEvening", TranslationKey, TranslationKey,
+  ]) => (
+    <View key={key} style={styles.row}>
+      <Text style={[styles.label, { color: colors.foreground, flex: 1 }]}>{t(label)}</Text>
+      <TextInput
+        testID={`reminders-${key}`}
+        accessibilityLabel={t(accessibilityLabel)}
+        placeholder="08:00"
+        placeholderTextColor={colors.muted}
+        value={settings[key] ?? ""}
+        onChangeText={(value) => change(key, value)}
+        editable={ready && !saving}
+        maxLength={5}
+        keyboardType="numbers-and-punctuation"
+        style={inputStyle}
+      />
+    </View>
+  );
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>
@@ -134,23 +155,24 @@ export function ReminderSettings() {
           ["morning", "reminderSettings.morning", "reminderSettings.morningLabel"],
           ["evening", "reminderSettings.evening", "reminderSettings.eveningLabel"],
         ] as const
-      ).map(([key, label, accessibilityLabel]) => (
-        <View key={key} style={styles.row}>
-          <Text style={[styles.label, { color: colors.foreground, flex: 1 }]}>{t(label)}</Text>
-          <TextInput
-            testID={`reminders-${key}`}
-            accessibilityLabel={t(accessibilityLabel)}
-            placeholder="08:00"
-            placeholderTextColor={colors.muted}
-            value={settings[key]}
-            onChangeText={(value) => change(key, value)}
-            editable={ready && !saving}
-            maxLength={5}
-            keyboardType="numbers-and-punctuation"
-            style={inputStyle}
-          />
-        </View>
-      ))}
+      ).map(timeRow)}
+      <View style={styles.row}>
+        <Text style={[styles.label, { color: colors.foreground, flex: 1 }]}>{t("reminderSettings.weekend")}</Text>
+        <Switch
+          testID="reminders-weekend"
+          style={{ minHeight: 44, minWidth: 48 }}
+          accessibilityLabel={t("reminderSettings.weekend")}
+          value={settings.weekend === true}
+          disabled={!ready || saving || !reminderAdapter.available}
+          onValueChange={(value) => change("weekend", value)}
+        />
+      </View>
+      {settings.weekend
+        ? ([
+          ["weekendMorning", "reminderSettings.weekendMorning", "reminderSettings.weekendMorning"],
+          ["weekendEvening", "reminderSettings.weekendEvening", "reminderSettings.weekendEvening"],
+        ] as const).map(timeRow)
+        : null}
       <View style={styles.row}>
         <Text style={[styles.label, { color: colors.foreground, flex: 1 }]}>{t("reminderSettings.quiet")}</Text>
         <Switch
@@ -190,6 +212,7 @@ export function ReminderSettings() {
         </View>
       ) : null}
       <Text style={[styles.copy, { color: colors.muted }]}>{t("reminderSettings.lastCallNote")}</Text>
+      <Text style={[styles.copy, { color: colors.muted }]}>{t("reminderSettings.buttonsNote")}</Text>
       <Text style={[styles.copy, { color: colors.muted }]}>{t("reminderSettings.note")}</Text>
       <Pressable
         testID="reminders-save"

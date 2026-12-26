@@ -6,12 +6,14 @@ import { StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
 import { EnergyPill, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
 import { useBraces } from "@/contexts/braces-context";
+import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
 import { useColors } from "@/hooks/use-colors";
 import type { TranslationKey } from "@/lib/i18n";
 import { QUIZ_QUESTIONS } from "@/lib/learning/quiz-content";
 import { WAKE_TIME } from "@/lib/village";
+import { isBuildingShown } from "@/lib/visible-features";
 
 type Building = {
   id: string;
@@ -31,8 +33,10 @@ export function VillageSection() {
   const { t } = useI18n();
   const { state, asleep } = useVillage();
   const braces = useBraces();
+  const { hiddenFeatures } = useExtras().extras;
+  const villageShown = !hiddenFeatures.includes("village");
   const cards = QUIZ_QUESTIONS.filter((question) => state.cards.includes(question.id)).length;
-  const buildings: Building[] = [
+  const buildings = ([
     {
       id: "school",
       icon: "school",
@@ -102,13 +106,17 @@ export function VillageSection() {
       text: t("village.market.text"),
       actions: [{ label: t("village.market.open"), route: "/(tabs)/habitat", testID: "village-market" }],
     },
-  ];
+  ] satisfies Building[]).filter((building) => isBuildingShown(building.id, hiddenFeatures));
   return (
     <View testID="village-section" style={styles.section}>
-      <Text accessibilityRole="header" style={[styles.heading, { color: colors.foreground }]}>{t("village.title")}</Text>
-      <Text style={[villageStyles.small, { color: colors.muted }]}>{t("village.intro")}</Text>
-      <EnergyPill />
-      {asleep ? (
+      {villageShown ? (
+        <>
+          <Text accessibilityRole="header" style={[styles.heading, { color: colors.foreground }]}>{t("village.title")}</Text>
+          <Text style={[villageStyles.small, { color: colors.muted }]}>{t("village.intro")}</Text>
+          <EnergyPill />
+        </>
+      ) : null}
+      {asleep && villageShown ? (
         <View testID="village-sleeping" style={[styles.night, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}>
           <MaterialIcons accessible={false} name="nights-stay" size={24} color={colors.foreground} />
           <Text style={[villageStyles.small, styles.copy, { color: colors.foreground }]}>{t("village.asleep.banner", { time: WAKE_TIME })}</Text>

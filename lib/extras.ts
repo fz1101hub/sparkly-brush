@@ -8,6 +8,7 @@ import { AGE_GROUPS, DENTIST_NOTICE_DAYS, type AgeGroup, type DentistNoticeDays 
 import { GOAL_IDS, GOAL_TARGETS, type GoalId, type GoalProposal, type GoalTarget } from "@/lib/milestones";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
 import { normalizeVoiceMessage, type VoiceMessage } from "@/lib/voice-message";
+import { normalizeHiddenFeatures, type HideableFeature } from "@/lib/visible-features";
 import { cleanClinic, EMPTY_CLINIC, normalizeMonthStats, type ClinicHeader, type DentalRecord, type DentalRecordKind, type MonthStat } from "@/lib/reports";
 
 export type { DentalRecordKind } from "@/lib/reports";
@@ -98,6 +99,14 @@ export type Extras = {
   /** Microphone and camera (lotto 10): the parent's voice message and the mirror while brushing. */
   voiceMessage: VoiceMessage | null;
   mirror: boolean;
+  /** Extra activities the parent chose not to show to this child. */
+  hiddenFeatures: HideableFeature[];
+  /** The length that grows by itself: since when the current one, proposals on, and the pause after «Più avanti». */
+  sessionSecondsSince: string | null;
+  growthProposals: boolean;
+  growthWaitUntil: string | null;
+  /** «Già fatto» on a reminder: today's brushings recorded by the parent without the phone. */
+  offlineToday: { day: string; morning: boolean; evening: boolean } | null;
 };
 
 export const DEFAULT_EXTRAS: Extras = {
@@ -140,6 +149,11 @@ export const DEFAULT_EXTRAS: Extras = {
   zoneSeconds: null,
   voiceMessage: null,
   mirror: false,
+  hiddenFeatures: [],
+  sessionSecondsSince: null,
+  growthProposals: true,
+  growthWaitUntil: null,
+  offlineToday: null,
 };
 
 /** Letters, digits, spaces and a few signs; trimmed and cut to MAX_NAME_LENGTH. */
@@ -157,6 +171,8 @@ export const MAX_BRUSHED_DAYS = 800;
 const dayKeys = (list: unknown, max = 104): string[] => Array.isArray(list)
   ? [...new Set(list.filter((day): day is string => typeof day === "string" && DAY_KEY.test(day)))].sort().slice(-max)
   : [];
+
+const dayKeyOrNull = (value: unknown): string | null => (typeof value === "string" && DAY_KEY.test(value) ? value : null);
 
 export function normalizeExtras(raw: unknown): Extras {
   const value = (raw && typeof raw === "object" ? raw : {}) as Partial<Extras>;
@@ -251,6 +267,14 @@ export function normalizeExtras(raw: unknown): Extras {
         : null,
     voiceMessage: normalizeVoiceMessage(value.voiceMessage),
     mirror: value.mirror === true,
+    hiddenFeatures: normalizeHiddenFeatures(value.hiddenFeatures),
+    sessionSecondsSince: dayKeyOrNull(value.sessionSecondsSince),
+    growthProposals: value.growthProposals !== false,
+    growthWaitUntil: dayKeyOrNull(value.growthWaitUntil),
+    offlineToday:
+      value.offlineToday && dayKeyOrNull(value.offlineToday.day)
+        ? { day: value.offlineToday.day, morning: value.offlineToday.morning === true, evening: value.offlineToday.evening === true }
+        : null,
   };
 }
 

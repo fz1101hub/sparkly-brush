@@ -9,6 +9,7 @@ import { useBrushling } from "@/contexts/brushling-context";
 import { useExtras } from "@/contexts/extras-context";
 import { useOptionalFamily } from "@/contexts/family-context-value";
 import { useI18n } from "@/contexts/locale-context";
+import { useVillage } from "@/contexts/village-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
@@ -18,6 +19,7 @@ import { getBrushStorage } from "@/lib/brush-storage";
 import type { BrushSession } from "@/lib/brush-types";
 import { localDateKey } from "@/lib/day-progress";
 import { showMessage } from "@/lib/dialogs";
+import { fdiNumber, teethFor, TOOTH_NAMES, type Dentition } from "@/lib/learning/tooth-names";
 import { canSharePostcard, sharePostcard } from "@/lib/postcard-capture";
 import { PRIMARY_PROFILE_ID } from "@/lib/profile-scope";
 import { canSharePdf, printHtml, sharePdf, shareTextFile } from "@/lib/print";
@@ -58,7 +60,8 @@ function Card({ testID, title, children }: { testID: string; title: string; chil
 export function ReportsCenter() {
   const runAction = useAsyncAction();
   const colors = useColors();
-  const { t, formatDate, formatNumber } = useI18n();
+  const { t, locale, formatDate, formatNumber } = useI18n();
+  const { state: village } = useVillage();
   const family = useOptionalFamily();
   const { history, demoMode } = useBrush();
   const { selectedId } = useBrushling();
@@ -100,6 +103,18 @@ export function ReportsCenter() {
   }, [history, profileId, today]);
   const sessions = demoMode ? [] : archive.length ? archive : history;
 
+  const reportTeeth = (dentition: Dentition, recorded: readonly { id: string; day: string | null }[]) => [...recorded]
+    .sort((first, second) => (first.day ?? "").localeCompare(second.day ?? ""))
+    .flatMap(({ id, day }) => {
+      const tooth = teethFor(dentition).find((item) => item.id === id);
+      if (!tooth) return [];
+      const name = t("toothMap.toothLabel", {
+        name: TOOTH_NAMES[locale][tooth.type],
+        arch: t(tooth.arch === "upper" ? "toothMap.upper" : "toothMap.lower"),
+        side: t(tooth.side === "right" ? "toothMap.right" : "toothMap.left"),
+      });
+      return [{ day, label: `${fdiNumber(tooth, dentition)} · ${name}` }];
+    });
   // The clock of the latest minute: a session saved just now is in the report.
   const report = () => dentistReport(sessions, Math.max(now, real[0]?.startedAt ?? 0), period);
   const reportHtml = () => dentistReportHtml(report(), {
@@ -107,6 +122,7 @@ export function ReportsCenter() {
     clinic: extras.clinic,
     months: extras.monthStats,
     records: extras.dentalRecords,
+    teeth: { lost: reportTeeth("primary", village.lostTeeth), grown: reportTeeth("permanent", village.grownTeeth) },
     t,
     formatDate: longDate,
     formatMonth: (key) => {

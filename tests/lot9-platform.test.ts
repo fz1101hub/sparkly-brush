@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { contentLocale, CONTENT_LOCALES, SUPPORTED_LOCALES } from "@/lib/locale-types";
+import { QUIZ_QUESTIONS } from "@/lib/learning/quiz-content";
+import { EPISODES } from "@/lib/learning/serial-story";
+import { STORIES } from "@/lib/learning/stories";
 import { pluralCategory, translate } from "@/lib/i18n";
 import { addShortcutsMetaData, SHORTCUTS_XML } from "../plugins/with-android-shortcuts";
 
@@ -22,11 +24,11 @@ describe("scorciatoie dell'app (voce 43)", () => {
 });
 
 describe("altre lingue (voce 71)", () => {
-  it("le lingue nuove leggono i contenuti educativi in inglese", () => {
-    expect(SUPPORTED_LOCALES).toEqual(expect.arrayContaining(["pt", "nl", "pl"]));
-    expect(contentLocale("pt")).toBe("en");
-    expect(contentLocale("de")).toBe("de");
-    expect(CONTENT_LOCALES).not.toContain("pl");
+  it("le lingue nuove hanno i contenuti educativi tradotti, non quelli inglesi", () => {
+    for (const locale of ["pt", "nl", "pl"] as const) {
+      for (const texts of [...EPISODES, ...STORIES.map((story) => story.text)]) expect(texts[locale].title).not.toBe(texts.en.title);
+      for (const { id, text } of QUIZ_QUESTIONS) expect(text[locale].question, `${id}/${locale}`).not.toBe(text.en.question);
+    }
   });
 
   it("il polacco ha tre forme di plurale", () => {

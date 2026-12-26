@@ -17,7 +17,10 @@ const ADDITIONAL_ROUTES = [
   { name: "rewards", path: "/rewards", title: "I tuoi premi" },
   { name: "habitat", path: "/habitat", title: "La tana" },
   { name: "parent", path: "/parent", title: "Area genitori" },
-  { name: "settings", path: "/settings", title: "Impostazioni" },
+  { name: "settings", path: "/settings?group=child", title: "Che cosa si vede" },
+  { name: "settings-brushing", path: "/settings?group=brushing", title: "Durata della spazzolata con il timer" },
+  { name: "settings-reminders", path: "/settings?group=reminders", title: "Orari diversi sabato e domenica" },
+  { name: "settings-app", path: "/settings?group=app", title: "Blocco genitori" },
   { name: "hardware-test", path: "/hardware-test", title: "Collaudo hardware" },
   { name: "quiz", path: "/quiz", title: "Quiz del sorriso" },
   { name: "tooth-names", path: "/tooth-names", title: "Nomi dei denti" },
@@ -33,6 +36,9 @@ const ADDITIONAL_ROUTES = [
   { name: "album", path: "/album", title: "Album di figurine" },
   { name: "reports", path: "/reports", title: "Stampe e rapporti" },
   { name: "dental-booklet", path: "/dental-booklet", title: "Libretto dentale" },
+  { name: "siblings", path: "/siblings", title: "Tutti insieme" },
+  { name: "grown-ups", path: "/grown-ups", title: "I grandi di casa" },
+  { name: "new-phone", path: "/new-phone", title: "Passa al telefono nuovo" },
   { name: "not-found", path: "/collegamento-inesistente", title: "Pagina non trovata" },
 ] as const;
 
@@ -243,6 +249,16 @@ test.describe("WCAG automatic audit", () => {
     await page.getByTestId("mouse-record").click();
     await expect(page.getByTestId("mouse-thanks")).toBeVisible();
     await scan(page, testInfo, "tooth-mouse-recorded");
+    await page.getByTestId("teeth-map-permanent").click();
+    await page.getByTestId("tooth-upper-right-5").click();
+    await page.getByTestId("teeth-record").click();
+    await expect(page.getByTestId("teeth-welcome")).toBeVisible();
+    await scan(page, testInfo, "teeth-grown");
+    await page.goto("/grown-ups");
+    await page.getByTestId("grown-up-input").fill("Mamma");
+    await page.getByTestId("grown-up-add").click();
+    await expect(page.getByTestId("grown-up-name")).toBeVisible();
+    await scan(page, testInfo, "grown-ups-person");
     await page.goto("/library");
     await page.getByTestId("library-open-plaque").click();
     await expect(page.getByTestId("library-page")).toBeVisible();
@@ -365,7 +381,7 @@ test.describe("WCAG automatic audit of the parent gate", () => {
 
       test(`challenge before the parent area in ${colorScheme}`, async ({ page }, testInfo) => {
         await completeFirstRun(page);
-        await page.goto("/settings");
+        await page.goto("/settings?group=app");
         await page.getByRole("switch", { name: "Blocco genitori" }).click();
         await page.goto("/parent");
         await expect(page.getByTestId("parent-gate-card")).toBeVisible();

@@ -7,6 +7,7 @@ import {
   HARDWARE_TEST_CASES,
   type HardwareTestStatus,
 } from "@/lib/hardware-validation";
+import { SETTINGS_GROUPS } from "@/lib/settings-groups";
 
 const ROOT = process.cwd();
 const SOURCE_ROOTS = ["app", "components"];
@@ -38,6 +39,7 @@ function declaredTestIds(): Set<string> {
     }
   }
   for (const id of STARTER_IDS) ids.add(`starter-${id}`);
+  for (const group of SETTINGS_GROUPS) ids.add(`settings-group-${group}`);
   ids.add("history-session-0");
   for (const test of HARDWARE_TEST_CASES) {
     for (const status of HARDWARE_STATUSES) {

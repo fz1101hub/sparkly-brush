@@ -39,6 +39,11 @@ describe("backup di famiglia su SQLite reale", () => {
     await app.storage.getBrushStorage("primary").saveSessionWithLifetime(manual("emma-2", morning + 12 * 3_600_000));
     await app.storage.getBrushStorage("child-luca").saveSessionWithLifetime(manual("luca-1", morning));
     await getExtrasStorage("child-luca").save({ ...DEFAULT_EXTRAS, sessionSeconds: 60 });
+    const { changeGrownUps, withBrushing, withGrownUp } = await import("@/lib/grown-ups");
+    await changeGrownUps((current) => {
+      const next = withGrownUp(current, "Mamma", morning)!;
+      return withBrushing(next, next.people[0].id, morning, 120);
+    });
 
     const family = await import("@/lib/family-backup.native");
     const { parseFamilyBackup } = await import("@/lib/family-backup-format");
@@ -56,6 +61,16 @@ describe("backup di famiglia su SQLite reale", () => {
     expect((await phone.storage.getBrushStorage("child-luca").loadHistoryBundle()).lifetimeProgress.completedSessions).toBe(1);
     const extras = await import("@/lib/extras");
     expect((await extras.getExtrasStorage("child-luca").load()).sessionSeconds).toBe(60);
+
+    // The grown-ups come back too, and restoring twice leaves no doubles.
+    const grownUps = await import("@/lib/grown-ups");
+    const mum = async () => {
+      const data = await grownUps.loadGrownUps();
+      return data.people.map((person) => `${person.name}:${grownUps.historyOf(data, person.id).length}`);
+    };
+    expect(await mum()).toEqual(["Mamma:1"]);
+    await restoredFamily.restoreFamilyBackup(parseFamilyBackup(text), "Bimbo");
+    expect(await mum()).toEqual(["Mamma:1"]);
   });
 
   it("il backup automatico si fa una volta a settimana e tiene gli ultimi quattro", async () => {

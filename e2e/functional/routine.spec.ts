@@ -50,7 +50,7 @@ test.describe("routine: serie, nomi e impostazioni del genitore", () => {
 
   test("il genitore sceglie la durata della spazzolata con il timer", async ({ page }) => {
     await completeFirstRun(page);
-    await page.goto("/settings");
+    await page.goto("/settings?group=brushing");
     const oneMinute = page.getByTestId("session-length-60");
     await oneMinute.click();
     await expect(oneMinute).toHaveAttribute("aria-checked", "true");
@@ -117,7 +117,7 @@ test.describe("routine: serie, nomi e impostazioni del genitore", () => {
     await page.getByTestId("creature-name-input").fill("Blu");
     await page.getByTestId("creature-name-save").click();
     page.once("dialog", (dialog) => void dialog.accept());
-    await page.goto("/settings");
+    await page.goto("/settings?group=app");
     await page.getByTestId("family-wipe-button").click();
     await expect(page.getByTestId("onboarding-overlay")).toBeVisible();
     await page.reload();

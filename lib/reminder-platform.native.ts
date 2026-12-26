@@ -2,11 +2,16 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
 import { LocalizedError } from "@/lib/localized-error";
-import { reminderIdPrefix } from "@/lib/reminder-plan";
-import { reminderIdentifiers, type ReminderAdapter } from "@/lib/reminders";
+import { localDateKey } from "@/lib/day-progress";
+import { momentOf, reminderIdPrefix } from "@/lib/reminder-plan";
+import { reminderIdentifiers, type ReminderAdapter, type ReminderTap } from "@/lib/reminders";
 
 const NORMAL_CHANNEL = "brushlings-routine";
 const QUIET_CHANNEL = "brushlings-routine-quiet";
+/** The buttons under a reminder (no "-" or ":" in a category name). */
+const ROUTINE_CATEGORY = "brushlingsRoutine";
+const SNOOZE_ACTION = "snooze";
+const DONE_ACTION = "done";
 
 Notifications.setNotificationHandler({
   handleNotification: async (notification) => ({
@@ -87,6 +92,11 @@ export const reminderAdapter: ReminderAdapter = {
       await cancelAll(profileId);
       throw new LocalizedError("reminders.error.permissionDenied");
     }
+    // Both open the app: on Android a button that does not is lost when the app was closed.
+    await Notifications.setNotificationCategoryAsync(ROUTINE_CATEGORY, [
+      { identifier: SNOOZE_ACTION, buttonTitle: text.snoozeButton, options: { opensAppToForeground: true } },
+      { identifier: DONE_ACTION, buttonTitle: text.doneButton, options: { opensAppToForeground: true } },
+    ]).catch(() => undefined);
     await cancelAll(profileId);
     for (const reminder of plan) {
       await Notifications.scheduleNotificationAsync({
@@ -95,7 +105,13 @@ export const reminderAdapter: ReminderAdapter = {
           title: text.title,
           body: reminder.slot === "lastCall" ? text.lastCallBody : text.body,
           sound: settings.quiet ? false : "default",
-          data: { brushlingsProfile: profileId, quiet: settings.quiet },
+          categoryIdentifier: ROUTINE_CATEGORY,
+          data: {
+            brushlingsProfile: profileId,
+            quiet: settings.quiet,
+            moment: momentOf(reminder.slot),
+            day: localDateKey(reminder.at),
+          },
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -109,13 +125,14 @@ export const reminderAdapter: ReminderAdapter = {
 
 const handledResponses = new Set<string>();
 
-/** Opening a reminder switches to the child it was scheduled for. */
+/** Opening a reminder switches to the child it was scheduled for; its buttons say what to do. */
 export function subscribeReminderTap(
-  listener: (profileId: string) => void,
+  listener: (tap: ReminderTap) => void,
 ): () => void {
   let active = true;
   const receive = (response: Notifications.NotificationResponse | null) => {
-    const id = response?.notification.request.content.data?.brushlingsProfile;
+    const data = response?.notification.request.content.data;
+    const id = data?.brushlingsProfile;
     if (!active || !response || typeof id !== "string") return;
     const key = `${response.notification.request.identifier}:${response.notification.date}`;
     if (handledResponses.has(key)) return;
@@ -124,7 +141,13 @@ export function subscribeReminderTap(
       const oldest = handledResponses.values().next().value;
       if (oldest !== undefined) handledResponses.delete(oldest);
     }
-    listener(id);
+    const action = response.actionIdentifier === SNOOZE_ACTION || response.actionIdentifier === DONE_ACTION
+      ? response.actionIdentifier
+      : "open";
+    const moment = data?.moment === "morning" || data?.moment === "evening" ? data.moment : null;
+    listener({ profileId: id, action: moment ? action : "open", moment, day: typeof data?.day === "string" ? data.day : null });
+    // A button does not take the notification away by itself on Android.
+    if (action !== "open") void Notifications.dismissNotificationAsync(response.notification.request.identifier).catch(() => {});
     void Notifications.clearLastNotificationResponseAsync().catch(() => {});
   };
   const subscription = Notifications.addNotificationResponseReceivedListener(receive);

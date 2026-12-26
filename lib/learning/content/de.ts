@@ -1,0 +1,611 @@
+import type { ContentPack } from "@/lib/learning/content/types";
+
+/** Educational texts in German: to be checked by a dentist and a native speaker before release. */
+export const de: ContentPack = {
+  toothNames: {
+    centralIncisor: "mittlerer Schneidezahn",
+    lateralIncisor: "seitlicher Schneidezahn",
+    canine: "Eckzahn",
+    premolar: "kleiner Backenzahn",
+    molar: "großer Backenzahn",
+    wisdom: "Weisheitszahn",
+  },
+  foods: {
+    cheese: "Käse",
+    carrot: "Karotte",
+    apple: "Apfel",
+    water: "Wasser",
+    milk: "Milch",
+    broccoli: "Brokkoli",
+    egg: "Ei",
+    cucumber: "Gurke",
+    candy: "Bonbons",
+    lollipop: "Lutscher",
+    fizzy: "Limonade",
+    chocolate: "Schokolade",
+    cookies: "Kekse",
+    donut: "Donut",
+    cake: "Kuchen",
+    honey: "Honig",
+  },
+  bubbles: {
+    rainbow: "Regenbogenblase",
+    forest: "Waldblase",
+    spark: "Funkenblase",
+    moon: "Mondblase",
+    smile: "Super-Lächelblase",
+  },
+  seasons: [
+    {
+      title: "Die Karte des Goldenen Lächelns",
+      episodes: [
+        {
+          title: "Die Karte in der Flasche",
+          parts: [
+            "Am Strand des Dorfes fand Bloopi eine Flasche, die funkelte.",
+            "Darin lag eine Karte: „Wer dem Weg folgt, findet das Goldene Lächeln.“",
+            "Spriggo, Flarello, Voltuff und Moonbit kamen schnell angelaufen.",
+            "Unten auf der Karte war ein kleiner Pfotenabdruck. Wem gehört er wohl?",
+          ],
+        },
+        {
+          title: "Die Seifenblasenbrücke",
+          parts: [
+            "Die erste Station war ein breiter Fluss ohne Brücke.",
+            "Bloopi pustete, und aus seinen Flossen stiegen Blasen, so groß wie Bälle.",
+            "Von Blase zu Blase hüpften die Freunde ans andere Ufer.",
+            "Dort wartete ein Zettel: „Gut gemacht. Aber die nächste Prüfung ist im Dunkeln.“",
+          ],
+        },
+        {
+          title: "Die Höhle ohne Licht",
+          parts: [
+            "Die Höhle war so dunkel, dass niemand seinen eigenen Schwanz sah.",
+            "Moonbit schloss die Augen, konzentrierte sich und begann zu leuchten wie der Mond.",
+            "In seinem Licht erschienen an den Wänden Bilder von fröhlichen Zähnen.",
+            "Hinten in der Höhle bewegte sich etwas und machte: „Piep!“",
+          ],
+        },
+        {
+          title: "Pip, die kleine Maus",
+          parts: [
+            "Es war eine kleine Maus mit einem Beutel voller Milchzähne.",
+            "„Ich heiße Pip“, sagte sie. „Ich hüte die Zähne, die Kinder verlieren.“",
+            "„Ich suche auch das Goldene Lächeln: Darf jemand mit einem Beutel mitkommen?“",
+            "Pip sah auf die Karte und wurde blass: „Oh nein. Der Pass des Zuckerwinds!“",
+          ],
+        },
+        {
+          title: "Der Zuckerwind",
+          parts: [
+            "Über den Pass wehte ein ganz süßer Wind, der nach Bonbons duftete.",
+            "Wo er vorbeikam, blieb auf allen Zähnen ein klebriger Film.",
+            "„Keine Angst“, sagte Spriggo. „Zwei Minuten Zähneputzen, und der Film ist weg.“",
+            "Plötzlich hörte der Wind auf. Hinter den Wolken lachte jemand.",
+          ],
+        },
+        {
+          title: "Der Riese Caramello",
+          parts: [
+            "Aus den Wolken kam ein freundlicher Riese aus Zuckerwatte herab.",
+            "„Ich bin Caramello. Ich blase den Wind, weil ich mich einsam fühle.“",
+            "Flarello reichte ihm einen knackigen Apfel: „Probier mal, der ist süß und gesund.“",
+            "Der Riese lächelte, und einer seiner Zähne glänzte golden. War das das Goldene Lächeln?",
+          ],
+        },
+        {
+          title: "Es ist noch nicht vorbei",
+          parts: [
+            "„Mein goldener Zahn ist nur eine Krone“, lachte Caramello.",
+            "„Das echte Goldene Lächeln liegt hinter dem Wald der Fäden.“",
+            "Der Riese winkte zum Abschied und versprach, nur noch frische Luft zu pusten.",
+            "Doch als sie den Wald betraten, begann die Karte zu verblassen!",
+          ],
+        },
+        {
+          title: "Der Wald der Fäden",
+          parts: [
+            "Zwischen den Bäumen hingen dünne, glänzende Fäden, wie Zahnseide.",
+            "„Sie kommen dorthin, wo die Zahnbürste nicht hinkommt“, erklärte Pip.",
+            "Voltuff machte einen Funken, und auf der Karte erschien der Weg wieder.",
+            "Der Weg führte direkt zu einem See. Und im See war ein riesiger Schatten.",
+          ],
+        },
+        {
+          title: "Oma Wal",
+          parts: [
+            "Der Schatten war ein alter Wal mit Barten so weiß wie Schnee.",
+            "„Ich bin Oma Wal. Ich esse kleine Fische und trinke nur Wasser.“",
+            "„Darum habe ich noch das Lächeln aus meiner Jugend“, sagte sie stolz.",
+            "Dann flüsterte sie: „Das Goldene Lächeln hat einen Wächter. Und er mag keine Süßigkeiten.“",
+          ],
+        },
+        {
+          title: "Der Wächter Schmelz",
+          parts: [
+            "Oben auf dem Hügel stand ein Drache, ganz weiß und glänzend.",
+            "„Ich bin Schmelz. Ich schütze die Zähne wie eine Rüstung.“",
+            "„Nur wer mir sagt, wie lange gutes Zähneputzen dauert, darf vorbei.“",
+            "Alle sahen Pip an. Pip sah dich an. Weißt du es?",
+          ],
+        },
+        {
+          title: "Zwei Minuten",
+          parts: [
+            "„Zwei Minuten!“, riefen alle zusammen, und Pip am lautesten.",
+            "Schmelz nickte: „Und morgens und abends, ohne die ganz hinten zu vergessen.“",
+            "Der Drache trat zur Seite und zeigte einen Pfad aus Sternen.",
+            "Der Pfad endete vor einer Tür mit einem Schloss in Zahnform.",
+          ],
+        },
+        {
+          title: "Der Schlüssel",
+          parts: [
+            "„Wir brauchen einen Schlüssel“, sagte Spriggo, „aber wir haben keinen.“",
+            "Pip öffnete seinen Beutel: Zwischen den Milchzähnen glänzte ein goldener Zahn.",
+            "„Den hat mir ein Kind geschenkt, das immer Zähne geputzt hat“, sagte er gerührt.",
+            "Der Zahn passte ins Schloss. Klick. Die Tür ging langsam auf …",
+          ],
+        },
+        {
+          title: "Der Spiegel",
+          parts: [
+            "Hinter der Tür war kein Schatz, sondern ein großer Spiegel.",
+            "Im Spiegel sah jeder sein eigenes Lächeln, sauber und strahlend.",
+            "„Das Goldene Lächeln ist das, das ihr immer bei euch tragt“, sagte eine Stimme.",
+            "Die Stimme kam von oben. Es war jemand, den sie gut kannten …",
+          ],
+        },
+        {
+          title: "Das Lächelfest",
+          parts: [
+            "Es war Doktor Dentina, die in einem Heißluftballon geflogen kam.",
+            "„Die Karte habe ich geschrieben, um zu sehen, wie mutig ihr seid.“",
+            "Im Dorf feierten sie ein Fest: Caramello brachte Obst, Oma Wal sang.",
+            "Und abends vor dem Schlafen putzten alle ihre Zähne. Das nächste Abenteuer? Bald!",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Der Leuchtturm, der sein Licht verlor",
+      episodes: [
+        {
+          title: "Der dunkle Leuchtturm",
+          parts: [
+            "Eines Abends ging im Dorf der Leuchtturm aus, ganz plötzlich.",
+            "Ohne sein Licht finden die Boote den Hafen nicht mehr.",
+            "Pip kletterte bis ganz nach oben: Die Lampe war heil, aber das Licht war weg.",
+            "Auf dem Glas waren kleine, klebrige Abdrücke. Wer war da oben gewesen?",
+          ],
+        },
+        {
+          title: "Kapitän Borste",
+          parts: [
+            "Am Hafen wartete ein Igel mit einer Matrosenmütze auf sie.",
+            "Seine Stacheln standen gerade und ordentlich, wie die Borsten einer Zahnbürste.",
+            "„Ich bin Kapitän Borste. Ich habe fünf Funken vom Leuchtturm wegfliegen sehen!“",
+            "Das Boot fuhr sofort los. Aber ganz unten machte etwas: Tick, tick, tick …",
+          ],
+        },
+        {
+          title: "Wer hat sich da versteckt?",
+          parts: [
+            "In einem Fass saß ein Glühwürmchen und hielt einen Wecker im Arm.",
+            "„Ich bin Lumi. Ich wohne im Leuchtturm und zähle jeden Abend die zwei Minuten.“",
+            "„Als das Licht kaputtging, habe ich Angst bekommen und mich versteckt.“",
+            "Da rief der Kapitän: „Insel in Sicht! Aber … warum bewegt sie sich?“",
+          ],
+        },
+        {
+          title: "Die Insel, die sich bewegt",
+          parts: [
+            "Das war keine Insel: Das war Oma Wal, die ein Nickerchen machte!",
+            "„Guten Morgen, ihr Kleinen. Etwas kitzelt mich am Rücken.“",
+            "In einer Pfütze mit klarem Wasser leuchtete der erste Funke: Er mochte nur Wasser.",
+            "„Der zweite“, flüsterte Oma Wal, „ist dort, wo es niemals aufhört zu regnen.“",
+          ],
+        },
+        {
+          title: "Das Regental",
+          parts: [
+            "Im Tal regnete es immer, und alle rannten hin und her.",
+            "Auch der Funke flitzte davon, sobald jemand auf ihn zurannte.",
+            "„Langsam“, sagte Moonbit. „Ganz sanft, so wie beim Zähneputzen.“",
+            "Der Funke ließ sich fangen, und der Regen hörte auf. Am Boden wieder diese Abdrücke!",
+          ],
+        },
+        {
+          title: "Das Geheimnis von Klecks",
+          parts: [
+            "Die Abdrücke führten zu einer Höhle hinter einem Wasserfall.",
+            "Dort wohnte Klecks, ein kleines, rundes Monster, von oben bis unten klebrig.",
+            "„Ich wollte das Licht nicht klauen! Es war so schön, ich habe es nur angefasst. Da ging es kaputt.“",
+            "„Ich weiß, wo der dritte Funke ist“, sagte Klecks leise. „Hinten. Ganz, ganz hinten.“",
+          ],
+        },
+        {
+          title: "Ganz, ganz hinten",
+          parts: [
+            "Am Ende der Höhle war ein enger Gang, in den nie jemand ging.",
+            "„Das ist wie bei den letzten Zähnen“, sagte Spriggo, „die alle vergessen.“",
+            "Flarello machte mit einer kleinen Flamme Licht: Da war der Funke, gleich um die Ecke.",
+            "Noch zwei fehlten! Doch als sie herauskamen, war das Boot verschwunden.",
+          ],
+        },
+        {
+          title: "Das Boot ist weg",
+          parts: [
+            "Die Flut hatte das Boot aufs Meer hinausgetragen, weit, weit weg.",
+            "Bloopi pustete die größte Blase seines Lebens, und alle hüpften hinein.",
+            "Die Blase stieg und stieg, bis zu einer Wolke, die wie ein Eis aussah.",
+            "„Wer klopft denn da?“, fragte eine sanfte Stimme. Aus der Wolke guckte … Caramello!",
+          ],
+        },
+        {
+          title: "Der Apfelkorb",
+          parts: [
+            "„In meinen Wind ist etwas Seltsames geraten“, sagte der Riese.",
+            "In einem Korb mit Äpfeln hüpfte der vierte Funke und wollte nicht mehr heraus.",
+            "Klecks probierte zum allerersten Mal einen Apfel. „Der macht knack!“, lachte er.",
+            "„Der letzte Funke“, sagte Caramello, „ist bei jemandem, der nicht mehr schläft.“",
+          ],
+        },
+        {
+          title: "Der Drache, der nicht schläft",
+          parts: [
+            "Auf dem Hügel saß der Drache Schmelz mit weit offenen Augen.",
+            "„Seit der Leuchtturm dunkel ist, halte ich die ganze Nacht Wache. Ich bin so müde!“",
+            "Der Funke leuchtete auf seiner Nase, aber der Drache war zu müde, um es zu merken.",
+            "„Ich bräuchte ein Schlaflied“, seufzte er. „Kennt ihr eins?“",
+          ],
+        },
+        {
+          title: "Das Schlaflied",
+          parts: [
+            "Moonbit sang ganz leise, und Lumi gab mit dem Wecker den Takt an.",
+            "Alle summten mit. Probier es auch, mit der Zahnbürste im Mund!",
+            "Schmelz gähnte, machte die Augen zu, und der Funke flog in Pips Beutel.",
+            "Fünf Funken! Aber der Leuchtturm war weit weg, und es wurde schon Nacht.",
+          ],
+        },
+        {
+          title: "Schneller als die Dunkelheit",
+          parts: [
+            "Oma Wal brachte das Boot zurück und schob es mit der Stirn an.",
+            "Auf dem dunklen Meer warteten viele kleine Lichter: Boote, die nach Hause wollten.",
+            "Klecks sah auf seine Hände. „Wenn ich das Glas anfasse, wird es wieder schmutzig“, sagte er traurig.",
+            "„Dann putzen wir es zuerst“, sagte Pip. „Hier ist eine Zahnbürste für jeden!“",
+          ],
+        },
+        {
+          title: "Zwei Minuten für den Leuchtturm",
+          parts: [
+            "Oben, unten, innen, außen: zwei ganze Minuten, und Lumi zählte mit.",
+            "Das Glas wurde wieder so klar wie ein Wassertropfen.",
+            "Die fünf Funken flogen in die Lampe, einer nach dem anderen. Aber alles blieb dunkel.",
+            "„Einer fehlt noch“, sagte Lumi ganz leise. „Der kleinste. Das bin ich.“",
+          ],
+        },
+        {
+          title: "Das Licht kommt heim",
+          parts: [
+            "Lumi flog in die Lampe, und der Leuchtturm erhellte das ganze Meer.",
+            "Ein Boot nach dem anderen kam in den Hafen zurück und ließ sein Horn tuten.",
+            "Klecks wurde Leuchtturmwärter und putzt das Glas jeden Morgen und jeden Abend.",
+            "Und dein Lächeln heute Abend? Es strahlt wie der Leuchtturm. Gute Nacht, ihr Matrosen!",
+          ],
+        },
+      ],
+    },
+  ],
+  stories: {
+    plaque: {
+      title: "Bloopi und der freche Zahnbelag",
+      pages: [
+        "Eines Morgens wachte Bloopi mit einem komischen Gefühl auf: Die Zähne fühlten sich an, als trügen sie einen klebrigen kleinen Pulli.",
+        "„Das ist Zahnbelag!“, sagte Moonbit. „Er entsteht jeden Tag, aber die Zahnbürste fegt ihn weg.“",
+        "Bloopi putzte oben, unten, rechts und links, ganz sanft, zwei volle Minuten lang.",
+        "Am Ende lächelte Bloopi in den Spiegel: Die Zähne waren glatt und glänzend. „Bis heute Abend, Zahnbelag: Dann schicke ich dich wieder weg!“",
+      ],
+    },
+    "lost-tooth": {
+      title: "Spriggos Zahn",
+      pages: [
+        "Bei Spriggo wackelte seit Tagen ein Zahn. Eines Abends biss Spriggo in einen Apfel, und der Zahn fiel heraus.",
+        "Spriggo legte ihn in ein kleines Kästchen unter das Kopfkissen. „Ob heute Nacht wohl die Zahnfee kommt …?“",
+        "In der Nacht kam die Zahnfee auf Zehenspitzen und nahm den Zahn ganz vorsichtig: „Was für ein sauberer Zahn! Ich bringe ihn in mein kleines Haus.“",
+        "Am Morgen fand Spriggo einen Zettel: „Danke! Putz den neuen Zahn gut, wenn er kommt.“",
+      ],
+    },
+    braces: {
+      title: "Flarello und die Zahnspange",
+      pages: [
+        "Eines Tages sagte die Kieferorthopädin zu Flarello: „Mit einer Zahnspange stellen sich deine Zähne in eine Reihe, wie bei einer Parade.“",
+        "Am Anfang fühlte sich Flarello ein bisschen komisch. Dann suchte Flarello orange Gummis aus, wie die eigenen Flammen.",
+        "Jeden Abend nach dem Zähneputzen reinigte Flarello mit der Zwischenraumbürste ganz in Ruhe zwischen den Brackets.",
+        "Am Tag, an dem die Zahnspange herauskam, lächelte Flarello so breit wie niemand sonst im Dorf.",
+      ],
+    },
+    water: {
+      title: "Voltuff hat Durst",
+      pages: [
+        "Nach einem langen Lauf hatte Voltuff großen Durst und sah eine süße Limonade.",
+        "„Warte!“, sagte Bloopi. „Die Bakterien im Mund lieben Zucker und machen daraus Säuren, die den Zähnen schaden.“",
+        "Voltuff trank ein großes Glas kühles Wasser. „Das schmeckt super, und meine Zähne freuen sich!“",
+        "Seit diesem Tag trinkt Voltuff bei Durst Wasser. Süße Getränke? Nur ab und zu.",
+      ],
+    },
+    "night-snack": {
+      title: "Moonbit und die Nacht",
+      pages: [
+        "Moonbit hatte schon die Zähne geputzt, da kam ein leckerer Duft aus der Küche.",
+        "„Nur ein einziges Kekschen …“, dachte Moonbit. Dann strich die Zunge über die Zähne: Sie waren ganz glatt.",
+        "„Wenn ich jetzt esse, feiern die Bakterien die ganze Nacht!“ Also trank Moonbit einen Schluck Wasser und ging wieder ins Bett.",
+        "Den Keks aß Moonbit am nächsten Nachmittag. Und er schmeckte sogar noch besser.",
+      ],
+    },
+    "first-visit": {
+      title: "Voltuff zählt bis zwanzig",
+      pages: [
+        "Voltuff ging zum ersten Mal zu Doktor Dentina, und aus seinem Schwanz sprühten Funken.",
+        "„Heute zählen wir nur“, sagte sie. „Ein Spiegelchen, ein Licht und deine Zähne schön in einer Reihe.“",
+        "Sie zählten zusammen, ganz langsam: eins, zwei, drei … bis zwanzig! Nummer achtzehn kitzelte.",
+        "„Ich komme bald wieder!“, sagte Voltuff beim Gehen. „Vielleicht zähle nächstes Mal ich.“",
+      ],
+    },
+    "new-molar": {
+      title: "Der neue Nachbar",
+      pages: [
+        "Ganz hinten in Spriggos Mund kam ein neuer Zahn, groß und ein bisschen schüchtern.",
+        "„Hier hinten sieht mich keiner“, seufzte der Zahn. „Und die Zahnbürste kommt nie vorbei.“",
+        "Am Abend machte Spriggo den Mund weit auf und putzte bis ganz hinten. „Hallo! Ich wusste gar nicht, dass du da bist!“",
+        "Seitdem fängt Spriggo jeden Morgen und jeden Abend genau bei ihm an: beim neuen Nachbarn.",
+      ],
+    },
+  },
+  quiz: {
+    choice: {
+      "body-baby-teeth": {
+        question: "Wie viele Milchzähne hat ein Kind?",
+        answers: ["20", "32", "10"],
+        fact: "Kinder haben 20 Milchzähne. Nach und nach machen sie Platz für die bleibenden Zähne.",
+      },
+      "body-adult-teeth": {
+        question: "Wie viele Zähne hat ein Erwachsener mit den Weisheitszähnen?",
+        answers: ["32", "20", "40"],
+        fact: "Ein Erwachsener hat 32 Zähne, einschließlich der 4 Weisheitszähne, die manchmal gar nicht durchbrechen.",
+      },
+      "body-incisors": {
+        question: "Welche Zähne schneiden das Essen, zum Beispiel beim Biss in einen Apfel?",
+        answers: ["Die Schneidezähne", "Die Backenzähne", "Die Weisheitszähne"],
+        fact: "Die Schneidezähne vorne schneiden. Die Eckzähne reißen, und die Backenzähne hinten zermahlen das Essen.",
+      },
+      "hygiene-twice": {
+        question: "Wie oft am Tag sollte man die Zähne putzen?",
+        answers: ["Mindestens zweimal", "Einmal pro Woche", "Nur wenn sie wehtun"],
+        fact: "Mindestens zweimal am Tag: morgens und vor allem abends vor dem Schlafen.",
+      },
+      "hygiene-two-minutes": {
+        question: "Wie lange sollte das Zähneputzen dauern?",
+        answers: ["2 Minuten", "10 Sekunden", "Eine halbe Stunde"],
+        fact: "2 Minuten: 30 Sekunden für jeden der vier Bereiche im Mund.",
+      },
+      "hygiene-replace-brush": {
+        question: "Wie oft wechselt man die Zahnbürste oder den Bürstenkopf?",
+        answers: ["Alle 3 Monate", "Jeden Tag", "Alle 5 Jahre"],
+        fact: "Etwa alle 3 Monate oder früher, wenn die Borsten abgenutzt sind: Müde Borsten putzen schlechter.",
+      },
+      "hygiene-floss": {
+        question: "Wo kommt Zahnseide besser hin als die Zahnbürste?",
+        answers: ["Zwischen die Zähne", "Auf die Zunge", "An den Gaumen"],
+        fact: "Zwischen die Zähne, wo die Borsten schwer hinkommen. Bei Kleinen benutzt ein Erwachsener die Zahnseide.",
+      },
+      "food-cheese": {
+        question: "Welcher Snack ist freundlicher zu den Zähnen?",
+        answers: ["Ein Stück Käse", "Bonbons", "Eine Limonade"],
+        fact: "Käse! Bonbons und süße Getränke bleiben an den Zähnen und füttern die Bakterien.",
+      },
+      "food-frequency": {
+        question: "Was schadet den Zähnen mehr?",
+        answers: ["Den ganzen Tag immer wieder Süßes naschen", "Ein Dessert nach dem Mittagessen", "Obst zum Frühstück"],
+        fact: "Den ganzen Tag immer wieder naschen: Die Zähne bekommen nie eine Pause von den Säureangriffen.",
+      },
+      "animals-beaver": {
+        question: "Warum sind die Zähne des Bibers orange?",
+        answers: ["Sie enthalten Eisen", "Er frisst Karotten", "Sie sind schmutzig"],
+        fact: "Der Zahnschmelz des Bibers enthält Eisen: Das macht ihn orange und sehr widerstandsfähig beim Nagen an Holz.",
+      },
+      "history-china-toothbrush": {
+        question: "Wo wurde die Zahnbürste mit Borsten, ähnlich der heutigen, erfunden?",
+        answers: ["In China", "In Australien", "Auf dem Mond"],
+        fact: "In China, Ende des 15. Jahrhunderts: Die Borsten waren aus Schweinehaar, der Griff aus Knochen oder Bambus.",
+      },
+      "history-fauchard": {
+        question: "Wer gilt als Vater der modernen Zahnmedizin?",
+        answers: ["Pierre Fauchard", "Leonardo da Vinci", "Christoph Kolumbus"],
+        fact: "Der Franzose Pierre Fauchard: 1728 schrieb er das erste große Buch über die Behandlung der Zähne.",
+      },
+      "history-addis": {
+        question: "In England begann William Addis Ende des 18. Jahrhunderts, viele Zahnbürsten herzustellen. Wo soll er die Idee gehabt haben?",
+        answers: ["Im Gefängnis", "Am Strand", "Im Zirkus"],
+        fact: "Im Gefängnis, so erzählt man: Aus einem Knochen und Borsten baute er eine Zahnbürste und gründete später eine Fabrik.",
+      },
+      "world-ratoncito-perez": {
+        question: "Wer bringt in Spanien ein kleines Geschenk für einen ausgefallenen Zahn?",
+        answers: ["Die Maus Ratoncito Pérez", "Ein Drache", "Die Katze"],
+        fact: "Ratoncito Pérez, eine kleine Maus! Bei uns kommt manchmal die Zahnfee.",
+      },
+      "world-petite-souris": {
+        question: "Wer holt in Frankreich den Zahn unter dem Kopfkissen ab?",
+        answers: ["La petite souris, eine kleine Maus", "Ein Pirat", "Ein Bär"],
+        fact: "La petite souris, die kleine Maus: Sie lässt eine Münze für den Zahn da.",
+      },
+      "world-tooth-fairy": {
+        question: "Wer bringt in englischsprachigen Ländern ein Geschenk für einen ausgefallenen Zahn?",
+        answers: ["Die Zahnfee", "Der Wolf", "Ein Roboter"],
+        fact: "Die Tooth Fairy, die Zahnfee: Sie nimmt den Zahn und lässt eine Überraschung da.",
+      },
+      "world-oral-health-day": {
+        question: "An welchem Tag ist der Weltmundgesundheitstag?",
+        answers: ["20. März", "25. Dezember", "1. Januar"],
+        fact: "Am 20. März: Auf der ganzen Welt erinnert man an gesunde Zähne und einen gesunden Mund.",
+      },
+      "whose-shark": {
+        question: "Wem gehört dieser Zahn? Er ist spitz wie ein Dreieck, und dahinter warten ganze Reihen Ersatzzähne.",
+        answers: ["Dem Hai", "Der Kuh", "Dem Kaninchen"],
+        fact: "Dem Hai! Verliert er einen Zahn, rückt einer aus der Reihe dahinter nach vorne und nimmt seinen Platz ein.",
+      },
+      "whose-child": {
+        question: "Wem gehören diese Zähne? Es sind 20, klein und weiß, und mit etwa 6 Jahren fallen sie nach und nach aus.",
+        answers: ["Einem Kind", "Dem Hai", "Der Kuh"],
+        fact: "Einem Kind! Das sind Milchzähne: Darunter warten schon die bleibenden Zähne, bis sie dran sind.",
+      },
+      "whose-cow": {
+        question: "Wem gehören diese Zähne? Hinten sind sie breit und flach, um Gras zu zermahlen, und oben vorne gibt es keine Schneidezähne.",
+        answers: ["Der Kuh", "Dem Hai", "Der Schlange"],
+        fact: "Der Kuh! Statt oberer Schneidezähne hat sie eine harte Platte aus Zahnfleisch: Sie rupft das Gras ab und kaut es dann lange.",
+      },
+      "whose-snake": {
+        question: "Wem gehören diese Zähne? Es sind zwei, lang und dünn, und manche haben innen einen Kanal wie ein Strohhalm.",
+        answers: ["Der Giftschlange", "Dem Kaninchen", "Der Kuh"],
+        fact: "Der Giftschlange! Aus diesen Zähnen, den Giftzähnen, kommt das Gift. Wilde Tiere beobachtet man am besten aus der Ferne.",
+      },
+      "whose-crocodile": {
+        question: "Wem gehören diese Zähne? Es sind viele, kegelförmig und fast alle gleich, und fällt einer aus, wächst ein neuer nach, sehr oft.",
+        answers: ["Dem Krokodil", "Dem Elefanten", "Dem Pferd"],
+        fact: "Dem Krokodil! Jeder Zahn kann im Leben Dutzende Male ersetzt werden. Wir bekommen nur zwei Sätze: Milchzähne und bleibende Zähne.",
+      },
+      "body-root": {
+        question: "Welchen Teil vom Zahn kann man nicht sehen?",
+        answers: ["Die Wurzel", "Die Krone", "Den Zahnschmelz"],
+        fact: "Die Wurzel ist unter dem Zahnfleisch versteckt und hält den Zahn gut fest, wie die Wurzeln einen Baum.",
+      },
+      "hygiene-pea": {
+        question: "Wie viel Zahnpasta braucht ein Kind von 3 bis 6 Jahren?",
+        answers: ["So viel wie eine Erbse", "Eine halbe Tube", "Einen vollen Löffel"],
+        fact: "So viel wie eine Erbse reicht. Am Ende spuckt man sie aus und schluckt sie nicht hinunter.",
+      },
+      "hygiene-gentle": {
+        question: "Wie bewegt man die Zahnbürste über die Zähne?",
+        answers: ["Ganz sanft, über alle Zähne", "Ganz fest, nur an einem Zahn", "Nur über die vorderen Zähne"],
+        fact: "Ganz sanft: Zu festes Drücken kann dem Zahnfleisch wehtun. Und vergiss die Zähne ganz hinten nicht.",
+      },
+      "animals-narwhal": {
+        question: "Was ist die lange Spitze, die aus dem Kopf des Narwals ragt?",
+        answers: ["Ein Zahn", "Ein Horn", "Ein Ast"],
+        fact: "Es ist ein Zahn! Er wächst gedreht wie eine Schraube und kann länger als 2 Meter werden.",
+      },
+      "history-nylon": {
+        question: "1938 kamen Zahnbürsten mit Borsten aus einem neuen Material. Aus welchem?",
+        answers: ["Aus Nylon", "Aus Eisen", "Aus Papier"],
+        fact: "Aus Nylon! Vorher waren die Borsten oft Tierhaare, zum Beispiel vom Wildschwein.",
+      },
+    },
+    truefalse: {
+      "body-enamel": {
+        question: "Zahnschmelz ist der härteste Teil des menschlichen Körpers.",
+        fact: "Richtig! Zahnschmelz ist härter als Knochen. Er kann sich aber nicht selbst reparieren, deshalb braucht er jeden Tag Pflege.",
+      },
+      "body-six-year-molars": {
+        question: "Mit etwa 6 Jahren brechen hinter den Milchzähnen die ersten bleibenden Backenzähne durch, ohne dass ein Zahn ausfällt.",
+        fact: "Richtig! Das sind die „Sechsjahrmolaren“: Sie wachsen ganz hinten und müssen gut geputzt werden, weil man schwer an sie herankommt.",
+      },
+      "hygiene-tongue": {
+        question: "Auch die Zunge kann man putzen, ganz sanft.",
+        fact: "Richtig! Auf der Zunge leben viele Bakterien: Sanftes Putzen hilft gegen schlechten Atem.",
+      },
+      "food-plaque-acids": {
+        question: "Die Bakterien im Zahnbelag machen aus Zucker Säuren, die den Zahnschmelz angreifen.",
+        fact: "Richtig! Deshalb muss der Belag jeden Tag weggeputzt werden.",
+      },
+      "food-water": {
+        question: "Nach einem Snack etwas Wasser zu trinken hilft, den Zucker wegzuspülen.",
+        fact: "Richtig! Wasser ist das beste Getränk für die Zähne.",
+      },
+      "food-acidic-drinks": {
+        question: "Saure Getränke können den Zahnschmelz schwächen, auch ohne Zucker.",
+        fact: "Richtig! Die Säure mancher Getränke greift den Zahnschmelz langsam an. Wasser ist besser.",
+      },
+      "animals-sharks": {
+        question: "Haie verlieren im Laufe ihres Lebens sehr viele Zähne und bekommen neue.",
+        fact: "Richtig! Sie haben Reihen von Ersatzzähnen, die die verlorenen ersetzen.",
+      },
+      "animals-elephant": {
+        question: "Die Stoßzähne des Elefanten sind Zähne.",
+        fact: "Richtig! Es sind sehr lange Schneidezähne, die ein Leben lang wachsen.",
+      },
+      "animals-chickens": {
+        question: "Hühner haben Zähne.",
+        fact: "Falsch! Vögel haben keine Zähne: Hühner schlucken kleine Steinchen, die ihnen helfen, das Futter zu zerkleinern.",
+      },
+      "animals-rabbits": {
+        question: "Die Zähne von Kaninchen hören nie auf zu wachsen.",
+        fact: "Richtig! Sie nutzen sich beim Kauen von Heu und Gras ab, deshalb knabbern Kaninchen ständig.",
+      },
+      "history-egyptians": {
+        question: "Schon die alten Ägypter benutzten besondere Pulver, um sich die Zähne zu reinigen.",
+        fact: "Richtig! Sie mischten Zutaten wie Eierschalen und Asche und rieben damit die Zähne sauber.",
+      },
+      "history-washington": {
+        question: "Das Gebiss von George Washington war aus Holz.",
+        fact: "Falsch! Das ist eine Legende: Es bestand aus Elfenbein, Metall und echten Zähnen.",
+      },
+      "world-roof": {
+        question: "In manchen Ländern Asiens werfen Kinder den Milchzahn aufs Dach, damit der neue kräftig wächst.",
+        fact: "Richtig! Das ist in mehreren asiatischen Ländern Tradition: Untere Zähne kommen aufs Dach, obere in Richtung Boden.",
+      },
+      "body-saliva": {
+        question: "Spucke hilft, die Zähne zu schützen.",
+        fact: "Richtig! Spucke spült Essensreste weg und macht Säuren schwächer.",
+      },
+      "hygiene-spit": {
+        question: "Nach dem Putzen spuckt man die Zahnpasta aus und muss nicht mit viel Wasser nachspülen.",
+        fact: "Richtig! So bleibt das Fluorid aus der Zahnpasta länger auf den Zähnen.",
+      },
+      "food-after-brushing": {
+        question: "Nach dem Putzen am Abend, vor dem Schlafen, trinkt man am besten nur Wasser.",
+        fact: "Richtig! Nachts gibt es weniger Spucke im Mund: Wasser lässt keinen Zucker auf den Zähnen zurück.",
+      },
+      "animals-snail": {
+        question: "Schnecken haben Tausende winzig kleine Zähnchen.",
+        fact: "Richtig! Sie sitzen auf einer Art rauer Zunge, die Raspelzunge heißt, und schaben damit Blätter ab.",
+      },
+      "animals-blue-whale": {
+        question: "Der Blauwal kaut mit riesigen Zähnen.",
+        fact: "Falsch! Er hat keine Zähne: Er hat Barten. Sie sieben das Wasser und halten winzige Krebschen fest.",
+      },
+      "world-astronauts": {
+        question: "Auch Astronauten putzen sich im Weltall die Zähne.",
+        fact: "Richtig! Sie nehmen nur ganz wenig Wasser, weil da oben die Tropfen schweben.",
+      },
+    },
+    order: {
+      "order-evening": {
+        question: "Bring es in die richtige Reihenfolge: Was machst du am Abend?",
+        items: ["Ich esse zu Abend", "Ich putze die Zähne", "Ich gehe schlafen"],
+        fact: "Erst Abendessen, dann Zähneputzen, dann ins Bett: Nach dem Putzen gibt es nur noch etwas Wasser.",
+      },
+      "order-growing-up": {
+        question: "Bring es in die Reihenfolge, vom ersten zum letzten: Was passiert mit den Zähnen beim Großwerden?",
+        items: ["Der erste Milchzahn kommt", "Der erste Milchzahn fällt aus", "Ein Weisheitszahn kommt"],
+        fact: "Der erste Zahn kommt mit etwa 6 Monaten, der erste fällt mit etwa 6 Jahren aus, und die Weisheitszähne kommen erst bei Erwachsenen, manchmal nie.",
+      },
+      "order-toothbrush": {
+        question: "Bring es in die Reihenfolge, vom ältesten zum neuesten.",
+        items: ["Die alten Ägypter putzen die Zähne mit einem Pulver", "In China entsteht die Zahnbürste mit Borsten", "Die elektrische Zahnbürste kommt"],
+        fact: "Ägyptische Zahnpulver sind Tausende Jahre alt, die Borstenzahnbürste entstand 1498 in China und die elektrische in den 1950er-Jahren.",
+      },
+      "order-dentistry": {
+        question: "Bring es in die Reihenfolge, vom ältesten zum neuesten.",
+        items: ["Pierre Fauchard schreibt das erste große Buch über Zähne", "William Addis stellt in England viele Zahnbürsten her", "Der Weltmundgesundheitstag entsteht"],
+        fact: "Fauchard schrieb sein Buch 1728, Addis begann um 1780, und den Weltmundgesundheitstag gibt es seit 2007.",
+      },
+      "order-brushing": {
+        question: "Bring es in die richtige Reihenfolge: Wie putzt man sich die Zähne?",
+        items: ["Ich gebe Zahnpasta auf die Zahnbürste", "Ich putze 2 Minuten lang", "Ich spucke die Zahnpasta aus"],
+        fact: "Erst die Zahnpasta, dann 2 Minuten putzen und am Ende ausspucken. Fertig!",
+      },
+    },
+  },
+};

@@ -11,13 +11,15 @@ Arrivati con la PR #10 e portati su questo ramo (Expo 57) il 25 ottobre 2026; le
 - Cambio bambino bloccato durante una sessione, un avvio, una connessione o un salvataggio incompleto; le connessioni Bluetooth vengono chiuse prima del cambio. Demo e modalità reale non si scambiano con una sessione aperta.
 - Un manico appartiene al primo profilo che lo collega, anche dopo «Dimentica manico» o un cambio di manico: le scansioni degli altri profili lo ignorano e il collegamento lo assegna prima di connettersi. Così lo storico interno del dispositivo non viene importato da più bambini. Il manico abbinato prima dei profili resta del primo profilo.
 - Due notifiche locali al giorno per bambino, orari distinti e canale silenzioso, nella lingua della famiglia. Il permesso si chiede solo con un salvataggio esplicito; il riallineamento all'avvio non apre richieste. Il tocco sulla notifica apre il bambino giusto, ma non interrompe una sessione in corso. Il web spiega che servono le app native. L'entitlement push di iOS viene rimosso: non esistono notifiche remote.
+- Dal 26 dicembre 2026 il sabato e la domenica possono avere orari propri. La notifica ha due pulsanti, che aprono l'app: «Tra 10 minuti» programma un nuovo avviso, «Già fatto» segna la spazzolata fatta senza telefono e toglie gli avvisi rimasti; con il blocco genitori attivo chiede prima l'adulto.
+- «I grandi di casa» sono al massimo quattro, della famiglia e non di un bambino (`brushlings.grown-ups.v1`): solo nome e spazzolate, nel backup di famiglia e in «Cancella tutto».
 - Lo schermo resta acceso solo durante una sessione.
 
 ## Persistenza e concorrenza
 
 `createProfileStorage` e le factory dei repository fissano l'identità del profilo alla creazione e ogni provider tiene la propria istanza: una scrittura ritardata non può finire nel profilo appena selezionato. Database SQLite, journal di ripristino e journal del timer sono separati per bambino; la selezione cambia solo dopo il salvataggio del registro famiglia, e la Home torna visibile quando i provider del nuovo bambino sono pronti.
 
-Se una preferenza non si salva, l'interfaccia torna al valore precedente. I backup sono per bambino: per trasferire una famiglia si esporta un file per bambino e lo si ripristina nel profilo corrispondente. Dal 27 ottobre 2026 il backup su file include anche tema, promemoria, villaggio e modalità apparecchio del bambino. Dopo il ripristino i promemoria vengono riprogrammati sul telefono, che può chiedere il permesso per le notifiche; se lo si nega, le impostazioni lo segnalano. I file precedenti lasciano questi dati come sono. Non esistono account, servizi remoti o raccolta di dati dei bambini.
+Se una preferenza non si salva, l'interfaccia torna al valore precedente. I backup singoli sono per bambino; per trasferire una famiglia c'è un solo file con tutti i bambini e i grandi, e la guida «Passa al telefono nuovo». Dal 27 ottobre 2026 il backup su file include anche tema, promemoria, villaggio e modalità apparecchio del bambino. Dopo il ripristino i promemoria vengono riprogrammati sul telefono, che può chiedere il permesso per le notifiche; se lo si nega, le impostazioni lo segnalano. I file precedenti lasciano questi dati come sono. Non esistono account, servizi remoti o raccolta di dati dei bambini.
 
 ## Verifica
 

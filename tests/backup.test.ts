@@ -168,7 +168,7 @@ describe("portable Brushlings backup", () => {
     );
     const restored = parseBackupManifest(JSON.stringify(manifest));
     expect(restored.themeId).toBe("underwater");
-    expect(restored.reminders).toEqual({ ...reminders, lastCall: false, lastCallTime: "21:00" });
+    expect(restored.reminders).toEqual({ ...reminders, lastCall: false, lastCallTime: "21:00", weekend: false, weekendMorning: "09:00", weekendEvening: "20:30" });
 
     const tampered = parseBackupManifest(
       JSON.stringify({ ...manifest, themeId: "neon", reminders: { ...reminders, morning: "25:99" } }),

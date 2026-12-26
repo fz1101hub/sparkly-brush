@@ -7,7 +7,7 @@ Limiti degli store: titolo App Store 30 caratteri, sottotitolo 30; titolo Play 3
 ## Fatti su cui si basano i testi
 
 - Nessun account, nessun server dell’app, nessuna pubblicità, nessuno strumento di analisi o di crash reporting.
-- I dati (spazzolate, premi, impostazioni, villaggio, libretto dentale) restano sul telefono, in SQLite e nella memoria locale dell’app.
+- I dati (spazzolate, premi, impostazioni, villaggio, libretto dentale, date dei denti, nomi e spazzolate dei grandi di casa) restano sul telefono, in SQLite e nella memoria locale dell’app.
 - Bluetooth: solo per collegarsi al Philips Sonicare for Kids e leggere le sessioni registrate dal manico (`neverForLocation` su Android).
 - Notifiche: solo locali (promemoria, visita dal dentista, riepilogo settimanale); nessun token push.
 - Backup: file creati solo quando il genitore lo chiede o, se lo attiva, ogni settimana nella memoria dell’app e in una cartella che sceglie; escono dal telefono solo tramite il foglio di condivisione o la cartella scelta. Non sono protetti da una password.
@@ -83,7 +83,7 @@ Limiti degli store: titolo App Store 30 caratteri, sottotitolo 30; titolo Play 3
 **Titolare:** [nome e contatto del titolare da completare]. **Ultimo aggiornamento:** [data].
 
 1. **Quali dati raccogliamo.** Nessuno. L’app non ha account, server, pubblicità né strumenti di analisi. Non riceviamo né conserviamo dati dei bambini o dei genitori.
-2. **Dati sul telefono.** Le spazzolate, i premi, le impostazioni, il villaggio, il libretto dentale e le note dei genitori sono salvati solo sul telefono, nella memoria dell’app. Cancellando l’app o usando «Cancella tutti i dati della famiglia» vengono eliminati.
+2. **Dati sul telefono.** Le spazzolate, i premi, le impostazioni, il villaggio, il libretto dentale, le date dei denti, le note dei genitori e i nomi e le spazzolate degli adulti aggiunti in «I grandi di casa» sono salvati solo sul telefono, nella memoria dell’app. Cancellando l’app o usando «Cancella tutti i dati della famiglia» vengono eliminati.
 3. **Bluetooth.** Serve solo per collegarsi allo spazzolino Philips Sonicare for Kids e leggere le sessioni che il manico registra. Non viene usato per conoscere la posizione.
 4. **Notifiche.** Sono solo locali: promemoria, visita dal dentista e riepilogo settimanale, programmati sul telefono. Non usiamo notifiche push.
 5. **Backup e condivisioni.** I file di backup, i rapporti, i PDF e la cartolina escono dal telefono solo se il genitore li condivide (foglio di condivisione) o se attiva il backup automatico in una cartella che sceglie. I file non sono protetti da una password: chi li riceve può leggerli. Se sul telefono è attiva la copia automatica di iCloud o di Google, anche i dati dell’app ne fanno parte e valgono le regole di quel servizio.

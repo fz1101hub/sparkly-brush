@@ -6,21 +6,27 @@ completamento del 27 ottobre (nuovi tipi di domanda, «ascolta e ripeti», orto,
 perché siano rivisti **prima della pubblicazione**:
 
 - da un **dentista pediatrico** o un ortodontista per i contenuti di salute (quiz, consigli per l’apparecchio, visita);
-- da **madrelingua** per i nomi dei denti e le traduzioni in inglese, tedesco, francese e spagnolo.
+- da **madrelingua** per i nomi dei denti e le traduzioni in inglese, tedesco, francese, spagnolo, portoghese (brasiliano), olandese e polacco.
 
-Il documento è generato dai file sorgente (`lib/learning/quiz-content.ts`, `lib/learning/tooth-names.ts`,
-`locales/it/unified.ts`): se si corregge un testo, va corretto lì. Le traduzioni dei testi delle schermate sono in
-`locales/{en,de,fr,es}.ts` con le stesse chiavi indicate qui.
+Il documento è generato dai file sorgente: se si corregge un testo, va corretto lì. Dal 26 dicembre quiz, storie,
+episodi, nomi dei denti, cibi e bolle sono in `lib/learning/content/`, **un file per lingua** (`it.ts`, `en.ts`, `de.ts`,
+`fr.ts`, `es.ts`, `pt.ts`, `nl.ts`, `pl.ts`): a ogni madrelingua basta il suo. Le fonti e la risposta giusta di ogni
+domanda sono in `lib/learning/quiz-content.ts`. I testi delle schermate sono in `locales/it/` e
+`locales/{en,de,fr,es,pt,nl,pl}.ts` con le stesse chiavi indicate qui.
 
 **25 dicembre 2026:** l’audit ha corretto 508 testi nelle otto lingue (grammatica, plurali, frasi che non corrispondevano all’app). Non è una validazione clinica né di madrelingua: portoghese, olandese e polacco vanno rivisti come le altre lingue.
+
+**26 dicembre 2026:** aggiunti 12 domande del quiz, 3 storie, la seconda stagione della storia a puntate, le età di
+eruzione dei denti e la traduzione in portoghese, olandese e polacco di tutti i contenuti educativi, prima in inglese.
+Niente di questo è stato rivisto da un dentista o da un madrelingua: i dubbi già noti sono nella sezione 11.
 
 Legenda della revisione: ☐ da rivedere · ☑ approvato · ✎ da correggere (annotare accanto).
 
 ## 1. Quiz del sorriso
 
-39 domande in 6 categorie. Livello 1 = bambini di 4–6 anni, livello 2 = 7–9 anni.
+51 domande in 6 categorie. Livello 1 = bambini di 4–6 anni, livello 2 = 7–9 anni.
 Nei dati la risposta corretta delle domande a scelta è sempre la prima; l’app le mescola. Testo in italiano;
-le versioni nelle altre lingue sono nello stesso file, accanto a ogni domanda.
+le versioni nelle altre lingue sono in `lib/learning/content/`, con lo stesso identificativo.
 
 ### Corpo
 
@@ -68,6 +74,21 @@ le versioni nelle altre lingue sono nello stesso file, accanto a ogni domanda.
 - Ordine giusto: 1. Spunta il primo dente da latte → 2. Cade il primo dente da latte → 3. Spunta un dente del giudizio
 - Curiosità mostrata dopo la risposta: Il primo dente spunta verso i 6 mesi, il primo cade verso i 6 anni e i denti del giudizio arrivano da grandi, a volte mai.
 - Fonte: Cronologia dell’eruzione: primo dente deciduo verso i 6 mesi, prima permuta verso i 6 anni, terzi molari tra 17 e 25 anni.
+
+**☐ `body-saliva`** — livello 2
+
+- Domanda: La saliva aiuta a proteggere i denti.
+- Vero o falso: **Vero**
+- Curiosità mostrata dopo la risposta: Vero! La saliva porta via i resti di cibo e rende meno forti gli acidi.
+- Fonte: Saliva: detersione, effetto tampone sugli acidi e remineralizzazione dello smalto (American Dental Association, Saliva).
+
+**☐ `body-root`** — livello 2
+
+- Domanda: Quale parte del dente non si vede?
+- Risposta corretta: **La radice**
+- Risposte sbagliate: La corona · Lo smalto
+- Curiosità mostrata dopo la risposta: La radice sta nascosta sotto la gengiva e tiene il dente ben fermo, come le radici di un albero.
+- Fonte: Anatomia dentale: la radice è inserita nell’osso alveolare, sotto la gengiva.
 
 ### Igiene
 
@@ -117,6 +138,36 @@ le versioni nelle altre lingue sono nello stesso file, accanto a ogni domanda.
 - Curiosità mostrata dopo la risposta: Prima la cena, poi lo spazzolino e poi a nanna: dopo aver lavato i denti, solo un po’ d’acqua.
 - Fonte: Igiene orale pediatrica: spazzolare prima di dormire e poi bere solo acqua.
 
+**☐ `hygiene-pea`** — livello 1
+
+- Domanda: Quanto dentifricio serve a un bambino dai 3 ai 6 anni?
+- Risposta corretta: **Quanto un pisello**
+- Risposte sbagliate: Mezzo tubetto · Un cucchiaio pieno
+- Curiosità mostrata dopo la risposta: Ne basta quanto un pisello. Alla fine si sputa, senza ingoiarlo.
+- Fonte: American Dental Association e AAPD: dai 3 ai 6 anni dentifricio al fluoro in quantità pari a un pisello.
+
+**☐ `hygiene-spit`** — livello 2
+
+- Domanda: Dopo lo spazzolino si sputa il dentifricio, e non serve sciacquarsi con tanta acqua.
+- Vero o falso: **Vero**
+- Curiosità mostrata dopo la risposta: Vero! Così il fluoro del dentifricio resta più a lungo sui denti.
+- Fonte: NHS, How to keep your teeth clean: sputare il dentifricio e non risciacquare subito, per non portare via il fluoro.
+
+**☐ `hygiene-gentle`** — livello 1
+
+- Domanda: Come si passa lo spazzolino sui denti?
+- Risposta corretta: **Con dolcezza, su tutti i denti**
+- Risposte sbagliate: Fortissimo, su un dente solo · Solo sui denti davanti
+- Curiosità mostrata dopo la risposta: Con dolcezza: premere troppo può dare fastidio alle gengive. E senza dimenticare i denti in fondo.
+- Fonte: American Dental Association: spazzolare con movimenti delicati tutte le superfici dei denti.
+
+**☐ `order-brushing`** — livello 1
+
+- Domanda: Metti in ordine: come ci si lava i denti?
+- Ordine giusto: 1. Metto il dentifricio sullo spazzolino → 2. Spazzolo per 2 minuti → 3. Sputo il dentifricio
+- Curiosità mostrata dopo la risposta: Prima il dentifricio, poi 2 minuti di spazzolino, e alla fine si sputa. Fatto!
+- Fonte: Sequenza della spazzolata: dentifricio, due minuti, sputare.
+
 ### Cibo
 
 **☐ `food-cheese`** — livello 1
@@ -155,6 +206,13 @@ le versioni nelle altre lingue sono nello stesso file, accanto a ogni domanda.
 - Vero o falso: **Vero**
 - Curiosità mostrata dopo la risposta: Vero! Gli acidi di alcune bibite consumano piano piano lo smalto. Meglio l’acqua.
 - Fonte: Erosione dentale da bevande acide.
+
+**☐ `food-after-brushing`** — livello 1
+
+- Domanda: Dopo lo spazzolino della sera, prima di dormire, è meglio bere solo acqua.
+- Vero o falso: **Vero**
+- Curiosità mostrata dopo la risposta: Vero! Di notte in bocca c’è meno saliva: l’acqua non lascia zuccheri sui denti.
+- Fonte: NHS e società di odontoiatria pediatrica: dopo lo spazzolino della sera solo acqua; di notte il flusso di saliva diminuisce.
 
 ### Animali
 
@@ -234,6 +292,28 @@ le versioni nelle altre lingue sono nello stesso file, accanto a ogni domanda.
 - Curiosità mostrata dopo la risposta: Del coccodrillo! Ogni dente può essere sostituito decine di volte nella vita. Noi invece abbiamo solo due serie: da latte e definitivi.
 - Fonte: Zoologia: negli alligatori ogni dente può essere sostituito fino a circa 50 volte (Wu et al., PNAS 2013).
 
+**☐ `animals-snail`** — livello 2
+
+- Domanda: Le chiocciole hanno migliaia di dentini piccolissimi.
+- Vero o falso: **Vero**
+- Curiosità mostrata dopo la risposta: Vero! Stanno su una specie di lingua ruvida, che si chiama radula, e servono a grattare le foglie.
+- Fonte: Zoologia: radula dei gasteropodi, con migliaia di denticoli.
+
+**☐ `animals-narwhal`** — livello 2
+
+- Domanda: Che cos’è la lunga punta che spunta dalla testa del narvalo?
+- Risposta corretta: **Un dente**
+- Risposte sbagliate: Un corno · Un ramo
+- Curiosità mostrata dopo la risposta: È un dente! Cresce a spirale e può superare i 2 metri.
+- Fonte: Zoologia: la zanna del narvalo è un canino che cresce a spirale, lungo fino a circa 2,5–3 metri.
+
+**☐ `animals-blue-whale`** — livello 1
+
+- Domanda: La balenottera azzurra mastica con denti enormi.
+- Vero o falso: **Falso**
+- Curiosità mostrata dopo la risposta: Falso! Non ha denti: ha i fanoni, che filtrano l’acqua e trattengono gamberetti piccolissimi.
+- Fonte: Zoologia: i misticeti (come la balenottera azzurra) hanno fanoni e si nutrono soprattutto di krill.
+
 ### Storia
 
 **☐ `history-egyptians`** — livello 1
@@ -288,6 +368,14 @@ le versioni nelle altre lingue sono nello stesso file, accanto a ogni domanda.
 - Curiosità mostrata dopo la risposta: Fauchard scrisse il suo libro nel 1728, Addis iniziò verso il 1780 e la Giornata mondiale della salute orale esiste dal 2007.
 - Fonte: Pierre Fauchard, «Le Chirurgien Dentiste» (1728); William Addis, circa 1780; FDI World Oral Health Day dal 2007 (il 20 marzo dal 2013).
 
+**☐ `history-nylon`** — livello 2
+
+- Domanda: Nel 1938 arrivarono gli spazzolini con setole di un materiale nuovo. Quale?
+- Risposta corretta: **Il nylon**
+- Risposte sbagliate: Il ferro · La carta
+- Curiosità mostrata dopo la risposta: Il nylon! Prima le setole erano spesso peli di animali, per esempio di cinghiale.
+- Fonte: Library of Congress, Who invented the toothbrush: setole di nylon dal 1938 (DuPont).
+
 ### Tradizioni nel mondo
 
 **☐ `world-ratoncito-perez`** — livello 1
@@ -329,7 +417,14 @@ le versioni nelle altre lingue sono nello stesso file, accanto a ogni domanda.
 - Curiosità mostrata dopo la risposta: Il 20 marzo: in tutto il mondo si ricorda quanto sono importanti denti e bocca sani.
 - Fonte: FDI World Dental Federation: World Oral Health Day, 20 marzo.
 
-## 2. Nomi dei denti in cinque lingue
+**☐ `world-astronauts`** — livello 1
+
+- Domanda: Anche gli astronauti si lavano i denti nello spazio.
+- Vero o falso: **Vero**
+- Curiosità mostrata dopo la risposta: Vero! Usano pochissima acqua, perché lassù le gocce galleggiano.
+- Fonte: NASA ed ESA: igiene orale degli astronauti sulla Stazione spaziale internazionale.
+
+## 2. Nomi dei denti in otto lingue
 
 Usati nella mappa della bocca (Esplora, Trova il dente, Memory) e letti ad alta voce con la sintesi vocale
 del telefono. I denti da latte sono 20 (senza premolari né denti del giudizio), i permanenti 32.
@@ -342,6 +437,15 @@ del telefono. I denti da latte sono 20 (senza premolari né denti del giudizio),
 | ☐ premolar | premolare | premolar | kleiner Backenzahn | prémolaire | premolar |
 | ☐ molar | molare | molar | großer Backenzahn | molaire | muela |
 | ☐ wisdom | dente del giudizio | wisdom tooth | Weisheitszahn | dent de sagesse | muela del juicio |
+
+| Tipo | Português | Nederlands | Polski |
+| --- | --- | --- | --- |
+| ☐ centralIncisor | incisivo central | middelste snijtand | siekacz przyśrodkowy |
+| ☐ lateralIncisor | incisivo lateral | zijdelingse snijtand | siekacz boczny |
+| ☐ canine | canino | hoektand | kieł |
+| ☐ premolar | pré-molar | kleine kies | przedtrzonowiec |
+| ☐ molar | molar | grote kies | trzonowiec |
+| ☐ wisdom | dente do siso | verstandskies | ząb mądrości |
 
 Domande per i madrelingua: il termine è quello che un bambino sente dal dentista? (per esempio «muela» o
 «molar» in spagnolo, «Backenzahn» o «Molar» in tedesco). La mappa mostra la bocca vista di fronte: il lato destro
@@ -488,6 +592,27 @@ Il bambino mette ogni cibo in uno dei due cesti. Dopo ogni risposta compare la s
 3. Voltuff bevve un bel bicchiere d’acqua fresca. «È buonissima, e i miei denti sono contenti!»
 4. Da quel giorno, quando ha sete, Voltuff sceglie l’acqua. Le bibite dolci? Solo ogni tanto.
 
+### ☐ Moonbit e la notte
+
+1. Moonbit si era già lavato i denti, quando sentì un profumino arrivare dalla cucina.
+2. «Un biscottino solo…» pensò. Poi si toccò i denti con la lingua: erano lisci lisci.
+3. «Se mangio adesso, i batteri faranno festa tutta la notte!» Così bevve un sorso d’acqua e tornò a letto.
+4. Il biscotto lo mangiò il giorno dopo, a merenda. Ed era ancora più buono.
+
+### ☐ Voltuff conta fino a venti
+
+1. Voltuff andava dalla dottoressa Dentina per la prima volta, e la coda gli faceva le scintille.
+2. «Oggi contiamo e basta», disse lei. «Uno specchietto, una luce, e i tuoi denti in fila.»
+3. Contarono insieme, piano piano: uno, due, tre… fino a venti! Il diciottesimo faceva il solletico.
+4. «Torno presto!» disse Voltuff uscendo. «Magari la prossima volta conto io.»
+
+### ☐ Il nuovo vicino
+
+1. In fondo alla bocca di Spriggo spuntò un dente nuovo, grande e un po’ timido.
+2. «Nessuno mi vede, quaggiù», sospirava il dente. «E lo spazzolino non passa mai.»
+3. Quella sera Spriggo aprì bene la bocca e arrivò fino in fondo. «Ciao! Non sapevo che ci fossi!»
+4. Da allora, ogni mattina e ogni sera, Spriggo comincia proprio da lui: il suo nuovo vicino.
+
 ## 7. Piazza, casa del topolino e sera
 
 ### Feste in piazza
@@ -509,7 +634,7 @@ Il bambino mette ogni cibo in uno dei due cesti. Dopo ogni risposta compare la s
 
 ### Casa del topolino
 
-- ☐ `mouse.intro`: Ti è caduto un dente da latte? Toccalo sulla mappa e segnalo: il topolino lo porterà nella sua casetta.
+- ☐ `mouse.intro`: Ti è caduto un dente da latte, o ne è spuntato uno nuovo? Toccalo sulla mappa e segnalo: il topolino porta i denti da latte nella sua casetta e dà il benvenuto a quelli nuovi.
 - ☐ `mouse.count`: {count} {count|dente caduto|denti caduti}
 - ☐ `mouse.hint`: Tocca un dente sulla mappa.
 - ☐ `mouse.record`: È caduto oggi!
@@ -653,7 +778,7 @@ Missioni facoltative della sera attivate dal genitore; il collutorio si può att
 ## 10. Storia a puntate: «La mappa del Sorriso d’Oro»
 
 Un episodio per spazzolata, una parte per zona della bocca, letta con la voce del telefono. Testo in italiano;
-le versioni nelle altre lingue sono in `lib/learning/serial-story.ts`. Da rivedere anche per il tono (età 3–9 anni).
+le versioni nelle altre lingue sono in `lib/learning/content/`. Da rivedere anche per il tono (età 3–9 anni).
 
 **☐ Episodio 1 — La mappa nella bottiglia**
 
@@ -752,3 +877,156 @@ le versioni nelle altre lingue sono in `lib/learning/serial-story.ts`. Da rivede
 2. «La mappa l’ho scritta io, per vedere quanto siete coraggiosi.»
 3. Al villaggio fecero una festa: Caramello portò la frutta, Nonna Balena cantò.
 4. E la sera, prima di dormire, tutti si lavarono i denti. La prossima avventura? Presto!
+
+### Seconda stagione: «Il faro che aveva perso la luce»
+
+**☐ Episodio 1 — Il faro spento**
+
+1. Una sera il faro del villaggio si spense, tutto d’un colpo.
+2. Senza la sua luce, le barche non trovano più il porto.
+3. Pip salì fino in cima: la lampada era intera, ma la luce non c’era più.
+4. Sul vetro restavano delle piccole impronte appiccicose. Chi era salito fin lassù?
+
+**☐ Episodio 2 — Capitan Setola**
+
+1. Al porto li aspettava un riccio con il berretto da marinaio.
+2. Aveva gli aculei dritti e ordinati, come le setole di uno spazzolino.
+3. «Sono Capitan Setola. Ho visto cinque scintille volare via dal faro!»
+4. La barca partì subito. Ma nella stiva qualcosa faceva: tic, tic, tic…
+
+**☐ Episodio 3 — Il passeggero nascosto**
+
+1. Dentro un barile c’era una lucciola, abbracciata a una sveglia.
+2. «Sono Lumi. Abito nel faro e ogni sera conto i due minuti.»
+3. «Quando la luce si è rotta ho avuto paura, e mi sono nascosta.»
+4. Poi il capitano gridò: «Isola in vista! Ma… perché si muove?».
+
+**☐ Episodio 4 — L’isola che si muove**
+
+1. Non era un’isola: era Nonna Balena, che faceva un pisolino!
+2. «Buongiorno, piccoli. C’è qualcosa che mi fa il solletico sulla schiena.»
+3. In una pozza d’acqua limpida brillava la prima scintilla: le piaceva solo l’acqua.
+4. «La seconda», sussurrò Nonna Balena, «è dove non smette mai di piovere.»
+
+**☐ Episodio 5 — La valle della pioggia**
+
+1. Nella valle pioveva sempre, e tutti correvano di qua e di là.
+2. Anche la scintilla scappava, appena qualcuno le correva incontro.
+3. «Piano», disse Moonbit. «Con dolcezza, come quando ci laviamo i denti.»
+4. La scintilla si lasciò prendere e smise di piovere. A terra, di nuovo quelle impronte!
+
+**☐ Episodio 6 — Il segreto di Grumo**
+
+1. Le impronte finivano in una grotta, dietro una cascata.
+2. Lì viveva Grumo, un mostriciattolo tondo e tutto appiccicoso.
+3. «Non volevo rubare la luce! L’ho solo toccata, perché era bella, e si è rotta.»
+4. «So dov’è la terza scintilla», disse piano. «È in fondo. In fondo in fondo.»
+
+**☐ Episodio 7 — In fondo in fondo**
+
+1. La grotta finiva in una galleria stretta, dove non andava mai nessuno.
+2. «È come con gli ultimi denti», disse Spriggo, «quelli che tutti dimenticano.»
+3. Flarello fece luce con una fiammella: la scintilla era proprio lì, dietro l’angolo.
+4. Ne mancavano due! Ma quando uscirono, la barca non c’era più.
+
+**☐ Episodio 8 — La barca sparita**
+
+1. La marea aveva portato la barca al largo, lontano lontano.
+2. Bloopi soffiò la bolla più grande della sua vita, e tutti ci saltarono dentro.
+3. La bolla salì, salì, fino a una nuvola a forma di gelato.
+4. «Chi bussa?» disse una voce gentile. Dalla nuvola spuntò… Caramello!
+
+**☐ Episodio 9 — Il cestino di mele**
+
+1. «Nel mio vento è finita una cosa strana», disse il gigante.
+2. In un cestino di mele saltellava la quarta scintilla, e non voleva più uscire.
+3. Grumo assaggiò una mela per la prima volta. «Fa crunch!» rise.
+4. «L’ultima scintilla», disse Caramello, «è da qualcuno che non dorme più.»
+
+**☐ Episodio 10 — Il drago che non dorme**
+
+1. Sulla collina il drago Smalto aveva gli occhi spalancati.
+2. «Da quando il faro è spento faccio la guardia tutta la notte. Sono così stanco!»
+3. La scintilla gli brillava sul naso, ma lui era troppo stanco per accorgersene.
+4. «Mi servirebbe una ninna nanna», sospirò. «Ne sapete una?»
+
+**☐ Episodio 11 — La ninna nanna**
+
+1. Moonbit cantò piano piano, e Lumi teneva il tempo con la sveglia.
+2. Tutti canticchiavano. Prova anche tu, con lo spazzolino in bocca!
+3. Smalto sbadigliò, chiuse gli occhi, e la scintilla volò nel sacchetto di Pip.
+4. Cinque scintille! Ma il faro era lontano, e stava scendendo la notte.
+
+**☐ Episodio 12 — La corsa contro il buio**
+
+1. Nonna Balena riportò la barca, spingendola con la fronte.
+2. Nel mare scuro tante lucine aspettavano: erano le barche che cercavano casa.
+3. Grumo si guardò le mani. «Se tocco il vetro lo sporco di nuovo», disse triste.
+4. «Allora prima lo laviamo», rispose Pip. «Qui c’è uno spazzolino per tutti!»
+
+**☐ Episodio 13 — Due minuti per il faro**
+
+1. Sopra, sotto, dentro, fuori: due minuti interi, contati da Lumi.
+2. Il vetro tornò trasparente come una goccia d’acqua.
+3. Le cinque scintille entrarono nella lampada, una alla volta. Ma restò tutto buio.
+4. «Ne manca una», disse Lumi piano piano. «La più piccola. Sono io.»
+
+**☐ Episodio 14 — La luce torna a casa**
+
+1. Lumi volò nella lampada, e il faro illuminò tutto il mare.
+2. Una dopo l’altra le barche tornarono in porto, suonando la sirena.
+3. Grumo diventò il guardiano del faro: pulisce il vetro ogni mattina e ogni sera.
+4. E il tuo sorriso, stasera? Splende come il faro. Buonanotte, marinai!
+
+## 11. Funzioni del 26 dicembre 2026
+
+### Denti che crescono: età di eruzione
+
+Età (anni) dalla tabella dei denti permanenti della American Dental Association, in `lib/learning/tooth-ages.ts`.
+L’app le mostra come «di solito», mai come controllo. **Per il dentista:** vanno bene anche per i bambini italiani, o è
+meglio una tabella italiana o europea?
+
+| Dente | Arcata superiore | Arcata inferiore |
+| --- | --- | --- |
+| ☐ incisivo centrale | 7–8 | 6–7 |
+| ☐ incisivo laterale | 8–9 | 7–8 |
+| ☐ canino | 11–12 | 9–10 |
+| ☐ primo premolare | 10–11 | 10–12 |
+| ☐ secondo premolare | 10–12 | 11–12 |
+| ☐ primo molare | 6–7 | 6–7 |
+| ☐ secondo molare | 12–13 | 11–13 |
+| ☐ dente del giudizio | 17–21 | 17–21 |
+
+- ☐ `teeth.next`: Al suo posto crescerà: {name}, di solito tra i {from} e i {to} anni.
+- ☐ `teeth.usualAge`: Di solito spunta tra i {from} e i {to} anni.
+- ☐ `teeth.welcome`: Benvenuto, dente nuovo! Resterà con te per tutta la vita: lavalo bene mattina e sera.
+- ☐ `teeth.note`: Per i grandi: le età sono quelle medie della American Dental Association. Ogni bambino ha i suoi tempi; se avete un dubbio, chiedete al dentista. Le due mappe entrano nel rapporto da stampare.
+- ☐ `report.lostTeeth`: Denti da latte caduti (segnati dalla famiglia)
+- ☐ `report.grownTeeth`: Denti permanenti spuntati (segnati dalla famiglia)
+
+### Durata che cresce
+
+L’app propone il passo successivo (1 minuto → 1 e mezzo → 2) dopo 14 giorni con almeno 10 giorni lavati; decide il genitore. **Per il
+dentista:** partire da 1 minuto con i più piccoli è accettabile, e due settimane sono un tempo ragionevole?
+
+- ☐ `growth.text`: Negli ultimi {total} giorni i denti sono stati lavati in {days} giorni. Se con {from} va tutto bene, potete passare a {to}.
+- ☐ `growth.settingHint`: Dopo due settimane regolari l’app ti propone il passo successivo, qui e nell’area genitori. Decidi sempre tu.
+
+### Grandi di casa
+
+- ☐ `grownUps.intro`: I bambini imparano guardando. Qui i grandi hanno il loro timer e la loro storia: niente creature né monete, solo l’esempio.
+- ☐ `grownUps.timerText`: Due minuti, una zona alla volta. Alla fine la spazzolata va nella tua storia.
+- ☐ `grownUps.companionText`: Con «Spazzoliamo insieme» acceso, quando il bambino finisce la sua spazzolata ne riceve una anche il grande accanto a lui.
+
+### Dubbi di traduzione già noti
+
+Nomi inventati e parole scelte da chi ha tradotto: un madrelingua dica se suonano bene a un bambino.
+
+| Lingua | Da controllare |
+| --- | --- |
+| Português | È portoghese del Brasile. «o Lumi» al maschile (in italiano è una lucciola), «Capitão Cerdinha», «Grude»; «dente do siso» |
+| Nederlands | «Kapitein Borstel», «Klodder», il drago «Glazuur»; «spuug» o «speeksel»; «kleine kies» e «grote kies»; il nome della Giornata mondiale della salute orale |
+| Polski | «Kapitan Szczecinka», «Lepek», «Szkliwek», «Babcia Wielorybica», «Karmelek»; «Zębowa Wróżka» o «Wróżka Zębuszka»; i termini anatomici (przyśrodkowy, przedtrzonowiec) sono da dentista, forse difficili per un bambino |
+| Deutsch | «Kapitän Borste», «Klecks», il drago «Schmelz»; «Spucke» o «Speichel»; «Raspelzunge» |
+| Français | «capitaine Poil-de-Brosse», «Grumeau», il drago «Émail» |
+| Español | «capitán Cepillo», «Grumo», «¡Hace crunch!» |

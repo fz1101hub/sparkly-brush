@@ -1,0 +1,611 @@
+import type { ContentPack } from "@/lib/learning/content/types";
+
+/** Educational texts in Dutch: to be checked by a dentist and a native speaker before release. */
+export const nl: ContentPack = {
+  toothNames: {
+    centralIncisor: "middelste snijtand",
+    lateralIncisor: "zijdelingse snijtand",
+    canine: "hoektand",
+    premolar: "kleine kies",
+    molar: "grote kies",
+    wisdom: "verstandskies",
+  },
+  foods: {
+    cheese: "Kaas",
+    carrot: "Wortel",
+    apple: "Appel",
+    water: "Water",
+    milk: "Melk",
+    broccoli: "Broccoli",
+    egg: "Ei",
+    cucumber: "Komkommer",
+    candy: "Snoepjes",
+    lollipop: "Lolly",
+    fizzy: "Frisdrank met prik",
+    chocolate: "Chocola",
+    cookies: "Koekjes",
+    donut: "Donut",
+    cake: "Taart",
+    honey: "Honing",
+  },
+  bubbles: {
+    rainbow: "Regenboogbel",
+    forest: "Bosbel",
+    spark: "Vonkjesbel",
+    moon: "Maanbel",
+    smile: "Superglimlachbel",
+  },
+  seasons: [
+    {
+      title: "De kaart van de Gouden Glimlach",
+      episodes: [
+        {
+          title: "De kaart in de fles",
+          parts: [
+            "Op het strand van het dorp vond Bloopi een fles die glinsterde.",
+            "Er zat een kaart in: ‘Wie de weg volgt, vindt de Gouden Glimlach.’",
+            "Spriggo, Flarello, Voltuff en Moonbit kwamen snel kijken.",
+            "Onder aan de kaart stond een klein pootafdrukje. Van wie zou dat zijn?",
+          ],
+        },
+        {
+          title: "De bellenbrug",
+          parts: [
+            "Eerst kwamen ze bij een brede rivier zonder brug.",
+            "Bloopi blies, en uit zijn vinnen zweefden bellen zo groot als ballonnen.",
+            "Hop, van bel naar bel! Zo kwamen de vriendjes aan de overkant.",
+            "Daar lag een briefje op hen te wachten: ‘Goed gedaan. Maar de volgende proef is in het donker.’",
+          ],
+        },
+        {
+          title: "De grot zonder licht",
+          parts: [
+            "In de grot was het zo donker dat niemand zijn eigen staart kon zien.",
+            "Moonbit deed zijn ogen dicht, dacht heel goed na en begon te stralen als de maan.",
+            "In zijn licht zagen ze op de muren tekeningen van blije tanden.",
+            "Achter in de grot bewoog er iets, en het zei: ‘Piep!’",
+          ],
+        },
+        {
+          title: "Pip het muisje",
+          parts: [
+            "Het was een muisje met een zakje vol melktandjes.",
+            "‘Ik heet Pip,’ zei hij. ‘Ik pas op de tanden die kinderen verliezen.’",
+            "‘Ik zoek de Gouden Glimlach ook: mag iemand met een zakje met jullie mee?’",
+            "Pip keek op de kaart en werd heel bleek: ‘O nee. De Suikerwindpas!’",
+          ],
+        },
+        {
+          title: "De Suikerwind",
+          parts: [
+            "Op de bergpas waaide een heel zoete wind, die naar snoepjes rook.",
+            "Overal waar hij kwam, kreeg iedereen een plakkerig laagje op zijn tanden.",
+            "‘Niet bang zijn,’ zei Spriggo. ‘Twee minuten poetsen en het laagje is weg.’",
+            "Opeens ging de wind liggen. Achter de wolken was iemand aan het lachen.",
+          ],
+        },
+        {
+          title: "De reus Caramello",
+          parts: [
+            "Uit de wolken kwam een lieve reus van suikerspin naar beneden.",
+            "‘Ik ben Caramello. Ik blaas de wind omdat ik me alleen voel.’",
+            "Flarello gaf hem een knapperige appel: ‘Proef deze maar, hij is zoet en gezond.’",
+            "De reus glimlachte, en een van zijn tanden glansde als goud. Was dat de Gouden Glimlach?",
+          ],
+        },
+        {
+          title: "Het is nog niet klaar",
+          parts: [
+            "‘Mijn gouden tand is maar een kroontje,’ lachte Caramello.",
+            "‘De echte Gouden Glimlach is voorbij het Draadjesbos.’",
+            "De reus zwaaide hen uit en beloofde dat hij alleen nog frisse lucht zou blazen.",
+            "Maar toen ze het bos in gingen, begon de kaart te verdwijnen!",
+          ],
+        },
+        {
+          title: "Het Draadjesbos",
+          parts: [
+            "Tussen de bomen hingen dunne, glimmende draadjes, net als flosdraad.",
+            "‘Die komen waar de tandenborstel niet bij kan,’ legde Pip uit.",
+            "Voltuff maakte een vonkje, en de weg kwam terug op de kaart.",
+            "De weg ging recht naar een meer. En in het meer zat een enorme schaduw.",
+          ],
+        },
+        {
+          title: "Oma Walvis",
+          parts: [
+            "De schaduw was een oude walvis, met baleinen zo wit als sneeuw.",
+            "‘Ik ben Oma Walvis. Ik eet kleine visjes en drink alleen water.’",
+            "‘Daarom heb ik nog steeds de glimlach van toen ik jong was,’ zei ze trots.",
+            "Toen fluisterde ze: ‘De Gouden Glimlach heeft een wachter. En die houdt niet van zoetigheid.’",
+          ],
+        },
+        {
+          title: "Glazuur de wachter",
+          parts: [
+            "Boven op de heuvel stond een draak, helemaal wit en glimmend.",
+            "‘Ik ben Glazuur. Ik bescherm tanden als een harnas.’",
+            "‘Alleen wie weet hoelang goed tandenpoetsen duurt, mag erlangs.’",
+            "Iedereen keek naar Pip. Pip keek naar jou. Weet jij het?",
+          ],
+        },
+        {
+          title: "Twee minuten",
+          parts: [
+            "‘Twee minuten!’ riepen ze allemaal tegelijk, en Pip het allerhardst.",
+            "Glazuur knikte: ‘En ’s morgens en ’s avonds, en vergeet de achterste niet.’",
+            "De draak stapte opzij en liet een pad van sterren zien.",
+            "Het pad stopte bij een dichte deur, met een hangslot in de vorm van een tand.",
+          ],
+        },
+        {
+          title: "De sleutel",
+          parts: [
+            "‘We hebben een sleutel nodig,’ zei Spriggo, ‘maar die hebben we niet.’",
+            "Pip deed zijn zakje open: daar, tussen de melktandjes, glansde een gouden tand.",
+            "‘Die heb ik gekregen van een kind dat altijd zijn tanden poetste,’ zei hij ontroerd.",
+            "De tand paste in het hangslot. Klik. De deur ging langzaam open…",
+          ],
+        },
+        {
+          title: "De spiegel",
+          parts: [
+            "Achter de deur lag geen schat, maar er stond een grote spiegel.",
+            "In de spiegel zag iedereen zijn eigen glimlach, schoon en stralend.",
+            "‘De Gouden Glimlach neem je altijd met je mee,’ zei een stem.",
+            "De stem kwam van boven. Het was iemand die ze goed kenden…",
+          ],
+        },
+        {
+          title: "Het glimlachfeest",
+          parts: [
+            "Het was dokter Dentina, die aan kwam vliegen in een luchtballon.",
+            "‘Ik heb de kaart zelf getekend, om te zien hoe dapper jullie zijn.’",
+            "In het dorp vierden ze feest: Caramello bracht fruit mee, Oma Walvis zong.",
+            "En ’s avonds, voor het slapen, poetste iedereen zijn tanden. Het volgende avontuur? Gauw!",
+          ],
+        },
+      ],
+    },
+    {
+      title: "De vuurtoren die zijn licht kwijt was",
+      episodes: [
+        {
+          title: "De donkere vuurtoren",
+          parts: [
+            "Op een avond ging de vuurtoren van het dorp uit, zomaar ineens.",
+            "Zonder zijn licht kunnen de bootjes de haven niet meer vinden.",
+            "Pip klom helemaal naar boven: de lamp was heel, maar het licht was weg.",
+            "Op het glas zaten kleine, plakkerige afdrukjes. Wie was daarboven geweest?",
+          ],
+        },
+        {
+          title: "Kapitein Borstel",
+          parts: [
+            "In de haven stond een egel met een zeemanspet op hen te wachten.",
+            "Zijn stekels stonden recht en netjes, net als de haren van een tandenborstel.",
+            "‘Ik ben Kapitein Borstel. Ik zag vijf vonkjes wegvliegen uit de vuurtoren!’",
+            "De boot voer meteen weg. Maar onder in de boot klonk iets: tik, tik, tik…",
+          ],
+        },
+        {
+          title: "De verstopte passagier",
+          parts: [
+            "In een ton zat een vuurvliegje, met een wekker in haar armen.",
+            "‘Ik ben Lumi. Ik woon in de vuurtoren en elke avond tel ik de twee minuten.’",
+            "‘Toen het licht kapotging, werd ik bang en heb ik me verstopt.’",
+            "Toen riep de kapitein: ‘Eiland in zicht! Maar… waarom beweegt het?’",
+          ],
+        },
+        {
+          title: "Het eiland dat beweegt",
+          parts: [
+            "Het was geen eiland: het was Oma Walvis, die een dutje deed!",
+            "‘Goedemorgen, kleintjes. Er kriebelt iets op mijn rug.’",
+            "In een plasje helder water glansde het eerste vonkje: het hield alleen van water.",
+            "‘Het tweede,’ fluisterde Oma Walvis, ‘is waar het nooit ophoudt met regenen.’",
+          ],
+        },
+        {
+          title: "Het regendal",
+          parts: [
+            "In het dal regende het altijd, en iedereen rende heen en weer.",
+            "Het vonkje rende ook weg, zodra iemand erop af holde.",
+            "‘Rustig,’ zei Moonbit. ‘Heel zachtjes, net als bij het tandenpoetsen.’",
+            "Het vonkje liet zich vangen en het werd droog. En op de grond: weer die afdrukjes!",
+          ],
+        },
+        {
+          title: "Het geheim van Klodder",
+          parts: [
+            "De afdrukjes gingen naar een grot, achter een waterval.",
+            "Daar woonde Klodder, een rond monstertje dat helemaal plakte.",
+            "‘Ik wilde het licht niet stelen! Ik raakte het alleen even aan, omdat het zo mooi was, en toen ging het kapot.’",
+            "‘Ik weet waar het derde vonkje is,’ zei hij zachtjes. ‘Achterin. Helemaal achterin.’",
+          ],
+        },
+        {
+          title: "Helemaal achterin",
+          parts: [
+            "Achter in de grot was een smalle gang, waar nooit iemand kwam.",
+            "‘Net als bij de achterste tanden,’ zei Spriggo, ‘die vergeet iedereen.’",
+            "Flarello maakte licht met een vlammetje: het vonkje zat daar, net om de hoek.",
+            "Nog twee te gaan! Maar toen ze buiten kwamen, was de boot weg.",
+          ],
+        },
+        {
+          title: "De boot is weg",
+          parts: [
+            "Het water had de boot meegenomen naar zee, heel ver weg.",
+            "Bloopi blies de grootste bel van zijn leven, en iedereen sprong erin.",
+            "De bel ging omhoog, hoger en hoger, tot aan een wolk die op een ijsje leek.",
+            "‘Wie klopt daar?’ zei een vriendelijke stem. En uit de wolk keek… Caramello!",
+          ],
+        },
+        {
+          title: "Het mandje met appels",
+          parts: [
+            "‘Er is iets geks in mijn wind terechtgekomen,’ zei de reus.",
+            "In een mandje appels sprong het vierde vonkje rond, en het wilde er niet meer uit.",
+            "Klodder proefde voor het eerst van zijn leven een appel. ‘Hij doet krak!’ lachte hij.",
+            "‘Het laatste vonkje,’ zei Caramello, ‘is bij iemand die niet meer slaapt.’",
+          ],
+        },
+        {
+          title: "De draak die niet slaapt",
+          parts: [
+            "Op de heuvel zat draak Glazuur, met zijn ogen wijd open.",
+            "‘Sinds de vuurtoren uit is, houd ik de hele nacht de wacht. Ik ben zo moe!’",
+            "Het vonkje glansde op zijn neus, maar hij was te moe om het te merken.",
+            "‘Ik heb een slaapliedje nodig,’ zuchtte hij. ‘Kennen jullie er een?’",
+          ],
+        },
+        {
+          title: "Het slaapliedje",
+          parts: [
+            "Moonbit zong heel zachtjes, en Lumi hield de maat met haar wekker.",
+            "Iedereen neuriede mee. Probeer jij het ook, met je tandenborstel in je mond!",
+            "Glazuur gaapte, deed zijn ogen dicht, en het vonkje vloog in Pips zakje.",
+            "Vijf vonkjes! Maar de vuurtoren was ver weg, en het werd al nacht.",
+          ],
+        },
+        {
+          title: "Sneller dan het donker",
+          parts: [
+            "Oma Walvis bracht de boot terug: ze duwde hem met haar voorhoofd.",
+            "Op de donkere zee wachtten veel lichtjes: de bootjes die naar huis wilden.",
+            "Klodder keek naar zijn handen. ‘Als ik het glas aanraak, maak ik het weer vies,’ zei hij verdrietig.",
+            "‘Dan wassen we het eerst,’ zei Pip. ‘Hier is een borsteltje voor iedereen!’",
+          ],
+        },
+        {
+          title: "Twee minuten voor de vuurtoren",
+          parts: [
+            "Boven, onder, binnen, buiten: twee hele minuten, en Lumi telde mee.",
+            "Het glas werd weer zo helder als een druppel water.",
+            "De vijf vonkjes gingen één voor één de lamp in. Maar alles bleef donker.",
+            "‘Er ontbreekt er nog een,’ zei Lumi heel zachtjes. ‘De kleinste. Dat ben ik.’",
+          ],
+        },
+        {
+          title: "Het licht komt thuis",
+          parts: [
+            "Lumi vloog de lamp in, en de vuurtoren verlichtte de hele zee.",
+            "Eén voor één kwamen de bootjes terug in de haven, en ze toeterden vrolijk.",
+            "Klodder werd de vuurtorenwachter: elke ochtend en elke avond poetst hij het glas.",
+            "En jouw glimlach, vanavond? Die straalt net als de vuurtoren. Welterusten, matrozen!",
+          ],
+        },
+      ],
+    },
+  ],
+  stories: {
+    plaque: {
+      title: "Bloopi en de ondeugende tandplak",
+      pages: [
+        "Op een ochtend werd Bloopi wakker met een gek gevoel: het leek wel of zijn tanden een plakkerig truitje aanhadden.",
+        "‘Dat is tandplak!’ zei Moonbit. ‘Die komt er elke dag, maar de tandenborstel veegt hem weg.’",
+        "Bloopi poetste boven en onder, rechts en links, heel zachtjes, twee hele minuten lang.",
+        "Daarna lachte hij naar de spiegel: zijn tanden waren glad en glimmend. ‘Tot vanavond, tandplak: dan jaag ik je weer weg!’",
+      ],
+    },
+    "lost-tooth": {
+      title: "De tand van Spriggo",
+      pages: [
+        "Spriggo had al dagen een losse tand. Op een avond beet hij in een appel, en daar viel de tand eruit.",
+        "Spriggo legde hem in een doosje onder zijn kussen. ‘Zou de Tandenfee vannacht komen?’",
+        "’s Nachts kwam de Tandenfee op haar tenen binnen en pakte de tand voorzichtig op: ‘Wat een schone tand! Die neem ik mee naar mijn huisje.’",
+        "’s Morgens vond Spriggo een briefje: ‘Dankjewel! Poets de nieuwe tand goed als hij doorkomt.’",
+      ],
+    },
+    braces: {
+      title: "Flarello en de beugel",
+      pages: [
+        "Op een dag zei de orthodontist tegen Flarello: ‘Met een beugel gaan je tanden netjes op een rij staan, net als in een optocht.’",
+        "Eerst voelde Flarello zich een beetje raar. Toen koos hij oranje elastiekjes, net als zijn vlammetjes.",
+        "Elke avond, na het poetsen, maakte Flarello rustig tussen de slotjes schoon met een ragertje.",
+        "Op de dag dat de beugel eraf mocht, had Flarello de grootste glimlach van het hele dorp.",
+      ],
+    },
+    water: {
+      title: "Voltuff heeft dorst",
+      pages: [
+        "Na een heel eind rennen had Voltuff grote dorst, en hij zag een zoet drankje met prik.",
+        "‘Wacht!’ zei Bloopi. ‘De bacteriën in je mond zijn dol op suiker. Ze maken er zuren van die slecht zijn voor je tanden.’",
+        "Voltuff dronk een groot glas koel water. ‘Heerlijk, en mijn tanden zijn blij!’",
+        "Sinds die dag kiest Voltuff water als hij dorst heeft. Zoete drankjes? Alleen af en toe.",
+      ],
+    },
+    "night-snack": {
+      title: "Moonbit en de nacht",
+      pages: [
+        "Moonbit had zijn tanden al gepoetst, toen er iets lekkers uit de keuken rook.",
+        "‘Eén koekje maar…’ dacht hij. Toen voelde hij met zijn tong aan zijn tanden: ze waren zo glad.",
+        "‘Als ik nu eet, vieren de bacteriën de hele nacht feest!’ Dus nam hij een slokje water en kroop weer in bed.",
+        "Het koekje at hij de volgende dag, als tussendoortje. En het was nog veel lekkerder.",
+      ],
+    },
+    "first-visit": {
+      title: "Voltuff telt tot twintig",
+      pages: [
+        "Voltuff ging voor het eerst naar dokter Dentina, en de vonkjes sprongen van zijn staart.",
+        "‘Vandaag gaan we alleen tellen,’ zei ze. ‘Een spiegeltje, een lampje, en je tanden op een rij.’",
+        "Ze telden samen, heel rustig: een, twee, drie… tot wel twintig! Nummer achttien kriebelde.",
+        "‘Ik kom gauw weer!’ zei Voltuff toen hij wegging. ‘Misschien mag ik de volgende keer tellen.’",
+      ],
+    },
+    "new-molar": {
+      title: "De nieuwe buurman",
+      pages: [
+        "Achter in de mond van Spriggo kwam een nieuwe tand door, groot en een beetje verlegen.",
+        "‘Niemand ziet mij hierachter,’ zuchtte de tand. ‘En de tandenborstel komt nooit langs.’",
+        "Die avond deed Spriggo zijn mond wijd open en poetste helemaal tot achterin. ‘Hoi! Ik wist niet dat jij er was!’",
+        "Sindsdien begint Spriggo elke ochtend en elke avond juist bij hem: zijn nieuwe buurman.",
+      ],
+    },
+  },
+  quiz: {
+    choice: {
+      "body-baby-teeth": {
+        question: "Hoeveel melktanden heeft een kind?",
+        answers: ["20", "32", "10"],
+        fact: "Kinderen hebben 20 melktanden. Eén voor één maken ze plaats voor de blijvende tanden.",
+      },
+      "body-adult-teeth": {
+        question: "Hoeveel tanden heeft een grote mens, met de verstandskiezen erbij?",
+        answers: ["32", "20", "40"],
+        fact: "Een grote mens heeft 32 tanden, met de 4 verstandskiezen erbij, die soms nooit doorkomen.",
+      },
+      "body-incisors": {
+        question: "Met welke tanden snijd je eten, zoals wanneer je in een appel bijt?",
+        answers: ["Met de snijtanden", "Met de grote kiezen", "Met de verstandskiezen"],
+        fact: "De snijtanden vooraan snijden. De hoektanden scheuren, en de kiezen achterin malen het eten fijn.",
+      },
+      "hygiene-twice": {
+        question: "Hoe vaak per dag moet je je tanden poetsen?",
+        answers: ["Minstens twee keer", "Eén keer per week", "Alleen als ze pijn doen"],
+        fact: "Minstens twee keer per dag: ’s morgens en vooral ’s avonds, voor het slapengaan.",
+      },
+      "hygiene-two-minutes": {
+        question: "Hoelang moet je je tanden poetsen?",
+        answers: ["2 minuten", "10 seconden", "Een half uur"],
+        fact: "2 minuten: 30 seconden voor elk van de vier stukken van je mond.",
+      },
+      "hygiene-replace-brush": {
+        question: "Hoe vaak neem je een nieuwe tandenborstel of een nieuw opzetborsteltje?",
+        answers: ["Elke 3 maanden", "Elke dag", "Elke 5 jaar"],
+        fact: "Ongeveer elke 3 maanden, of eerder als de haren versleten zijn: moeie haren poetsen minder goed.",
+      },
+      "hygiene-floss": {
+        question: "Waar komt flosdraad beter bij dan een tandenborstel?",
+        answers: ["Tussen je tanden", "Op je tong", "Op je gehemelte"],
+        fact: "Tussen je tanden, waar de haren van de borstel er moeilijk in kunnen. Bij kleintjes doet een grote het flossen.",
+      },
+      "food-cheese": {
+        question: "Welk tussendoortje is liever voor je tanden?",
+        answers: ["Een stukje kaas", "Snoepjes", "Frisdrank met prik"],
+        fact: "Kaas! Snoepjes en zoete drankjes blijven op je tanden plakken en geven de bacteriën te eten.",
+      },
+      "food-frequency": {
+        question: "Wat is slechter voor je tanden?",
+        answers: ["Heel vaak op een dag zoetigheid snoepen", "Een toetje na de lunch", "Fruit eten bij het ontbijt"],
+        fact: "Heel vaak op een dag zoetigheid snoepen: dan krijgen je tanden nooit rust van de aanvallen van de zuren.",
+      },
+      "animals-beaver": {
+        question: "Waarom zijn de tanden van een bever oranje?",
+        answers: ["Er zit ijzer in", "Hij eet wortels", "Ze zijn vies"],
+        fact: "In het glazuur van de bever zit ijzer. Daardoor is het oranje en heel sterk om op hout te knagen.",
+      },
+      "history-china-toothbrush": {
+        question: "Waar is de tandenborstel met haren, zoals die van nu, bedacht?",
+        answers: ["In China", "In Australië", "Op de maan"],
+        fact: "In China, aan het eind van de vijftiende eeuw: de haren kwamen van varkens en het handvat was van bot of bamboe.",
+      },
+      "history-fauchard": {
+        question: "Wie wordt de vader van de moderne tandheelkunde genoemd?",
+        answers: ["Pierre Fauchard", "Leonardo da Vinci", "Christoffel Columbus"],
+        fact: "De Fransman Pierre Fauchard: in 1728 schreef hij het eerste grote boek over hoe je voor tanden zorgt.",
+      },
+      "history-addis": {
+        question: "In Engeland ging William Addis aan het eind van de achttiende eeuw heel veel tandenborstels maken. Waar kreeg hij het idee, zo wordt verteld?",
+        answers: ["In de gevangenis", "Op het strand", "In het circus"],
+        fact: "In de gevangenis, zo gaat het verhaal: van een bot en wat haren maakte hij een tandenborstel. Toen hij vrij was, begon hij een fabriek.",
+      },
+      "world-ratoncito-perez": {
+        question: "Wie brengt er in Spanje een cadeautje voor een uitgevallen tand?",
+        answers: ["Ratoncito Pérez, een muisje", "Een draak", "De kat"],
+        fact: "Ratoncito Pérez, een muisje! Bij ons komt de Tandenfee.",
+      },
+      "world-petite-souris": {
+        question: "Wie komt er in Frankrijk de tand onder het kussen ophalen?",
+        answers: ["La petite souris, een muisje", "Een piraat", "Een beer"],
+        fact: "La petite souris, het kleine muisje: ze legt een muntje neer in ruil voor de tand.",
+      },
+      "world-tooth-fairy": {
+        question: "Wie brengt er in Engelstalige landen een cadeautje voor een uitgevallen tand?",
+        answers: ["De Tandenfee", "De wolf", "Een robot"],
+        fact: "De Tooth Fairy, de Tandenfee: ze neemt de tand mee en laat een verrassing achter.",
+      },
+      "world-oral-health-day": {
+        question: "Op welke dag is het Wereld Mondgezondheidsdag?",
+        answers: ["20 maart", "25 december", "1 januari"],
+        fact: "Op 20 maart: over de hele wereld denken mensen dan aan gezonde tanden en een gezonde mond.",
+      },
+      "whose-shark": {
+        question: "Van wie is deze tand? Hij is puntig als een driehoek, en erachter staan hele rijen reservetanden.",
+        answers: ["Van een haai", "Van een koe", "Van een konijn"],
+        fact: "Van een haai! Als hij een tand verliest, schuift er een uit de rij erachter naar voren op zijn plek.",
+      },
+      "whose-child": {
+        question: "Van wie zijn deze tanden? Het zijn er 20, klein en wit, en rond 6 jaar vallen ze er één voor één uit.",
+        answers: ["Van een kind", "Van een haai", "Van een koe"],
+        fact: "Van een kind! Dit zijn melktanden: eronder wachten de blijvende tanden op hun beurt.",
+      },
+      "whose-cow": {
+        question: "Van wie zijn deze tanden? Achterin zijn ze breed en plat om gras te malen, en boven vooraan zitten geen snijtanden.",
+        answers: ["Van een koe", "Van een haai", "Van een slang"],
+        fact: "Van een koe! In plaats van boventanden vooraan heeft ze een hard kussentje van tandvlees: ze trekt het gras af en kauwt er dan lang op.",
+      },
+      "whose-snake": {
+        question: "Van wie zijn deze tanden? Het zijn er twee, lang en dun, en bij sommige zit er een buisje in, net als een rietje.",
+        answers: ["Van een gifslang", "Van een konijn", "Van een koe"],
+        fact: "Van een gifslang! Het gif komt uit die tanden, de giftanden. Wilde dieren kun je het beste van ver bekijken.",
+      },
+      "whose-crocodile": {
+        question: "Van wie zijn deze tanden? Het zijn er veel, ze zijn rond en puntig en bijna allemaal gelijk. Valt er een uit, dan groeit er een nieuwe, heel vaak opnieuw.",
+        answers: ["Van een krokodil", "Van een olifant", "Van een paard"],
+        fact: "Van een krokodil! Elke tand kan in zijn leven wel tientallen keren vervangen worden. Wij krijgen er maar twee: melktanden en blijvende tanden.",
+      },
+      "body-root": {
+        question: "Welk stukje van een tand kun je niet zien?",
+        answers: ["De wortel", "De kroon", "Het glazuur"],
+        fact: "De wortel zit verstopt onder het tandvlees en houdt de tand stevig vast, net als de wortels van een boom.",
+      },
+      "hygiene-pea": {
+        question: "Hoeveel tandpasta heeft een kind van 3 tot 6 jaar nodig?",
+        answers: ["Zoveel als een erwtje", "Een halve tube", "Een volle lepel"],
+        fact: "Een beetje zo groot als een erwtje is genoeg. Aan het eind spuug je het uit, niet doorslikken.",
+      },
+      "hygiene-gentle": {
+        question: "Hoe beweeg je de tandenborstel over je tanden?",
+        answers: ["Zachtjes, over alle tanden", "Heel hard, op maar één tand", "Alleen over de voortanden"],
+        fact: "Zachtjes: te hard drukken is niet fijn voor je tandvlees. En vergeet de achterste tanden niet.",
+      },
+      "animals-narwhal": {
+        question: "Wat is die lange punt die uit de kop van een narwal steekt?",
+        answers: ["Een tand", "Een hoorn", "Een tak"],
+        fact: "Het is een tand! Hij groeit in een spiraal en kan langer dan 2 meter worden.",
+      },
+      "history-nylon": {
+        question: "In 1938 kwamen er tandenborstels met haren van een nieuw materiaal. Welk?",
+        answers: ["Nylon", "IJzer", "Papier"],
+        fact: "Nylon! Daarvoor waren de haren vaak van dieren, bijvoorbeeld van wilde zwijnen.",
+      },
+    },
+    truefalse: {
+      "body-enamel": {
+        question: "Tandglazuur is het hardste deel van het menselijk lichaam.",
+        fact: "Waar! Glazuur is harder dan bot. Maar het kan zichzelf niet repareren, dus je moet er elke dag goed voor zorgen.",
+      },
+      "body-six-year-molars": {
+        question: "Als je ongeveer 6 bent, komen de eerste blijvende kiezen door achter de melktanden, zonder dat er een tand uitvalt.",
+        fact: "Waar! Dat zijn de ‘zesjaarskiezen’: ze komen achter in je mond. Poets ze goed, want je kunt er lastig bij.",
+      },
+      "hygiene-tongue": {
+        question: "Je kunt ook je tong poetsen, heel zachtjes.",
+        fact: "Waar! Op je tong wonen veel bacteriën: als je hem zachtjes poetst, blijft je adem lekker fris.",
+      },
+      "food-plaque-acids": {
+        question: "De bacteriën in tandplak maken van suiker zuren die slecht zijn voor het glazuur.",
+        fact: "Waar! Daarom moet je de tandplak elke dag wegpoetsen.",
+      },
+      "food-water": {
+        question: "Een beetje water drinken na een tussendoortje helpt om de suiker weg te spoelen.",
+        fact: "Waar! Water is het beste drankje voor je tanden.",
+      },
+      "food-acidic-drinks": {
+        question: "Zure drankjes, ook zonder suiker, kunnen het glazuur zwakker maken.",
+        fact: "Waar! De zuren in sommige drankjes slijten het glazuur langzaam weg. Water is beter.",
+      },
+      "animals-sharks": {
+        question: "Haaien verliezen en krijgen in hun leven heel, heel veel tanden.",
+        fact: "Waar! Ze hebben rijen reservetanden die klaarstaan om de plek van verloren tanden in te nemen.",
+      },
+      "animals-elephant": {
+        question: "De slagtanden van een olifant zijn tanden.",
+        fact: "Waar! Het zijn heel lange snijtanden die zijn hele leven blijven groeien.",
+      },
+      "animals-chickens": {
+        question: "Kippen hebben tanden.",
+        fact: "Niet waar! Vogels hebben geen tanden: kippen slikken kleine steentjes in die helpen om het eten fijn te malen.",
+      },
+      "animals-rabbits": {
+        question: "De tanden van konijnen houden nooit op met groeien.",
+        fact: "Waar! Ze slijten af door het kauwen op hooi en gras. Daarom zitten konijnen altijd te knabbelen.",
+      },
+      "history-egyptians": {
+        question: "De oude Egyptenaren gebruikten al speciale poeders om hun tanden schoon te maken.",
+        fact: "Waar! Ze mengden dingen zoals eierschalen en as om hun tanden schoon te wrijven.",
+      },
+      "history-washington": {
+        question: "Het kunstgebit van George Washington was van hout.",
+        fact: "Niet waar! Dat is een sprookje: het was gemaakt van ivoor, metaal en echte tanden.",
+      },
+      "world-roof": {
+        question: "In sommige landen in Azië gooien kinderen een melktand op het dak, en ze hopen dat de nieuwe sterk wordt.",
+        fact: "Waar! Het is een gewoonte in een aantal Aziatische landen: ondertanden gaan het dak op, boventanden naar de grond.",
+      },
+      "body-saliva": {
+        question: "Spuug helpt om je tanden te beschermen.",
+        fact: "Waar! Spuug spoelt restjes eten weg en maakt zuren minder sterk.",
+      },
+      "hygiene-spit": {
+        question: "Na het poetsen spuug je de tandpasta uit, en je hoeft niet met veel water te spoelen.",
+        fact: "Waar! Zo blijft de fluoride uit de tandpasta langer op je tanden zitten.",
+      },
+      "food-after-brushing": {
+        question: "Na het poetsen ’s avonds, voor het slapen, kun je het beste alleen water drinken.",
+        fact: "Waar! ’s Nachts heb je minder spuug in je mond: water laat geen suiker op je tanden achter.",
+      },
+      "animals-snail": {
+        question: "Slakken met een huisje hebben duizenden piepkleine tandjes.",
+        fact: "Waar! Ze zitten op een soort ruwe tong, de rasptong, en daarmee schrapen ze aan blaadjes.",
+      },
+      "animals-blue-whale": {
+        question: "De blauwe vinvis kauwt met enorme tanden.",
+        fact: "Niet waar! Hij heeft geen tanden: hij heeft baleinen, die het water zeven en piepkleine garnaaltjes tegenhouden.",
+      },
+      "world-astronauts": {
+        question: "Ook astronauten poetsen hun tanden in de ruimte.",
+        fact: "Waar! Ze gebruiken heel weinig water, omdat de druppels daarboven gaan zweven.",
+      },
+    },
+    order: {
+      "order-evening": {
+        question: "Zet ze op volgorde: wat doe jij ’s avonds?",
+        items: ["Ik eet mijn avondeten", "Ik poets mijn tanden", "Ik ga slapen"],
+        fact: "Eerst eten, dan poetsen en dan naar bed: na het poetsen alleen nog een beetje water.",
+      },
+      "order-growing-up": {
+        question: "Zet ze op volgorde, van eerst naar laatst: wat gebeurt er met je tanden als je groter wordt?",
+        items: ["De eerste melktand komt door", "De eerste melktand valt uit", "Er komt een verstandskies door"],
+        fact: "De eerste tand komt rond 6 maanden, de eerste valt uit rond 6 jaar, en verstandskiezen komen als je groot bent, soms nooit.",
+      },
+      "order-toothbrush": {
+        question: "Zet ze op volgorde, van oud naar nieuw.",
+        items: ["De oude Egyptenaren maken hun tanden schoon met een poeder", "In China wordt de tandenborstel met haren bedacht", "De elektrische tandenborstel komt"],
+        fact: "De Egyptische tandpoeders zijn duizenden jaren oud, de tandenborstel met haren kwam in 1498 in China en de elektrische in de jaren vijftig.",
+      },
+      "order-dentistry": {
+        question: "Zet ze op volgorde, van oud naar nieuw.",
+        items: ["Pierre Fauchard schrijft het eerste grote boek over tanden", "William Addis maakt veel tandenborstels in Engeland", "Wereld Mondgezondheidsdag begint"],
+        fact: "Fauchard schreef zijn boek in 1728, Addis begon rond 1780 en Wereld Mondgezondheidsdag bestaat sinds 2007.",
+      },
+      "order-brushing": {
+        question: "Zet op volgorde: hoe poets je je tanden?",
+        items: ["Ik doe tandpasta op mijn tandenborstel", "Ik poets 2 minuten", "Ik spuug de tandpasta uit"],
+        fact: "Eerst de tandpasta, dan 2 minuten poetsen, en aan het eind spuug je. Klaar!",
+      },
+    },
+  },
+};

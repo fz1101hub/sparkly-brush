@@ -14,6 +14,7 @@ import { speak } from "@/lib/speech";
 import { inWeek, isSummaryTime, weekStart } from "@/lib/weekly";
 import { forgottenZone } from "@/lib/handle-zones";
 import { onHoliday } from "@/lib/bedtime";
+import { isDiscoveryShown } from "@/lib/visible-features";
 import { isEvening, localDateKey } from "@/lib/day-progress";
 
 /**
@@ -35,8 +36,10 @@ export function HomeMotivation({ ink }: { ink: string }) {
   const summary = isSummaryTime(now) && !demoMode
     ? history.filter((session) => session.completed && inWeek(session, weekStart(now))).length
     : null;
-  const discovery = extras.discoveryStart ? discoveryOfDay(extras.discoveryStart, today) : null;
-  const season = seasonAt(today);
+  const discoveryToday = extras.discoveryStart ? discoveryOfDay(extras.discoveryStart, today) : null;
+  const discovery = discoveryToday && isDiscoveryShown(discoveryToday.id, extras.hiddenFeatures) ? discoveryToday : null;
+  // The season only adds stickers to the album.
+  const season = extras.hiddenFeatures.includes("album") ? null : seasonAt(today);
   const little = extras.ageGroup === "under3" || extras.ageGroup === "3to6";
   const discoveryText = discovery ? `${t("discovery.title")}: ${t(`discovery.${discovery.id}`)}` : "";
   const seasonText = season

@@ -14,7 +14,6 @@ import {
 import { useBrushling } from "@/contexts/brushling-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
-import { contentLocale } from "@/lib/locale-types";
 import { useVillage } from "@/contexts/village-context";
 import { useColors } from "@/hooks/use-colors";
 import { COLLECTIBLE_ITEM_TEXT_KEYS, type CollectibleItemId } from "@/lib/game-inventory";
@@ -27,9 +26,7 @@ import { BUBBLE_RECIPES, canBrew, missingMaterials } from "@/lib/village-lab";
 export default function BubbleLabScreen() {
   const runAction = useAsyncAction();
   const colors = useColors();
-  const { t, locale: appLocale } = useI18n();
-  // Educational content in the languages it exists in (voce 71: newer UI languages read English).
-  const locale = contentLocale(appLocale);
+  const { t, locale } = useI18n();
   const village = useVillage();
   const { inventory } = useBrushling();
   const [blocked, setBlocked] = useState(false);

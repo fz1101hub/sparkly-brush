@@ -1,4 +1,5 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
@@ -11,17 +12,8 @@ import { useAsyncAction } from "@/hooks/use-async-action";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useColors } from "@/hooks/use-colors";
 import { confirmDestructive } from "@/lib/dialogs";
-import { localDateKey } from "@/lib/day-progress";
+import { isCalendarDay, localDateKey } from "@/lib/day-progress";
 import { DENTAL_RECORD_KINDS, MAX_DENTAL_NOTE, type DentalRecordKind } from "@/lib/extras";
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-function isCalendarDay(value: string): boolean {
-  if (!DAY.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-}
 
 /**
  * The dental booklet (voce 64): visits, sealants, fluoride and the orthodontist's notes, next to the
@@ -34,6 +26,7 @@ export function DentalBooklet() {
   const { t, formatDate } = useI18n();
   const { extras, apply } = useExtras();
   const { state } = useVillage();
+  const router = useRouter();
   const [kind, setKind] = useState<DentalRecordKind>("visit");
   const today = localDateKey(useCurrentDayTimestamp());
   const [typedDay, setDay] = useState<string | null>(null);
@@ -66,9 +59,11 @@ export function DentalBooklet() {
         <Text testID="booklet-summary" style={[styles.text, { color: colors.foreground }]}>
           {t("booklet.summary", {
             teeth: state.lostTeeth.length,
+            grown: state.grownTeeth.length,
             visit: extras.dentistVisit ? formatDate(new Date(`${extras.dentistVisit.day}T12:00:00`).getTime(), { day: "numeric", month: "long" }) : "—",
           })}
         </Text>
+        <VillageButton testID="booklet-teeth" secondary icon="grid-view" label={t("booklet.teeth")} onPress={() => router.push("/(tabs)/tooth-mouse")} />
       </View>
       <View testID="booklet-form" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("booklet.add")}</Text>

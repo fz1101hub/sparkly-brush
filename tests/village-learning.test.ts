@@ -37,7 +37,8 @@ import {
   teethFor,
   typesIn,
 } from "@/lib/learning/tooth-names";
-import { CONTENT_LOCALES as SUPPORTED_LOCALES } from "@/lib/locale-types";
+import { usualAge } from "@/lib/learning/tooth-ages";
+import { SUPPORTED_LOCALES } from "@/lib/locale-types";
 import { FOODS, gardenRound } from "@/lib/learning/garden";
 import { STORIES } from "@/lib/learning/stories";
 import {
@@ -53,7 +54,9 @@ import {
   spendEnergy,
   weekKey,
   withCard,
+  withGrownTooth,
   withLostTooth,
+  withoutGrownTooth,
   withoutLostTooth,
 } from "@/lib/village";
 import { currentEvent, nextEvent } from "@/lib/village-events";
@@ -85,9 +88,9 @@ function session(startedAt: number, completed = true, extra: Partial<BrushSessio
 }
 
 describe("contenuti del quiz", () => {
-  it("ha 39 domande di quattro tipi, complete in tutte le lingue", () => {
-    expect(QUIZ_QUESTIONS).toHaveLength(39);
-    expect(new Set(QUIZ_QUESTIONS.map((question) => question.id)).size).toBe(39);
+  it("ha 51 domande di quattro tipi, complete in tutte le lingue", () => {
+    expect(QUIZ_QUESTIONS).toHaveLength(51);
+    expect(new Set(QUIZ_QUESTIONS.map((question) => question.id)).size).toBe(51);
     const perCategory = new Map<string, number>();
     for (const question of QUIZ_QUESTIONS) {
       perCategory.set(question.category, (perCategory.get(question.category) ?? 0) + 1);
@@ -106,8 +109,8 @@ describe("contenuti del quiz", () => {
         expect(new Set(question.pictures).size, question.id).toBe(3);
       }
     }
-    expect(Object.fromEntries(perCategory)).toEqual({ body: 6, hygiene: 6, food: 5, animals: 10, history: 7, world: 5 });
-    expect(QUIZ_QUESTIONS.filter((question) => question.kind === "order")).toHaveLength(4);
+    expect(Object.fromEntries(perCategory)).toEqual({ body: 8, hygiene: 10, food: 6, animals: 13, history: 8, world: 6 });
+    expect(QUIZ_QUESTIONS.filter((question) => question.kind === "order")).toHaveLength(5);
     expect(QUIZ_QUESTIONS.filter((question) => question.id.startsWith("whose-"))).toHaveLength(5);
     expect(QUIZ_QUESTIONS.some((question) => question.level === 1)).toBe(true);
     expect(QUIZ_QUESTIONS.some((question) => question.level === 2)).toBe(true);
@@ -204,7 +207,7 @@ describe("nomi dei denti", () => {
     expect(teethFor("permanent").filter((tooth) => tooth.type === "premolar")).toHaveLength(8);
   });
 
-  it("dà un nome diverso a ogni tipo in ognuna delle cinque lingue", () => {
+  it("dà un nome diverso a ogni tipo in ogni lingua", () => {
     for (const locale of SUPPORTED_LOCALES) {
       const names = TOOTH_TYPES.map((type) => TOOTH_NAMES[locale][type]);
       expect(names.every((name) => name.trim().length > 2)).toBe(true);
@@ -358,14 +361,25 @@ describe("villaggio: sera, piazza, topolino, orto, laboratorio e biblioteca", ()
   });
 
   it("il topolino segna ogni dente da latte una volta sola e scarta dati non validi", () => {
-    const now = new Date(2026, 9, 27, 18).getTime();
-    const once = withLostTooth(withLostTooth(DEFAULT_VILLAGE, "lower-left-0", now), "lower-left-0", now);
+    const once = withLostTooth(withLostTooth(DEFAULT_VILLAGE, "lower-left-0", "2026-10-20"), "lower-left-0", "2026-10-27");
     expect(once.lostTeeth).toEqual([{ id: "lower-left-0", day: "2026-10-27" }]);
     expect(withoutLostTooth(once, "lower-left-0").lostTeeth).toEqual([]);
     expect(
       normalizeVillage({ lostTeeth: [{ id: "upper-right-7", day: "2026-10-27" }, { id: "upper-right-1", day: "ieri" }, { id: "upper-right-1", day: "2026-10-01" }] })
         .lostTeeth,
     ).toEqual([{ id: "upper-right-1", day: "2026-10-01" }]);
+  });
+
+  it("segna i denti nuovi, anche senza sapere il giorno, e conosce l'età in cui di solito spuntano", () => {
+    const grown = withGrownTooth(withGrownTooth(DEFAULT_VILLAGE, "lower-left-0", null), "upper-right-5", "2026-10-27");
+    expect(normalizeVillage(JSON.parse(JSON.stringify(grown))).grownTeeth).toEqual([{ id: "lower-left-0", day: null }, { id: "upper-right-5", day: "2026-10-27" }]);
+    expect(withoutGrownTooth(grown, "lower-left-0").grownTeeth).toEqual([{ id: "upper-right-5", day: "2026-10-27" }]);
+    expect(normalizeVillage({ grownTeeth: [{ id: "upper-right-8", day: null }, { id: "upper-left-7", day: "boh" }, "x"] }).grownTeeth).toEqual([{ id: "upper-left-7", day: null }]);
+    // Every adult tooth has an age, growing towards the back except for the first molar.
+    const teeth = teethFor("permanent");
+    expect(teeth).toHaveLength(32);
+    for (const tooth of teeth) expect(usualAge(tooth).from).toBeLessThan(usualAge(tooth).to);
+    expect(usualAge({ arch: "lower", position: 5 })).toEqual({ from: 6, to: 7 });
   });
 
   it("i nuovi dati del villaggio si normalizzano (e quindi passano dal backup)", () => {
