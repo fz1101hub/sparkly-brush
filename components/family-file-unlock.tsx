@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
+import { TextInput } from "@/components/app-text-input";
 import { DesignText as Text } from "@/components/design-text";
 import { PasswordField, ShowPassword, useShownPassword } from "@/components/password-field";
 import { VillageButton } from "@/components/village-ui";
@@ -62,6 +63,7 @@ export function FamilyFileUnlock({ file, onOpen }: { file: LockedFamilyFile; onO
           <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("unlock.forgot")}</Text>
           <Text style={[styles.text, { color: colors.foreground }]}>{t("unlock.wayCode")}</Text>
           <TextInput
+            code
             testID="family-unlock-code"
             accessibilityLabel={t("unlock.code")}
             value={code}

@@ -72,10 +72,14 @@ export function foldText(text: string): string {
     .toLowerCase()
     .replace(/ł/g, "l")
     .replace(/ß/g, "ss")
-    .replace(/œ/g, "oe");
+    .replace(/œ/g, "oe")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي");
 }
 
-const wordsOf = (text: string) => foldText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+/** Arabic writes the article (and «and», «with», «for» before it) in one piece with the word. */
+const wordsOf = (text: string) =>
+  foldText(text).split(/[^\p{L}\p{N}]+/u).map((word) => word.replace(/^[وبل]?ال(?=\p{L}{2})/u, "")).filter(Boolean);
 
 /**
  * The entries where every typed word begins a word of the title or of its other words; those found

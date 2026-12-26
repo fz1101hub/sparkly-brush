@@ -100,6 +100,9 @@ const config: ExpoConfig = {
     pt: "./locales/native/pt.json",
     nl: "./locales/native/nl.json",
     pl: "./locales/native/pl.json",
+    ro: "./locales/native/ro.json",
+    uk: "./locales/native/uk.json",
+    ar: "./locales/native/ar.json",
   },
   plugins: [
     // The generated /_sitemap route must not ship: unknown links land on +not-found instead.
@@ -141,8 +144,8 @@ const config: ExpoConfig = {
       "expo-localization",
       {
         supportedLocales: {
-          ios: ["it", "en", "de", "fr", "es", "pt", "nl", "pl"],
-          android: ["it", "en", "de", "fr", "es", "pt", "nl", "pl"],
+          ios: ["it", "en", "de", "fr", "es", "pt", "nl", "pl", "ro", "uk", "ar"],
+          android: ["it", "en", "de", "fr", "es", "pt", "nl", "pl", "ro", "uk", "ar"],
         },
       },
     ],

@@ -12,6 +12,7 @@ import {
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const mocks = vi.hoisted(() => ({
+  directions: [] as string[],
   current: {
     preferences: {
       onboardingCompleted: false,
@@ -28,6 +29,14 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/contexts/preferences-context", () => ({
   usePreferences: () => mocks.current,
+}));
+
+// React Native itself is not loaded here: the box only has to receive the direction.
+vi.mock("@/components/direction-view", () => ({
+  DirectionView: ({ direction, children }: { direction: string; children: React.ReactNode }) => {
+    mocks.directions.push(direction);
+    return children;
+  },
 }));
 
 import { useI18n } from "@/contexts/locale-context";

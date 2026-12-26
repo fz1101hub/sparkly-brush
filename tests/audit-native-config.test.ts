@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import config from "../app.config";
 import nativeEnglish from "../locales/native/en.json";
 
+import { SUPPORTED_LOCALES } from "@/lib/locale-types";
+
 function pluginOptions(name: string): Record<string, unknown> {
   const plugin = config.plugins?.find(
     (candidate) => Array.isArray(candidate) && candidate[0] === name,
@@ -90,7 +92,7 @@ describe("native permission configuration", () => {
     });
     // Both plugins write NSMicrophoneUsageDescription: the same text, so the order does not matter.
     expect(camera.microphonePermission).toBe(pluginOptions("expo-audio").microphonePermission);
-    for (const locale of ["it", "en", "de", "fr", "es", "pt", "nl", "pl"]) {
+    for (const locale of SUPPORTED_LOCALES) {
       const strings = JSON.parse(readFileSync(`locales/native/${locale}.json`, "utf8")) as { ios: Record<string, string> };
       expect(strings.ios.NSMicrophoneUsageDescription, locale).toBeTruthy();
       expect(strings.ios.NSCameraUsageDescription, locale).toBeTruthy();

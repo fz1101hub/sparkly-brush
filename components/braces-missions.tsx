@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View, type DimensionValue } from "react-native";
 

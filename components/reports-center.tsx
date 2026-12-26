@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Switch, TextInput, View, type DimensionValue } from "react-native";
+import { StyleSheet, Switch, View, type DimensionValue } from "react-native";
 
+import { TextInput } from "@/components/app-text-input";
 import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useBraces } from "@/contexts/braces-context";

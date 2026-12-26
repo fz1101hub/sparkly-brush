@@ -209,15 +209,16 @@ const PAGE_STYLE = `
   body { font-family: -apple-system, Roboto, "Segoe UI", sans-serif; color: #17213A; margin: 24px; }
   h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 20px 0 6px; }
   .muted { color: #56617D; font-size: 13px; } table { border-collapse: collapse; width: 100%; margin-top: 8px; }
-  th, td { border: 1px solid #C8D0E0; padding: 6px 8px; text-align: left; font-size: 13px; }
+  th, td { border: 1px solid #C8D0E0; padding: 6px 8px; text-align: start; font-size: 13px; }
   th { background: #EEF2FA; } .box { height: 54px; } .clinic { border-bottom: 2px solid #2457D6; padding-bottom: 8px; margin-bottom: 14px; }
   .bar { height: 12px; background: #2457D6; border-radius: 6px; } .bar.evening { background: #6C4CC2; }
   .cert { border: 6px double #E8BE38; border-radius: 24px; padding: 40px; text-align: center; margin-top: 40px; }
   .cert .big { font-size: 64px; } .cert h1 { font-size: 34px; } .cert p { font-size: 18px; }
 `;
 
-export function page(title: string, body: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${PAGE_STYLE}</style></head><body>${body}</body></html>`;
+/** `direction`: the text "print.direction" of the language on the sheet. */
+export function page(title: string, body: string, direction: string): string {
+  return `<!doctype html><html dir="${direction === "rtl" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${PAGE_STYLE}</style></head><body>${body}</body></html>`;
 }
 
 export type DentalRecordKind = "visit" | "sealant" | "fluoride" | "ortho";
@@ -280,7 +281,7 @@ export function dentistReportHtml(report: DentistReport, options: ReportOptions)
     ${recordRows ? `<h2>${escapeHtml(t("booklet.title"))}</h2><table>${recordRows}</table>` : ""}
     ${teethTable(t("report.lostTeeth"), teeth?.lost)}
     ${teethTable(t("report.grownTeeth"), teeth?.grown)}
-    <p class="muted">${escapeHtml(t("report.footer"))}</p>`);
+    <p class="muted">${escapeHtml(t("report.footer"))}</p>`, t("print.direction"));
 }
 
 export function dentistReportCsv(report: DentistReport, t: Translate): string {
@@ -309,7 +310,7 @@ export function weeklyBoardHtml(childName: string, creatureEmoji: string, weekSt
     <h1>${escapeHtml(creatureEmoji)} ${escapeHtml(t("board.title", { name: childName }))}</h1>
     <p class="muted">${escapeHtml(t("board.text"))}</p>
     <table><tr><th></th><th>☀️ ${escapeHtml(t("board.morning"))}</th><th>🌙 ${escapeHtml(t("board.evening"))}</th></tr>
-    ${days.map((day) => `<tr><th>${escapeHtml(formatDay(day))}</th><td class="box"></td><td class="box"></td></tr>`).join("")}</table>`);
+    ${days.map((day) => `<tr><th>${escapeHtml(formatDay(day))}</th><td class="box"></td><td class="box"></td></tr>`).join("")}</table>`, t("print.direction"));
 }
 
 export const CERTIFICATES = ["days30", "days100", "days365", "braces"] as const;
@@ -326,5 +327,5 @@ export function certificateHtml(id: CertificateId, childName: string, creatureEm
       <h1>${escapeHtml(childName)}</h1>
       <p>${escapeHtml(t(`certificate.${id}`))}</p>
       <p class="muted">${escapeHtml(date)}</p>
-    </div>`);
+    </div>`, t("print.direction"));
 }

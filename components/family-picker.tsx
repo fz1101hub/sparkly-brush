@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import { TextInput } from "@/components/app-text-input";
 import { DesignText as Text } from "@/components/design-text";
 import { useBrush } from "@/contexts/brush-context";
 import { useFamily } from "@/contexts/family-context";

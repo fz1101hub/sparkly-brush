@@ -8,7 +8,7 @@ export function recoverySheetHtml(code: string, date: string, t: (key: Translati
   return page(t("lock.sheetTitle"), `
     <h1>Sparkly Brush</h1>
     <h2>${escapeHtml(t("lock.sheetTitle"))}</h2>
-    <p style="font-family: monospace; font-size: 26px; font-weight: bold; letter-spacing: 1px;">${escapeHtml(showCode(code))}</p>
+    <p dir="ltr" style="font-family: monospace; font-size: 26px; font-weight: bold; letter-spacing: 1px;">${escapeHtml(showCode(code))}</p>
     <p>${escapeHtml(where)}</p>
-    <p class="muted">${escapeHtml(t("lock.sheetKeep", { date }))}</p>`);
+    <p class="muted">${escapeHtml(t("lock.sheetKeep", { date }))}</p>`, t("print.direction"));
 }

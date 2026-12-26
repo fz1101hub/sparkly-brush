@@ -1,4 +1,5 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { DirectionView } from "@/components/direction-view";
+import MaterialIcons from "@/components/app-icon";
 import { getCalendars } from "expo-localization";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -227,7 +228,9 @@ function Clock({ title, value, onChange, onClose }: { title: string; value: stri
   );
   return (
     <Sheet testID="time-picker" title={title} onClose={onClose}>
-      <Text testID="time-shown" accessibilityLiveRegion="polite" style={[styles.clock, { color: colors.foreground }]}>{twoDigits(hour)}:{twoDigits(minute)}</Text>
+      <DirectionView direction="ltr">
+        <Text testID="time-shown" accessibilityLiveRegion="polite" style={[styles.clock, { color: colors.foreground }]}>{twoDigits(hour)}:{twoDigits(minute)}</Text>
+      </DirectionView>
       {grid("hour", t("timePicker.hour"), Array.from({ length: 24 }, (_, index) => index), hour, setHour)}
       {grid("minute", t("timePicker.minutes"), minuteChoices(minute), minute, setMinute)}
       <VillageButton testID="time-done" icon="check" label={t("timePicker.done")} onPress={() => onChange(`${twoDigits(hour)}:${twoDigits(minute)}`)} />

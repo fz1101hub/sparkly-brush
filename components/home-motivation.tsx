@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter, type Href } from "expo-router";
 import { Pressable, StyleSheet } from "react-native";
 
@@ -6,6 +6,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { useBrush } from "@/contexts/brush-context";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useIsRtl } from "@/contexts/locale-look-context";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { discoveryOfDay } from "@/lib/milestones";
@@ -24,6 +25,7 @@ import { isEvening, localDateKey } from "@/lib/day-progress";
  */
 export function HomeMotivation({ ink }: { ink: string }) {
   const { t, formatDate, locale } = useI18n();
+  const rtl = useIsRtl();
   const router = useRouter();
   const { extras, ready } = useExtras();
   const { history, demoMode } = useBrush();
@@ -64,7 +66,7 @@ export function HomeMotivation({ ink }: { ink: string }) {
       ) : null}
       {extras.calmMode ? (
         <Text testID="calm-schedule" accessibilityLabel={`${t("schedule.title")}: ${t(isEvening(now) ? "schedule.evening" : "schedule.morning")}`} style={[styles.schedule, { color: ink }]}>
-          {isEvening(now) ? "🌙 → 😁 → 💦 → 😴" : "😁 → 💦 → 🥣"}
+          {(isEvening(now) ? ["🌙", "😁", "💦", "😴"] : ["😁", "💦", "🥣"]).join(rtl ? " ← " : " → ")}
         </Text>
       ) : null}
       {forgotten !== null ? (

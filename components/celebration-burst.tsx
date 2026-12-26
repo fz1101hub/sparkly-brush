@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Animated, Platform, StyleSheet, View } from "react-native";
+import { Animated, Platform, StyleSheet } from "react-native";
 
+import { DirectionView } from "@/components/direction-view";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 const PARTICLES = Array.from({ length: 16 }, (_, index) => index);
@@ -34,7 +35,7 @@ export function CelebrationBurst({ active }: { active: boolean }) {
   if (!active || reducedMotion) return null;
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.container]}>
+    <DirectionView direction="ltr" style={[StyleSheet.absoluteFill, styles.container]}>
       {particles.map((particle) => {
         const x = Math.cos(particle.angle) * particle.distance;
         const y = Math.sin(particle.angle) * particle.distance;
@@ -56,7 +57,7 @@ export function CelebrationBurst({ active }: { active: boolean }) {
           />
         );
       })}
-    </View>
+    </DirectionView>
   );
 }
 

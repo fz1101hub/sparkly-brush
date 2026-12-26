@@ -1,0 +1,16 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Sparkly Brush",
+    "NSBluetoothAlwaysUsageDescription": "Sparkly Brush folosește Bluetooth pentru a se conecta la periuța Philips Sonicare for Kids și a înregistra periajele.",
+    "NSFaceIDUsageDescription": "Sparkly Brush folosește Face ID doar pentru a deschide zona părinților.",
+    "NSMicrophoneUsageDescription": "Sparkly Brush folosește microfonul doar când înregistrezi un mesaj sau o poveste pentru copil.",
+    "NSCameraUsageDescription": "Sparkly Brush folosește camera frontală doar ca oglindă în timpul periajului: nu face fotografii și nu înregistrează nimic.",
+    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush salvează cartea poștală în fotografiile tale doar când alegi „Salvați imaginea”."
+  },
+  "android": {
+    "app_name": "Sparkly Brush",
+    "shortcut_brush_short": "Spală-te pe dinți",
+    "shortcut_brush_long": "Începe periajul",
+    "widget_streak_description": "Seria zâmbetului și următorul periaj"
+  }
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ar } from "@/locales/ar";
 import { de } from "@/locales/de";
 import { en } from "@/locales/en";
 import { es } from "@/locales/es";
@@ -7,10 +8,13 @@ import { fr } from "@/locales/fr";
 import { nl } from "@/locales/nl";
 import { pl } from "@/locales/pl";
 import { pt } from "@/locales/pt";
+import { ro } from "@/locales/ro";
+import { uk } from "@/locales/uk";
 import { it as itCatalog } from "@/locales/it";
-import { translateDynamic } from "@/lib/i18n";
+import { PLURAL_FORMS, pluralCategory, translateDynamic } from "@/lib/i18n";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/lib/locale-types";
 
-const catalogs = { it: itCatalog, en, de, fr, es, pt, nl, pl } as const;
+const catalogs = { it: itCatalog, en, de, fr, es, pt, nl, pl, ro, uk, ar } as const;
 const EVOLUTION_TITLE_KEYS = Object.keys(itCatalog).filter((key) =>
   /^game\.brushling\..+\.evolution\.\d+\.title$/.test(key),
 ) as (keyof typeof itCatalog)[];
@@ -25,6 +29,10 @@ function placeholders(value: string): string[] {
 describe("translation catalogs", () => {
   const sourceKeys = Object.keys(itCatalog).sort();
 
+  it("controlla ogni lingua dell’app", () => {
+    expect(Object.keys(catalogs)).toEqual([...SUPPORTED_LOCALES]);
+  });
+
   it("preserva almeno le 874 chiavi localizzate del candidato", () => {
     expect(sourceKeys.length).toBeGreaterThanOrEqual(874);
   });
@@ -37,12 +45,12 @@ describe("translation catalogs", () => {
   );
 
   it.each(Object.entries(catalogs))(
-    "%s usa blocchi plurali ben formati, con due forme non vuote (tre in polacco)",
+    "%s usa blocchi plurali ben formati, con tutte le forme della lingua",
     (locale, catalog) => {
       const malformed = Object.entries(catalog).filter(([, value]) =>
         [...value.matchAll(/\{[a-zA-Z0-9_]+\|([^{}]*)\}/g)].some((match) => {
           const forms = match[1].split("|");
-          return forms.length !== (locale === "pl" ? 3 : 2) || forms.some((form) => form.trim().length === 0);
+          return forms.length !== PLURAL_FORMS[locale as SupportedLocale].length || forms.some((form) => form.trim().length === 0);
         }));
       expect(malformed).toEqual([]);
     },
@@ -52,7 +60,7 @@ describe("translation catalogs", () => {
     "%s non contiene caratteri invisibili",
     (_locale, catalog) => {
       expect(
-        Object.entries(catalog).filter(([, value]) => /[\u200B-\u200D\u2060\uFEFF]/.test(value)),
+        Object.entries(catalog).filter(([, value]) => /[\u200B-\u200F\u2060\u2066-\u2069\uFEFF]/.test(value)),
       ).toEqual([]);
     },
   );
@@ -88,7 +96,19 @@ describe("translation catalogs", () => {
     });
   }
 
-  it.each(Object.entries({ en, de, fr, es }))(
+  it("scrive ogni lingua con il suo alfabeto e la sua punteggiatura", () => {
+    const wrong = (catalog: Record<string, string>, pattern: RegExp) => Object.entries(catalog).filter(([, value]) => pattern.test(value));
+    expect(wrong(ro, /[şţŞŢ]/)).toEqual([]);
+    expect(wrong(uk, /[ыэъёЫЭЪЁ]/)).toEqual([]);
+    expect(wrong(ar, /[,;?]/)).toEqual([]);
+    for (const [catalog, script] of [[uk, /\p{Script=Cyrillic}/u], [ar, /\p{Script=Arabic}/u]] as const) {
+      // Without the names that stay the same (Philips, PIN, Bloopi…), a text left in Latin letters was forgotten.
+      const latin = Object.entries(catalog as Record<string, string>).filter(([key, value]) => !script.test(value) && value.replace(/\{[^{}]*\}/g, "").length > 14 && !key.startsWith("language."));
+      expect(latin.map(([key]) => key)).toEqual([]);
+    }
+  });
+
+  it.each(Object.entries({ en, de, fr, es, ro, uk, ar }))(
     "%s localizza tutti i titoli evolutivi",
     (_locale, catalog) => {
       expect(EVOLUTION_TITLE_KEYS).toHaveLength(11);
@@ -112,6 +132,16 @@ describe("plurali", () => {
     expect(translateDynamic("fr", "game.explore.sessionCount", { count: "2" })).toBe("2 séances");
     expect(translateDynamic("es", "game.explore.sessionsUntilZone", { sessions: 1, zone: "Isla" }))
       .toBe("Falta 1 sesión completa para alcanzar Isla.");
+  });
+
+  it("segue le regole di rumeno, ucraino e arabo", () => {
+    const categories = (locale: SupportedLocale, counts: number[]) => counts.map((count) => pluralCategory(locale, count));
+    expect(categories("ro", [0, 1, 2, 19, 20, 21, 100, 101, 119, 120])).toEqual(["few", "one", "few", "few", "other", "other", "other", "few", "few", "other"]);
+    expect(categories("uk", [0, 1, 2, 5, 11, 12, 21, 24, 25, 111, 121])).toEqual(["many", "one", "few", "many", "many", "many", "one", "few", "many", "many", "one"]);
+    expect(categories("ar", [0, 1, 2, 3, 10, 11, 99, 100, 102, 103])).toEqual(["other", "one", "two", "few", "few", "other", "other", "other", "other", "few"]);
+    expect(pluralCategory("ro", "1.234")).toBe("other");
+    expect(pluralCategory("uk", "1 001")).toBe("one");
+    expect(translateDynamic("ro", "brush.log.sessionsSynced", { count: 20 })).toContain("20 de ");
   });
 
   it("mantiene i segnaposto senza valore", () => {

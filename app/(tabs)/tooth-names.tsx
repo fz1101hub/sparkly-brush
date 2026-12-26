@@ -47,6 +47,9 @@ const LANGUAGE_NAME_KEYS = {
   pt: "toothNames.language.pt",
   nl: "toothNames.language.nl",
   pl: "toothNames.language.pl",
+  ro: "toothNames.language.ro",
+  uk: "toothNames.language.uk",
+  ar: "toothNames.language.ar",
 } as const;
 
 /** The names of the teeth in the app language and in a second one (Scuola del sorriso). */

@@ -24,6 +24,9 @@ export const SPEECH_LANGUAGE: Record<SupportedLocale, string> = {
   pt: "pt-BR",
   nl: "nl-NL",
   pl: "pl-PL",
+  ro: "ro-RO",
+  uk: "uk-UA",
+  ar: "ar-SA",
 };
 
 /** From the middle of the mouth to the back, the same in each of the four quarters. */

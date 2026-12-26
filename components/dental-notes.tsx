@@ -1,7 +1,8 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import { TextInput } from "@/components/app-text-input";
 import { DateField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";

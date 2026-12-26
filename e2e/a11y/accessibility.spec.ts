@@ -271,6 +271,24 @@ test.describe("WCAG automatic audit", () => {
 // The six themes (PR #10) set their own light or dark palette, whatever the system scheme.
 const APP_THEME_IDS = ["adventure", "arcade", "cosmos", "garden", "bubbles", "underwater"] as const;
 
+test.describe("WCAG automatic audit in the languages with another script", () => {
+  for (const { locale, dir } of [{ locale: "ar-EG", dir: "rtl" }, { locale: "uk-UA", dir: "ltr" }] as const) {
+    test(`Oggi e schede principali in ${locale}`, async ({ browser, baseURL }, testInfo) => {
+      const context = await browser.newContext({ locale, baseURL });
+      const page = await context.newPage();
+      await completeFirstRun(page);
+      await expect(page.locator("html")).toHaveAttribute("dir", dir);
+      await scan(page, testInfo, `${locale}-today`);
+      for (const path of ["settings", "tooth-names", "quiz", "parent"]) {
+        await page.goto(`/${path}`);
+        await expect(page.getByTestId("tab-today")).toBeVisible();
+        await scan(page, testInfo, `${locale}-${path}`);
+      }
+      await context.close();
+    });
+  }
+});
+
 test.describe("WCAG automatic audit of the six themes", () => {
   test.use({ colorScheme: "dark" });
 

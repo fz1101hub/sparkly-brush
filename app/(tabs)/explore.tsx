@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import type { ComponentProps } from "react";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -208,8 +208,8 @@ export default function ExploreScreen() {
                       {
                         backgroundColor: unlocked ? zone.accent : colors.border,
                         alignSelf: alignLeft ? "flex-start" : "flex-end",
-                        marginLeft: alignLeft ? 55 : 0,
-                        marginRight: alignLeft ? 0 : 55,
+                        marginStart: alignLeft ? 55 : 0,
+                        marginEnd: alignLeft ? 0 : 55,
                       },
                     ]}
                   />

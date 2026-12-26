@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import type { ComponentProps, ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontSize: 17, lineHeight: 24, fontWeight: "800", textAlign: "center", flexShrink: 1 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { minHeight: 44, borderRadius: 22, borderWidth: 1.5, paddingHorizontal: 14, justifyContent: "center" },
+  chip: { minHeight: 44, maxWidth: "100%", borderRadius: 22, borderWidth: 1.5, paddingHorizontal: 14, justifyContent: "center" },
   chipText: { fontSize: 15, lineHeight: 21, fontWeight: "700" },
   energy: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderWidth: 1, borderRadius: 20, paddingHorizontal: 12, minHeight: 40 },
   energyText: { fontSize: 15, lineHeight: 21, fontWeight: "800" },

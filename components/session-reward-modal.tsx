@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import * as Haptics from "expo-haptics";
 import { useEffect } from "react";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";

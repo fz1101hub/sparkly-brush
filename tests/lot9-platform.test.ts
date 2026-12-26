@@ -25,7 +25,7 @@ describe("scorciatoie dell'app (voce 43)", () => {
 
 describe("altre lingue (voce 71)", () => {
   it("le lingue nuove hanno i contenuti educativi tradotti, non quelli inglesi", () => {
-    for (const locale of ["pt", "nl", "pl"] as const) {
+    for (const locale of ["pt", "nl", "pl", "ro", "uk", "ar"] as const) {
       for (const texts of [...EPISODES, ...STORIES.map((story) => story.text)]) expect(texts[locale].title).not.toBe(texts.en.title);
       for (const { id, text } of QUIZ_QUESTIONS) expect(text[locale].question, `${id}/${locale}`).not.toBe(text.en.question);
     }

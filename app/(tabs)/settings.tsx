@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useLocalSearchParams } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
 import {
@@ -54,6 +54,9 @@ const LANGUAGE_OPTIONS = [
   { value: "pt", labelKey: "language.pt" },
   { value: "nl", labelKey: "language.nl" },
   { value: "pl", labelKey: "language.pl" },
+  { value: "ro", labelKey: "language.ro" },
+  { value: "uk", labelKey: "language.uk" },
+  { value: "ar", labelKey: "language.ar" },
 ] as const satisfies readonly {
   value: LanguagePreference;
   labelKey:
@@ -65,7 +68,10 @@ const LANGUAGE_OPTIONS = [
     | "language.es"
     | "language.pt"
     | "language.nl"
-    | "language.pl";
+    | "language.pl"
+    | "language.ro"
+    | "language.uk"
+    | "language.ar";
 }[];
 
 /** A part of the settings: it tells where it is, and has a border while the search points at it. */
@@ -398,7 +404,7 @@ const styles = StyleSheet.create({
   rowCopy: { flex: 1 },
   rowTitle: { fontSize: 14, lineHeight: 19, fontWeight: "900" },
   rowText: { fontSize: 10, lineHeight: 15, marginTop: 2 },
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 67 },
+  divider: { height: StyleSheet.hairlineWidth, marginStart: 67 },
   note: {
     borderWidth: 1,
     borderRadius: 18,

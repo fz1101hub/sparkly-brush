@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Share, StyleSheet, Switch, TextInput, View } from "react-native";
+import { Share, StyleSheet, Switch, View } from "react-native";
 
+import { TextInput } from "@/components/app-text-input";
+import { DirectionView } from "@/components/direction-view";
 import { DesignText as Text } from "@/components/design-text";
 import { PasswordField, ShowPassword, useShownPassword } from "@/components/password-field";
 import { VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
@@ -166,7 +168,9 @@ function RecoveryCode({ code, onDone, onCancel }: { code: string; onDone?: () =>
   return (
     <View testID="lock-code-panel" style={styles.stack}>
       <Text accessibilityRole="header" style={[styles.label, { color: colors.foreground }]}>{t("lock.codeTitle")}</Text>
-      <Text testID="lock-code" selectable accessibilityLabel={t("lock.codeSpoken", { code: [...code].join(" ") })} style={[styles.code, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]}>{shown}</Text>
+      <DirectionView direction="ltr">
+        <Text testID="lock-code" selectable accessibilityLabel={t("lock.codeSpoken", { code: [...code].join(" ") })} style={[styles.code, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]}>{shown}</Text>
+      </DirectionView>
       <Text style={[villageStyles.small, { color: colors.foreground }]}>{t("lock.codeText")}</Text>
       <VillageButton testID="lock-print" secondary icon="print" label={t("lock.print")} onPress={print} />
       <VillageButton testID="lock-share" secondary icon="share" label={t("lock.share")} onPress={() => void Share.share({ message: t("lock.shareMessage", { code: shown }) }).catch(() => setFailed(true))} />

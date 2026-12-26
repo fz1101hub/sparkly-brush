@@ -1,0 +1,16 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Sparkly Brush",
+    "NSBluetoothAlwaysUsageDescription": "يستخدم Sparkly Brush البلوتوث للاتصال بفرشاة Philips Sonicare for Kids وتسجيل جلسات التفريش.",
+    "NSFaceIDUsageDescription": "يستخدم Sparkly Brush ميزة Face ID لفتح منطقة الوالدين فقط.",
+    "NSMicrophoneUsageDescription": "يستخدم Sparkly Brush الميكروفون فقط عندما تسجّل رسالة أو قصة لطفلك.",
+    "NSCameraUsageDescription": "يستخدم Sparkly Brush الكاميرا الأمامية كمرآة فقط أثناء التفريش: لا يلتقط صورًا ولا يسجّل شيئًا.",
+    "NSPhotoLibraryAddUsageDescription": "يحفظ Sparkly Brush البطاقة البريدية في صورك فقط عندما تختار «حفظ الصورة»."
+  },
+  "android": {
+    "app_name": "Sparkly Brush",
+    "shortcut_brush_short": "تنظيف الأسنان",
+    "shortcut_brush_long": "ابدأ التفريش",
+    "widget_streak_description": "سلسلة الابتسامة والتفريش التالي"
+  }
+}

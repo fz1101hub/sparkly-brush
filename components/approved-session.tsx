@@ -1,9 +1,10 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { DirectionView } from "@/components/direction-view";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { AnimatedBrushling } from "@/components/animated-brushling";
 import { SessionExtras } from "@/components/session-extras";
@@ -131,31 +132,34 @@ export function ApprovedSession() {
         </Defs>
         <Rect width={width} height={height} fill="url(#session-sky)" />
       </Svg>
-      <View style={{ pointerEvents: "none", position: "absolute", left: 0, top: height * 0.16 }}
-      >
-        <ReferenceArtwork
-          region={decoration}
-          width={30}
-          height={166}
-          fit="contain"
-          fadeColor={colorAt(0.25)}
-        />
-      </View>
-      <View style={{ pointerEvents: "none",
-          position: "absolute",
-          right: 0,
-          top: height * 0.46,
-          transform: [{ scaleX: -1 }],
-        }}
-      >
-        <ReferenceArtwork
-          region={decoration}
-          width={30}
-          height={166}
-          fit="contain"
-          fadeColor={colorAt(0.55)}
-        />
-      </View>
+      {/* Drawings: the same side in every language. */}
+      <DirectionView direction="ltr" style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
+        <View style={{ pointerEvents: "none", position: "absolute", left: 0, top: height * 0.16 }}
+        >
+          <ReferenceArtwork
+            region={decoration}
+            width={30}
+            height={166}
+            fit="contain"
+            fadeColor={colorAt(0.25)}
+          />
+        </View>
+        <View style={{ pointerEvents: "none",
+            position: "absolute",
+            right: 0,
+            top: height * 0.46,
+            transform: [{ scaleX: -1 }],
+          }}
+        >
+          <ReferenceArtwork
+            region={decoration}
+            width={30}
+            height={166}
+            fit="contain"
+            fadeColor={colorAt(0.55)}
+          />
+        </View>
+      </DirectionView>
       <ScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}

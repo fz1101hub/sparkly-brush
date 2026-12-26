@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { StyleSheet, Switch, TextInput, View } from "react-native";
+import { StyleSheet, Switch, View } from "react-native";
 
+import { TextInput } from "@/components/app-text-input";
 import { DesignText as Text } from "@/components/design-text";
 import { SiblingsTogether } from "@/components/siblings-together";
 import { ChoiceChips, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";

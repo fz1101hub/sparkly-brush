@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   levelBadge: {
     position: "absolute",
     bottom: 7,
-    right: 7,
+    end: 7,
     minWidth: 42,
     minHeight: 24,
     paddingHorizontal: 8,

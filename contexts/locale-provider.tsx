@@ -1,9 +1,11 @@
 import { type PropsWithChildren, useCallback, useEffect, useMemo } from "react";
 
+import { DirectionView } from "@/components/direction-view";
 import {
   LocaleContext,
   type LocaleContextValue,
 } from "@/contexts/locale-context";
+import { LocaleLookContext } from "@/contexts/locale-look-context";
 import { usePreferences } from "@/contexts/preferences-context";
 import {
   formatDate as formatLocalizedDate,
@@ -12,6 +14,7 @@ import {
   type TranslationKey,
   type TranslationParams,
 } from "@/lib/i18n";
+import { readingDirection } from "@/lib/locale-look";
 import {
   resolveLocale,
   type LanguagePreference,
@@ -32,7 +35,7 @@ export function LocaleProvider({
   useEffect(() => {
     if (typeof document === "undefined") return;
     document.documentElement.lang = locale;
-    document.documentElement.dir = "ltr";
+    document.documentElement.dir = readingDirection(locale);
   }, [locale]);
 
   const setLanguagePreference = useCallback(
@@ -80,6 +83,10 @@ export function LocaleProvider({
   if (!ready) return null;
 
   return (
-    <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
+    <LocaleContext.Provider value={value}>
+      <LocaleLookContext.Provider value={locale}>
+        <DirectionView direction={readingDirection(locale)} style={{ flex: 1 }}>{children}</DirectionView>
+      </LocaleLookContext.Provider>
+    </LocaleContext.Provider>
   );
 }

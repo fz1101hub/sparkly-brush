@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   avatarWrap: { position: "relative" },
   lockBadge: {
     position: "absolute",
-    right: -3,
+    end: -3,
     bottom: 2,
     width: 34,
     height: 34,

@@ -219,13 +219,16 @@ export function RoutinePills({
           accessible
           accessibilityLabel={t(complete ? "routine.slotDone" : "routine.slotPending", { slot: name })}
           style={{
-            flex: 1,
-            minWidth: 135,
+            // As wide as its word: «Dimineața» needs more room than «Seara» on a small phone.
+            flexGrow: 1,
+            flexBasis: "auto",
+            minWidth: 120,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
-            gap: 8,
-            padding: 9,
+            gap: 7,
+            paddingVertical: 9,
+            paddingHorizontal: 6,
             backgroundColor: complete
               ? underwater
                 ? "#09566A"

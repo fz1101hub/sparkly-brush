@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 
+import { DirectionView } from "@/components/direction-view";
 import { DesignText as Text } from "@/components/design-text";
 import { useContentWidth } from "@/hooks/use-content-width";
 
@@ -87,7 +88,7 @@ export function ToothMap({
   };
 
   return (
-    <View
+    <DirectionView direction="ltr"
       testID="tooth-map"
       style={{ width, height, alignSelf: "center", borderRadius: width * 0.3, backgroundColor: GUM }}
     >
@@ -166,7 +167,7 @@ export function ToothMap({
           </Pressable>
         );
       })}
-    </View>
+    </DirectionView>
   );
 }
 

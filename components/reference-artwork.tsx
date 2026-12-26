@@ -1,6 +1,7 @@
 import { Image, View } from "react-native";
 import { useId } from "react";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { DirectionView } from "@/components/direction-view";
 import { DESIGN_SHEETS, type ArtworkRegion } from "@/lib/approved-design";
 
 // Declarative clipping preserves the original approved pixels, without redrawing the art.
@@ -31,7 +32,7 @@ export function ReferenceArtwork({
   const renderedWidth = sourceWidth * scale;
   const renderedHeight = sourceHeight * scale;
   return (
-    <View accessible={false} style={{ pointerEvents: "none", width, height, overflow: "hidden" }}
+    <DirectionView direction="ltr" accessible={false} style={{ pointerEvents: "none", width, height, overflow: "hidden" }}
     >
       <View
         style={{
@@ -104,6 +105,6 @@ export function ReferenceArtwork({
           </Svg>
         ) : null}
       </View>
-    </View>
+    </DirectionView>
   );
 }

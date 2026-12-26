@@ -1,7 +1,8 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { DirectionView } from "@/components/direction-view";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AnimatedBrushling } from "@/components/animated-brushling";
@@ -22,6 +23,7 @@ import { useBrushling } from "@/contexts/brushling-context";
 import { useSessionSeconds } from "@/contexts/extras-context";
 import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useIsRtl } from "@/contexts/locale-look-context";
 import { themeText } from "@/lib/app-themes";
 import { APPROVED_DESIGN, type ArtworkRegion } from "@/lib/approved-design";
 import { getEvolutionIndex } from "@/lib/brushlings";
@@ -34,6 +36,7 @@ import { ThemeScene } from "@/components/theme-scene";
 export function ApprovedHome() {
   const { theme } = useThemeContext();
   const { t } = useI18n();
+  const rtl = useIsRtl();
   const themeCopy = themeText(theme.id, t);
   const d = APPROVED_DESIGN[theme.id];
   const router = useRouter();
@@ -199,37 +202,40 @@ export function ApprovedHome() {
             </Svg>
           ) : null}
 
-          <View style={{ pointerEvents: "none",
-              position: "absolute",
-              left: 0,
-              top: artBottom + (arcade || theme.id === "cosmos" ? 30 : 2),
-            }}
-          >
-            <ReferenceArtwork
-              region={lowerArt}
-              width={40}
-              height={arcade || theme.id === "cosmos" ? 42 : 220}
-              fit="contain"
-              fadeColor={d.base}
-              fadeSize={12}
-            />
-          </View>
-          <View style={{ pointerEvents: "none",
-              position: "absolute",
-              right: 0,
-              top: artBottom + 120,
-              transform: [{ scaleX: -1 }],
-            }}
-          >
-            <ReferenceArtwork
-              region={lowerArt}
-              width={40}
-              height={arcade || theme.id === "cosmos" ? 42 : 220}
-              fit="contain"
-              fadeColor={d.base}
-              fadeSize={12}
-            />
-          </View>
+          {/* Drawings: the same side in every language. */}
+          <DirectionView direction="ltr" style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
+            <View style={{ pointerEvents: "none",
+                position: "absolute",
+                left: 0,
+                top: artBottom + (arcade || theme.id === "cosmos" ? 30 : 2),
+              }}
+            >
+              <ReferenceArtwork
+                region={lowerArt}
+                width={40}
+                height={arcade || theme.id === "cosmos" ? 42 : 220}
+                fit="contain"
+                fadeColor={d.base}
+                fadeSize={12}
+              />
+            </View>
+            <View style={{ pointerEvents: "none",
+                position: "absolute",
+                right: 0,
+                top: artBottom + 120,
+                transform: [{ scaleX: -1 }],
+              }}
+            >
+              <ReferenceArtwork
+                region={lowerArt}
+                width={40}
+                height={arcade || theme.id === "cosmos" ? 42 : 220}
+                fit="contain"
+                fadeColor={d.base}
+                fadeSize={12}
+              />
+            </View>
+          </DirectionView>
           <View
             style={{
               flexDirection: "row",
@@ -419,7 +425,7 @@ export function ApprovedHome() {
               <Svg
                 width={38}
                 height={32}
-                style={{ position: "absolute", right: 30, bottom: -25 }}
+                style={{ position: "absolute", end: 30, bottom: -25 }}
               >
                 <Path
                   d="M3 1 H30 Q21 23 6 27 Q12 12 3 1Z"
@@ -586,7 +592,7 @@ export function ApprovedHome() {
               busy={brush.manualStartPending || brush.isSavingManualSession}
             >
               {stateCopy}
-              {arcade || theme.id === "adventure" ? "  →" : ""}
+              {arcade || theme.id === "adventure" ? (rtl ? "  ←" : "  →") : ""}
             </DesignButton>
             <HomeExtras ink={d.ink} />
             {braces ? (
