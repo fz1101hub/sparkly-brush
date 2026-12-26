@@ -1,0 +1,90 @@
+import type { Href } from "expo-router";
+
+import type { TranslationKey } from "@/lib/i18n";
+import type { SettingsGroup } from "@/lib/settings-groups";
+
+/** The parts of the settings screen that can be reached one by one. */
+export type SettingsSection =
+  | "profiles" | "theme" | "visible" | "inclusion" | "village"
+  | "length" | "companion" | "media" | "bedtime" | "manualBrush" | "holiday"
+  | "reminders"
+  | "language" | "general" | "parentLock" | "privacy" | "guide" | "wipe";
+
+export type SettingsTarget =
+  | { group: SettingsGroup; section: SettingsSection }
+  | { route: Href };
+
+export type SettingsEntry = {
+  id: string;
+  title: TranslationKey;
+  /** Other words people look for, separated by commas; not shown. */
+  words: TranslationKey | null;
+} & SettingsTarget;
+
+export const SETTINGS_INDEX: readonly SettingsEntry[] = [
+  { id: "profiles", title: "familyPicker.title", words: "find.words.profiles", group: "child", section: "profiles" },
+  { id: "theme", title: "themePicker.title", words: "find.words.theme", group: "child", section: "theme" },
+  { id: "visible", title: "visible.title", words: "find.words.visible", group: "child", section: "visible" },
+  { id: "inclusion", title: "inclusion.title", words: "find.words.inclusion", group: "child", section: "inclusion" },
+  { id: "village", title: "village.settings.title", words: "find.words.village", group: "child", section: "village" },
+  { id: "length", title: "sessionLength.title", words: "find.words.length", group: "brushing", section: "length" },
+  { id: "companion", title: "companion.title", words: "find.words.companion", group: "brushing", section: "companion" },
+  { id: "voiceMessage", title: "find.voiceMessage", words: "find.words.voiceMessage", group: "brushing", section: "media" },
+  { id: "mirror", title: "mirror.setting", words: "find.words.mirror", group: "brushing", section: "media" },
+  { id: "bedtime", title: "bedtime.title", words: "find.words.bedtime", group: "brushing", section: "bedtime" },
+  { id: "manualBrush", title: "manualBrush.title", words: "find.words.manualBrush", group: "brushing", section: "manualBrush" },
+  { id: "holiday", title: "holiday.title", words: "find.words.holiday", group: "brushing", section: "holiday" },
+  { id: "reminders", title: "settingsGroups.reminders", words: "find.words.reminders", group: "reminders", section: "reminders" },
+  { id: "language", title: "language.title", words: "find.words.language", group: "app", section: "language" },
+  { id: "parentGate", title: "family.settings.parentGateTitle", words: "find.words.parentLock", group: "app", section: "general" },
+  { id: "sounds", title: "family.settings.soundsTitle", words: "find.words.sounds", group: "app", section: "general" },
+  { id: "music", title: "family.settings.musicTitle", words: "find.words.sounds", group: "app", section: "general" },
+  { id: "haptics", title: "family.settings.hapticsTitle", words: "find.words.haptics", group: "app", section: "general" },
+  { id: "parentLock", title: "parentLock.title", words: "find.words.parentLock", group: "app", section: "parentLock" },
+  { id: "privacy", title: "privacy.title", words: "find.words.privacy", group: "app", section: "privacy" },
+  { id: "guide", title: "find.guide", words: "find.words.guide", group: "app", section: "guide" },
+  { id: "wipe", title: "wipe.title", words: "find.words.wipe", group: "app", section: "wipe" },
+  { id: "backup", title: "family.nav.backup", words: "find.words.backup", route: "/(tabs)/backup" },
+  { id: "device", title: "tabs.toothbrush", words: "find.words.device", route: "/(tabs)/device" },
+  { id: "history", title: "tabs.history", words: "find.words.history", route: "/(tabs)/history" },
+  { id: "reports", title: "reports.open", words: "find.words.reports", route: "/(tabs)/reports" },
+  { id: "booklet", title: "booklet.title", words: "find.words.booklet", route: "/(tabs)/dental-booklet" },
+  { id: "questions", title: "questions.title", words: null, route: "/(tabs)/dental-booklet" },
+  { id: "discomfort", title: "discomfort.title", words: "find.words.discomfort", route: "/(tabs)/dental-booklet" },
+  { id: "dentistVisit", title: "dentist.title", words: "find.words.dentistVisit", route: "/(tabs)/parent" },
+  { id: "streakDays", title: "streakDays.title", words: "find.words.streakDays", route: "/(tabs)/parent" },
+  { id: "rewards", title: "family.parent.rewardsTitle", words: "find.words.rewards", route: "/(tabs)/parent" },
+  { id: "braces", title: "braces.title", words: "find.words.braces", route: "/(tabs)/braces" },
+  { id: "grownUps", title: "grownUps.title", words: "find.words.grownUps", route: "/(tabs)/grown-ups" },
+  { id: "newPhone", title: "newPhone.title", words: "find.words.newPhone", route: "/(tabs)/new-phone" },
+  { id: "babysitter", title: "babysitter.open", words: "find.words.babysitter", route: "/(tabs)/babysitter" },
+];
+
+/** Lower case, no accents: «papà», «Papa» and «PAPÀ» are the same word. */
+export function foldText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/ł/g, "l")
+    .replace(/ß/g, "ss")
+    .replace(/œ/g, "oe");
+}
+
+const wordsOf = (text: string) => foldText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/**
+ * The entries where every typed word begins a word of the title or of its other words; those found
+ * in the title come first.
+ */
+export function searchSettings(query: string, t: (key: TranslationKey) => string, index: readonly SettingsEntry[] = SETTINGS_INDEX): SettingsEntry[] {
+  const typed = wordsOf(query);
+  if (!typed.length) return [];
+  const matches = (words: readonly string[]) => typed.every((part) => words.some((word) => word.startsWith(part)));
+  const found = index.flatMap((entry) => {
+    const title = wordsOf(t(entry.title));
+    if (matches(title)) return [{ entry, rank: 0 }];
+    return matches([...title, ...wordsOf(entry.words ? t(entry.words) : "")]) ? [{ entry, rank: 1 }] : [];
+  });
+  return found.sort((first, second) => first.rank - second.rank).map(({ entry }) => entry);
+}

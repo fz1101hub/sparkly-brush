@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
+import { DateField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
@@ -12,7 +13,8 @@ import { useAsyncAction } from "@/hooks/use-async-action";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useColors } from "@/hooks/use-colors";
 import { confirmDestructive } from "@/lib/dialogs";
-import { isCalendarDay, localDateKey } from "@/lib/day-progress";
+import { newNoteId } from "@/lib/dental-notes";
+import { localDateKey } from "@/lib/day-progress";
 import { DENTAL_RECORD_KINDS, MAX_DENTAL_NOTE, type DentalRecordKind } from "@/lib/extras";
 
 /**
@@ -29,24 +31,17 @@ export function DentalBooklet() {
   const router = useRouter();
   const [kind, setKind] = useState<DentalRecordKind>("visit");
   const today = localDateKey(useCurrentDayTimestamp());
-  const [typedDay, setDay] = useState<string | null>(null);
-  const day = typedDay ?? today;
+  const [chosenDay, setDay] = useState<string | null>(null);
+  const day = chosenDay ?? today;
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const input = [styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }];
   const records = [...extras.dentalRecords].sort((first, second) => second.day.localeCompare(first.day));
 
   const add = () => {
-    const clean = day.trim();
-    if (!isCalendarDay(clean) || clean > localDateKey(Date.now())) {
-      setError(t("booklet.invalidDay"));
-      return;
-    }
-    setError(null);
     setSaving(true);
-    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    runAction(apply((previous) => ({ ...previous, dentalRecords: [...previous.dentalRecords, { id, kind, day: clean, note: note.trim() }] })).then(() => {
+    const id = newNoteId();
+    runAction(apply((previous) => ({ ...previous, dentalRecords: [...previous.dentalRecords, { id, kind, day, note: note.trim() }] })).then(() => {
       setNote("");
       setDay(null);
     }).finally(() => setSaving(false)));
@@ -74,17 +69,7 @@ export function DentalBooklet() {
           onChange={setKind}
           options={DENTAL_RECORD_KINDS.map((value) => ({ value, label: t(`booklet.kind.${value}`) }))}
         />
-        <TextInput
-          testID="booklet-day"
-          accessibilityLabel={t("booklet.dayLabel")}
-          value={day}
-          onChangeText={setDay}
-          placeholder="2026-10-27"
-          placeholderTextColor={colors.muted}
-          maxLength={10}
-          keyboardType="numbers-and-punctuation"
-          style={input}
-        />
+        <DateField testID="booklet-day" label={t("booklet.dayLabel")} value={day} max={today} onChange={setDay} />
         <TextInput
           testID="booklet-note"
           accessibilityLabel={t("booklet.noteLabel")}
@@ -96,7 +81,6 @@ export function DentalBooklet() {
           multiline
           style={[input, styles.multiline]}
         />
-        {error ? <Text testID="booklet-error" accessibilityLiveRegion="polite" style={[styles.text, { color: "#BE2D4C" }]}>{error}</Text> : null}
         <VillageButton testID="booklet-save" icon="add" label={t("booklet.save")} disabled={saving} onPress={add} />
       </View>
       {records.length ? records.map((record) => (

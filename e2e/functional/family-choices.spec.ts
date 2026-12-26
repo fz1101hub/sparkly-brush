@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { pickDay } from "./pick-day";
+
 async function completeFirstRun(page: Page) {
   await page.goto("/");
   await expect(page.getByTestId("onboarding-overlay")).toBeVisible();
@@ -81,11 +83,7 @@ test.describe("scelte della famiglia", () => {
     await page.goto("/tooth-mouse");
     await page.getByTestId("tooth-lower-left-0").click();
     await expect(page.getByTestId("teeth-next")).toHaveCount(0);
-    await page.getByTestId("teeth-day").fill("2026-02-30");
-    await page.getByTestId("teeth-day-save").click();
-    await expect(page.getByTestId("teeth-day-error")).toBeVisible();
-    await page.getByTestId("teeth-day").fill("2026-02-20");
-    await page.getByTestId("teeth-day-save").click();
+    await pickDay(page, "teeth-day", "2026-02-20");
     await expect(page.getByTestId("mouse-lost-on")).toContainText("20 febbraio 2026");
     await expect(page.getByTestId("teeth-next")).toContainText("tra i 6 e i 7 anni");
 

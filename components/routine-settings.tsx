@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Switch, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Switch, View } from "react-native";
 
+import { DateField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
 import { VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
@@ -120,23 +121,10 @@ export function HolidaySettings() {
   const colors = useColors();
   const { t, formatDate } = useI18n();
   const { extras, apply, ready } = useExtras();
-  const today = useCurrentDayTimestamp();
+  const today = localDateKey(useCurrentDayTimestamp());
   const [until, setUntil] = useState("");
-  const [error, setError] = useState<string | null>(null);
   if (!ready) return null;
-  const active = onHoliday(extras.vacationUntil, localDateKey(today));
-  const example = localDateKey(today + 7 * 86_400_000);
-  const save = () => {
-    const clean = until.trim();
-    const [year, month, day] = clean.split("-").map(Number);
-    const date = new Date(year, (month ?? 1) - 1, day ?? 1);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(clean) || date.getDate() !== day || clean < localDateKey(Date.now())) {
-      setError(t("holiday.invalid", { example }));
-      return;
-    }
-    setError(null);
-    runAction(apply((previous) => ({ ...previous, vacationUntil: clean })));
-  };
+  const active = onHoliday(extras.vacationUntil, today);
   return (
     <View testID="holiday-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("holiday.title")}</Text>
@@ -150,19 +138,9 @@ export function HolidaySettings() {
         </>
       ) : (
         <>
-          <TextInput
-            testID="holiday-until"
-            accessibilityLabel={t("holiday.untilLabel")}
-            value={until}
-            onChangeText={setUntil}
-            placeholder={example}
-            placeholderTextColor={colors.muted}
-            maxLength={10}
-            keyboardType="numbers-and-punctuation"
-            style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]}
-          />
-          {error ? <Text testID="holiday-error" accessibilityLiveRegion="polite" style={[styles.text, { color: "#BE2D4C" }]}>{error}</Text> : null}
-          <VillageButton testID="holiday-start" icon="luggage" label={t("holiday.start")} onPress={save} />
+          <Text style={[styles.label, { color: colors.foreground }]}>{t("holiday.untilLabel")}</Text>
+          <DateField testID="holiday-until" label={t("holiday.untilLabel")} value={until} min={today} onChange={setUntil} />
+          <VillageButton testID="holiday-start" icon="luggage" label={t("holiday.start")} disabled={until < today} onPress={() => runAction(apply((previous) => ({ ...previous, vacationUntil: until })))} />
         </>
       )}
     </View>
@@ -216,7 +194,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   copy: { flex: 1, gap: 2 },
   switch: { minHeight: 44, minWidth: 48 },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, fontSize: 16 },
   check: { minHeight: 48, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10 },
   box: { fontSize: 18, lineHeight: 24 },
 });

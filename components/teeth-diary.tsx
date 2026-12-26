@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { StyleSheet, TextInput } from "react-native";
 
+import { DateField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
 import { ToothMap, type ToothMark } from "@/components/tooth-map";
 import { ChoiceChips, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
@@ -9,7 +9,7 @@ import { useVillage } from "@/contexts/village-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
-import { isCalendarDay, localDateKey, parseLocalDateKey } from "@/lib/day-progress";
+import { localDateKey, parseLocalDateKey } from "@/lib/day-progress";
 import { usualAge } from "@/lib/learning/tooth-ages";
 import { TOOTH_NAMES, teethFor, type Dentition, type Tooth } from "@/lib/learning/tooth-names";
 import { withGrownTooth, withLostTooth, withoutGrownTooth, withoutLostTooth } from "@/lib/village";
@@ -29,8 +29,6 @@ export function TeethDiary() {
   const [map, setMap] = useState<Dentition>("primary");
   const [selected, setSelected] = useState<Tooth | null>(null);
   const [thanks, setThanks] = useState<"mouse.thanks" | "teeth.welcome" | null>(null);
-  const [day, setDay] = useState("");
-  const [wrongDay, setWrongDay] = useState(false);
   const baby = map === "primary";
   const { lostTeeth, grownTeeth } = village.state;
   const recorded: readonly { id: string; day: string | null }[] = baby ? lostTeeth : grownTeeth;
@@ -45,13 +43,9 @@ export function TeethDiary() {
 
   const record = (toothDay: string | null) => {
     if (!selected) return;
-    setWrongDay(false);
     runAction(village
       .apply((state) => (baby ? withLostTooth(state, selected.id, toothDay ?? today) : withGrownTooth(state, selected.id, toothDay)))
-      .then(() => {
-        setDay("");
-        setThanks(baby ? "mouse.thanks" : "teeth.welcome");
-      }));
+      .then(() => setThanks(baby ? "mouse.thanks" : "teeth.welcome")));
   };
 
   return (
@@ -64,7 +58,6 @@ export function TeethDiary() {
           setMap(value);
           setSelected(null);
           setThanks(null);
-          setWrongDay(false);
         }}
         options={[
           { value: "primary", label: t("teeth.baby") },
@@ -81,7 +74,6 @@ export function TeethDiary() {
         onPress={(tooth) => {
           setSelected(tooth);
           setThanks(null);
-          setWrongDay(false);
         }}
       />
       {selected ? (
@@ -134,32 +126,7 @@ export function TeethDiary() {
             </>
           )}
           <Text style={[villageStyles.small, { color: colors.foreground }]}>{t("teeth.otherDay")}</Text>
-          <TextInput
-            testID="teeth-day"
-            accessibilityLabel={t("teeth.otherDay")}
-            value={day}
-            onChangeText={setDay}
-            placeholder={today}
-            placeholderTextColor={colors.muted}
-            maxLength={10}
-            keyboardType="numbers-and-punctuation"
-            style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]}
-          />
-          {wrongDay ? (
-            <Text testID="teeth-day-error" accessibilityRole="alert" style={[villageStyles.small, { color: colors.error }]}>{t("booklet.invalidDay")}</Text>
-          ) : null}
-          <VillageButton
-            testID="teeth-day-save"
-            secondary
-            icon="event"
-            label={t("teeth.saveDay")}
-            disabled={!day.trim()}
-            onPress={() => {
-              const clean = day.trim();
-              if (isCalendarDay(clean) && clean <= localDateKey(Date.now())) record(clean);
-              else setWrongDay(true);
-            }}
-          />
+          <DateField testID="teeth-day" label={t("teeth.otherDay")} value={known?.day ?? ""} max={today} onChange={record} />
         </VillageCard>
       ) : (
         <Text style={[villageStyles.small, { color: colors.muted }]}>{t("mouse.hint")}</Text>
@@ -198,7 +165,3 @@ export function TeethDiary() {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  input: { minHeight: 48, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, fontSize: 16 },
-});

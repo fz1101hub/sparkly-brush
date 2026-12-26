@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { pickDay } from "./pick-day";
+
 async function completeFirstRun(page: Page) {
   await page.goto("/");
   await expect(page.getByTestId("onboarding-overlay")).toBeVisible();
@@ -91,10 +93,12 @@ test.describe("routine: serie, nomi e impostazioni del genitore", () => {
     visit.setDate(visit.getDate() + 5);
     const day = `${visit.getFullYear()}-${String(visit.getMonth() + 1).padStart(2, "0")}-${String(visit.getDate()).padStart(2, "0")}`;
     await page.goto("/parent");
-    await page.getByTestId("dentist-date").fill("2020-01-01");
-    await page.getByTestId("dentist-save").click();
-    await expect(page.getByText("Scrivi una data di oggi o futura", { exact: false })).toBeVisible();
-    await page.getByTestId("dentist-date").fill(day);
+    // Without a day there is nothing to save, and a past day cannot be chosen.
+    await expect(page.getByTestId("dentist-save")).toBeDisabled();
+    await page.getByTestId("dentist-date").click();
+    await expect(page.getByTestId("date-previous-month")).toBeDisabled();
+    await page.getByTestId("date-picker-cancel").click();
+    await pickDay(page, "dentist-date", day);
     await page.getByTestId("dentist-save").click();
     await expect(page.getByTestId("dentist-saved")).toBeVisible();
     await page.getByTestId("babysitter-note-input").fill("Il peluche blu dorme con lei");

@@ -5,6 +5,7 @@ import { ZONE_COUNT, type ZoneSeconds } from "@/lib/handle-zones";
 import { BEDTIME_ITEMS, type BedtimeDone, type BedtimeItem } from "@/lib/bedtime";
 import { EPISODES } from "@/lib/learning/serial-story";
 import { AGE_GROUPS, DENTIST_NOTICE_DAYS, type AgeGroup, type DentistNoticeDays } from "@/lib/dental-care";
+import { normalizeDiscomforts, normalizeQuestions, type DentistQuestion, type Discomfort } from "@/lib/dental-notes";
 import { GOAL_IDS, GOAL_TARGETS, type GoalId, type GoalProposal, type GoalTarget } from "@/lib/milestones";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
 import { normalizeVoiceMessage, type VoiceMessage } from "@/lib/voice-message";
@@ -53,6 +54,8 @@ export type Extras = {
   brushTogether: boolean;
   /** Day the brush head was last replaced (voce 35); null until the parent records it. */
   headChangedOn: string | null;
+  /** The same for a manual toothbrush; null while the family does not use the reminder. */
+  manualBrushOn: string | null;
   /** Sunday and seasonal stickers of the album (voci 14 e 15). */
   album: AlbumAwards;
   /** Mondays of the weeks whose challenge was won (voce 51) and whose family boss was beaten (voce 13). */
@@ -69,6 +72,9 @@ export type Extras = {
   clinic: ClinicHeader;
   /** The dental booklet (voce 64). */
   dentalRecords: DentalRecord[];
+  /** The diary of the discomforts and the questions for the next visit. */
+  discomforts: Discomfort[];
+  dentistQuestions: DentistQuestion[];
   /** Monthly regularity kept for the long-term chart (voce 63). */
   monthStats: MonthStat[];
   /** Local days with a complete brushing: the smile streak is longer than the recent history. */
@@ -120,6 +126,7 @@ export const DEFAULT_EXTRAS: Extras = {
   extraStepDays: [],
   brushTogether: false,
   headChangedOn: null,
+  manualBrushOn: null,
   album: EMPTY_AWARDS,
   challengeWins: [],
   bossWins: [],
@@ -129,6 +136,8 @@ export const DEFAULT_EXTRAS: Extras = {
   goalProposal: null,
   clinic: EMPTY_CLINIC,
   dentalRecords: [],
+  discomforts: [],
+  dentistQuestions: [],
   monthStats: [],
   brushedDays: [],
   weeklySummary: false,
@@ -212,6 +221,7 @@ export function normalizeExtras(raw: unknown): Extras {
       : [],
     brushTogether: value.brushTogether === true,
     headChangedOn: typeof value.headChangedOn === "string" && DAY_KEY.test(value.headChangedOn) ? value.headChangedOn : null,
+    manualBrushOn: dayKeyOrNull(value.manualBrushOn),
     album: normalizeAwards(value.album),
     challengeWins: dayKeys(value.challengeWins),
     bossWins: dayKeys(value.bossWins),
@@ -237,6 +247,8 @@ export function normalizeExtras(raw: unknown): Extras {
         .map((record) => ({ id: record.id, kind: record.kind, day: record.day, note: typeof record.note === "string" ? record.note.slice(0, MAX_DENTAL_NOTE) : "" }))
         .slice(-MAX_DENTAL_RECORDS)
       : [],
+    discomforts: normalizeDiscomforts(value.discomforts),
+    dentistQuestions: normalizeQuestions(value.dentistQuestions),
     monthStats: normalizeMonthStats(value.monthStats),
     brushedDays: dayKeys(value.brushedDays, MAX_BRUSHED_DAYS),
     weeklySummary: value.weeklySummary === true,

@@ -1,14 +1,17 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useRouter } from "expo-router";
 import { type ComponentProps, useState } from "react";
 import { View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
 import { VillageButton, VillageCard, VillageScreen, villageStyles } from "@/components/village-ui";
+import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useBack } from "@/hooks/use-back";
 import { useColors } from "@/hooks/use-colors";
+import { openQuestions } from "@/lib/dental-notes";
 import type { TranslationKey } from "@/lib/i18n";
 
 const STEPS: readonly { icon: ComponentProps<typeof MaterialIcons>["name"]; title: TranslationKey; text: TranslationKey }[] = [
@@ -26,7 +29,10 @@ export default function DentistVisitScreen() {
   const colors = useColors();
   const goBack = useBack("/(tabs)/collection");
   const { t } = useI18n();
+  const router = useRouter();
   const village = useVillage();
+  // For the grown-up who comes along: the page is behind the parent gate.
+  const waiting = openQuestions(useExtras().extras.dentistQuestions).length;
   const [step, setStep] = useState(0);
   const current = STEPS[step];
   const last = step === STEPS.length - 1;
@@ -58,6 +64,9 @@ export default function DentistVisitScreen() {
         )}
         {step > 0 ? <VillageButton secondary label={t("visit.previous")} onPress={() => setStep(step - 1)} /> : null}
       </VillageCard>
+      {waiting ? (
+        <VillageButton testID="visit-questions" secondary icon="help-outline" label={t("questions.toAsk", { count: waiting })} onPress={() => router.push("/(tabs)/dental-booklet")} />
+      ) : null}
     </VillageScreen>
   );
 }

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { pickDay } from "./pick-day";
+
 async function completeFirstRun(page: Page) {
   await page.goto("/");
   await expect(page.getByTestId("onboarding-overlay")).toBeVisible();
@@ -70,10 +72,10 @@ test.describe("stampe, rapporti e libretto dentale", () => {
     await page.getByTestId("family-nav-booklet").click();
     await expect(page.getByTestId("booklet-empty")).toBeVisible();
     await page.getByTestId("booklet-kind-sealant").click();
-    await page.getByTestId("booklet-day").fill("2099-01-01");
-    await page.getByTestId("booklet-save").click();
-    await expect(page.getByTestId("booklet-error")).toBeVisible();
-    await page.getByTestId("booklet-day").fill("2026-10-01");
+    await page.getByTestId("booklet-day").click();
+    await expect(page.getByTestId("date-next-month")).toBeDisabled();
+    await page.getByTestId("date-picker-cancel").click();
+    await pickDay(page, "booklet-day", "2026-10-01");
     await page.getByTestId("booklet-note").fill("Molari 36 e 46");
     await page.getByTestId("booklet-save").click();
     await expect(page.locator('[data-testid^="booklet-record-"]')).toContainText("Molari 36 e 46");

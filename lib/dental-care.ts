@@ -37,7 +37,7 @@ export function daysToVisit(visitDay: string, now: number): number | null {
   return difference >= 0 ? difference : null;
 }
 
-/** Philips advises a new brush head every three months (voce 35). */
+/** Philips advises a new brush head every three months (voce 35); a manual toothbrush lasts as long. */
 export const HEAD_LIFETIME_DAYS = 90;
 /** From this many days before the change the handle screen starts to remind it. */
 export const HEAD_NOTICE_DAYS = 14;

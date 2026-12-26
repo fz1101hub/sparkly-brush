@@ -1,6 +1,6 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Pressable,
   ScrollView,
@@ -12,6 +12,7 @@ import { DesignText as Text } from "@/components/design-text";
 
 import { AppHeader } from "@/components/app-header";
 import { FamilyPicker } from "@/components/family-picker";
+import { ManualBrushSettings } from "@/components/dental-notes";
 import { ParentGuard } from "@/components/parent-guard";
 import { PrivacyCard } from "@/components/privacy-card";
 import { QuickGuide } from "@/components/quick-guide";
@@ -24,6 +25,7 @@ import { BedtimeSettings, CompanionSettings, HolidaySettings, InclusionSettings 
 import { MediaSettings } from "@/components/voice-message";
 import { ScreenContainer } from "@/components/screen-container";
 import { SettingsGroups } from "@/components/settings-groups";
+import { SettingsSearch } from "@/components/settings-search";
 import { ThemePicker } from "@/components/theme-picker";
 import { VillageSettings } from "@/components/village-settings";
 import { VisibleFeaturesSettings } from "@/components/visible-features-settings";
@@ -37,8 +39,10 @@ import { usePreferences } from "@/contexts/preferences-context";
 import { useBack } from "@/hooks/use-back";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { LanguagePreference } from "@/lib/locale-types";
 import { settingsGroupOf } from "@/lib/settings-groups";
+import type { SettingsSection } from "@/lib/settings-search";
 
 const LANGUAGE_OPTIONS = [
   { value: "system", labelKey: "language.system" },
@@ -64,9 +68,29 @@ const LANGUAGE_OPTIONS = [
     | "language.pl";
 }[];
 
+/** A part of the settings: it tells where it is, and has a border while the search points at it. */
+function Section({ id, target, onPlace, children }: {
+  id: SettingsSection;
+  target: SettingsSection | null;
+  onPlace: (id: SettingsSection, y: number) => void;
+  children: ReactNode;
+}) {
+  const colors = useColors();
+  return (
+    <View
+      testID={`settings-section-${id}`}
+      onLayout={(event) => onPlace(id, event.nativeEvent.layout.y)}
+      style={[styles.section, target === id && [styles.found, { borderColor: colors.primary }]]}
+    >
+      {children}
+    </View>
+  );
+}
+
 export default function SettingsScreen() {
   const colors = useColors();
   const goBack = useBack();
+  const reducedMotion = useReducedMotion();
   const { preferences, setPreference } = usePreferences();
   const { languagePreference, setLanguagePreference, t } = useI18n();
   const runAction = useAsyncAction();
@@ -79,6 +103,19 @@ export default function SettingsScreen() {
     setLinked(params.group);
     setGroup(settingsGroupOf(params.group));
   }
+
+  // The search opens a group and scrolls to the part it found, which keeps a border around it.
+  const scroll = useRef<ScrollView>(null);
+  const places = useRef<Partial<Record<SettingsSection, number>>>({});
+  const [target, setTarget] = useState<SettingsSection | null>(null);
+  const scrollTo = (id: SettingsSection) => {
+    const y = places.current[id];
+    if (y !== undefined) scroll.current?.scrollTo({ y: Math.max(0, y - 12), animated: !reducedMotion });
+  };
+  const place = (id: SettingsSection, y: number) => {
+    places.current[id] = y;
+    if (target === id) scrollTo(id);
+  };
 
   const rows = [
     {
@@ -112,6 +149,7 @@ export default function SettingsScreen() {
     <ScreenContainer>
       <ParentGuard>
       <ScrollView
+        ref={scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
@@ -137,31 +175,49 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        <SettingsGroups value={group} onChange={setGroup} />
+        <SettingsSearch
+          hidden={villageShown ? [] : ["village"]}
+          onOpen={(place, found) => {
+            setGroup(place);
+            setTarget(found);
+            // In a group already on screen the place is known; otherwise `onLayout` brings it.
+            if (place === group) scrollTo(found);
+          }}
+        />
+        <SettingsGroups
+          value={group}
+          onChange={(value) => {
+            setGroup(value);
+            setTarget(null);
+          }}
+        />
 
         {group === "child" ? (
           <>
-            <FamilyPicker />
-            <ThemePicker />
-            <VisibleFeaturesSettings />
-            <InclusionSettings />
-            {villageShown ? <VillageSettings /> : null}
+            <Section id="profiles" target={target} onPlace={place}><FamilyPicker /></Section>
+            <Section id="theme" target={target} onPlace={place}><ThemePicker /></Section>
+            <Section id="visible" target={target} onPlace={place}><VisibleFeaturesSettings /></Section>
+            <Section id="inclusion" target={target} onPlace={place}><InclusionSettings /></Section>
+            {villageShown ? <Section id="village" target={target} onPlace={place}><VillageSettings /></Section> : null}
           </>
         ) : null}
         {group === "brushing" ? (
           <>
-            <SessionGrowthCard />
-            <SessionLengthSettings />
-            <CompanionSettings />
-            <MediaSettings />
-            <BedtimeSettings />
-            <HolidaySettings />
+            <Section id="length" target={target} onPlace={place}>
+              <SessionGrowthCard />
+              <SessionLengthSettings />
+            </Section>
+            <Section id="companion" target={target} onPlace={place}><CompanionSettings /></Section>
+            <Section id="media" target={target} onPlace={place}><MediaSettings /></Section>
+            <Section id="bedtime" target={target} onPlace={place}><BedtimeSettings /></Section>
+            <Section id="manualBrush" target={target} onPlace={place}><ManualBrushSettings /></Section>
+            <Section id="holiday" target={target} onPlace={place}><HolidaySettings /></Section>
           </>
         ) : null}
-        {group === "reminders" ? <ReminderSettings /> : null}
+        {group === "reminders" ? <Section id="reminders" target={target} onPlace={place}><ReminderSettings /></Section> : null}
         {group === "app" ? (
         <>
-        <View
+        <Section id="language" target={target} onPlace={place}><View
           style={[
             styles.languageCard,
             { backgroundColor: colors.surface, borderColor: colors.border },
@@ -217,9 +273,9 @@ export default function SettingsScreen() {
               );
             })}
           </View>
-        </View>
+        </View></Section>
 
-        <View
+        <Section id="general" target={target} onPlace={place}><View
           style={[
             styles.list,
             { backgroundColor: colors.surface, borderColor: colors.border },
@@ -259,7 +315,7 @@ export default function SettingsScreen() {
               ) : null}
             </View>
           ))}
-        </View>
+        </View></Section>
 
         <View
           style={[
@@ -273,10 +329,10 @@ export default function SettingsScreen() {
           </Text>
         </View>
 
-        <ParentLockSettings />
-        <PrivacyCard />
-        <QuickGuide />
-        <FamilyWipe />
+        <Section id="parentLock" target={target} onPlace={place}><ParentLockSettings /></Section>
+        <Section id="privacy" target={target} onPlace={place}><PrivacyCard /></Section>
+        <Section id="guide" target={target} onPlace={place}><QuickGuide /></Section>
+        <Section id="wipe" target={target} onPlace={place}><FamilyWipe /></Section>
         </>
         ) : null}
       </ScrollView>
@@ -292,6 +348,8 @@ const styles = StyleSheet.create({
     paddingBottom: 80,
     gap: 18,
   },
+  section: { gap: 18 },
+  found: { borderWidth: 3, borderRadius: 25, padding: 2 },
   topRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   back: {
     width: 42,

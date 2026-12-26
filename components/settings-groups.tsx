@@ -53,8 +53,9 @@ const styles = StyleSheet.create({
   stack: { gap: 10 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tab: {
+    // As wide as its label: a long one takes the whole row on a narrow phone.
     flexGrow: 1,
-    flexBasis: "45%",
+    minWidth: "45%",
     minHeight: 52,
     borderWidth: 1,
     borderRadius: 16,

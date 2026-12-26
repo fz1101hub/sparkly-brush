@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { pickDay } from "./pick-day";
+
 async function completeFirstRun(page: Page) {
   await page.goto("/");
   await expect(page.getByTestId("onboarding-overlay")).toBeVisible();
@@ -58,10 +60,10 @@ test.describe("rito della giornata e sessione", () => {
     await page.clock.setFixedTime(new Date(2026, 9, 27, 10, 0));
     await completeFirstRun(page);
     await page.goto("/settings?group=brushing");
-    await page.getByTestId("holiday-until").fill("2026-10-20");
-    await page.getByTestId("holiday-start").click();
-    await expect(page.getByTestId("holiday-error")).toBeVisible();
-    await page.getByTestId("holiday-until").fill("2026-11-03");
+    await page.getByTestId("holiday-until").click();
+    await expect(page.getByTestId("date-2026-10-20")).toBeDisabled();
+    await page.getByTestId("date-picker-cancel").click();
+    await pickDay(page, "holiday-until", "2026-11-03");
     await page.getByTestId("holiday-start").click();
     await expect(page.getByTestId("holiday-active")).toContainText("3 novembre");
     await page.goto("/");

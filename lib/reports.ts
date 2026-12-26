@@ -2,6 +2,7 @@ import { fromByteArray, toByteArray } from "base64-js";
 
 import type { BrushSession } from "@/lib/brush-types";
 import { isEvening, isMorning, localDateKey } from "@/lib/day-progress";
+import type { DentistQuestion, Discomfort } from "@/lib/dental-notes";
 import type { TranslationKey, TranslationParams } from "@/lib/i18n";
 
 /**
@@ -216,6 +217,9 @@ type ReportOptions = {
   clinic: ClinicHeader;
   months: readonly MonthStat[];
   records: readonly DentalRecord[];
+  /** The diary of the discomforts, oldest first, and the questions still to ask. */
+  discomforts?: readonly Discomfort[];
+  questions?: readonly DentistQuestion[];
   /** Baby teeth lost and adult teeth come through, oldest first; no day when it is not known. */
   teeth?: { lost: readonly ReportTooth[]; grown: readonly ReportTooth[] };
   t: Translate;
@@ -225,7 +229,8 @@ type ReportOptions = {
 };
 
 export function dentistReportHtml(report: DentistReport, options: ReportOptions): string {
-  const { childName, clinic, months, records, teeth, t, formatDate, formatMonth } = options;
+  const { childName, clinic, months, records, discomforts = [], questions = [], teeth, t, formatDate, formatMonth } = options;
+  const day = (key: string) => formatDate(new Date(`${key}T12:00:00`).getTime());
   const percent = (value: number, total: number) => (total ? `${Math.round((value / total) * 100)}%` : "—");
   const clinicBlock = clinic.name
     ? `<div class="clinic"><strong>${escapeHtml(clinic.name)}</strong><br><span class="muted">${escapeHtml([clinic.address, clinic.phone].filter(Boolean).join(" · "))}</span></div>`
@@ -244,9 +249,11 @@ export function dentistReportHtml(report: DentistReport, options: ReportOptions)
     const total = daysInMonth(stat.month);
     return `<tr><td>${escapeHtml(formatMonth(stat.month))}</td><td>${stat.mornings} / ${total}</td><td>${stat.evenings} / ${total}</td><td>${stat.sessions}</td></tr>`;
   }).join("");
-  const recordRows = records.map((record) => `<tr><td>${escapeHtml(formatDate(new Date(`${record.day}T12:00:00`).getTime()))}</td><td>${escapeHtml(t(`booklet.kind.${record.kind}`))}</td><td>${escapeHtml(record.note)}</td></tr>`).join("");
+  const discomfortRows = discomforts.map((item) => `<tr><td>${escapeHtml(day(item.day))}</td><td>${escapeHtml(t(`discomfort.kind.${item.kind}`))}</td><td>${escapeHtml(item.note)}</td></tr>`).join("");
+  const questionItems = questions.map((question) => `<li>${escapeHtml(question.text)}</li>`).join("");
+  const recordRows = records.map((record) => `<tr><td>${escapeHtml(day(record.day))}</td><td>${escapeHtml(t(`booklet.kind.${record.kind}`))}</td><td>${escapeHtml(record.note)}</td></tr>`).join("");
   const teethTable = (title: string, list: readonly ReportTooth[] | undefined) => (list?.length
-    ? `<h2>${escapeHtml(title)}</h2><table>${list.map((tooth) => `<tr><td>${escapeHtml(tooth.day ? formatDate(new Date(`${tooth.day}T12:00:00`).getTime()) : t("teeth.noDay"))}</td><td>${escapeHtml(tooth.label)}</td></tr>`).join("")}</table>`
+    ? `<h2>${escapeHtml(title)}</h2><table>${list.map((tooth) => `<tr><td>${escapeHtml(tooth.day ? day(tooth.day) : t("teeth.noDay"))}</td><td>${escapeHtml(tooth.label)}</td></tr>`).join("")}</table>`
     : "");
   return page(t("report.title", { name: childName }), `
     ${clinicBlock}
@@ -254,6 +261,8 @@ export function dentistReportHtml(report: DentistReport, options: ReportOptions)
     <p class="muted">${escapeHtml(t("report.period", { from: formatDate(report.from), to: formatDate(report.to), days: report.days }))}</p>
     <table>${rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</table>
     ${monthRows ? `<h2>${escapeHtml(t("report.months"))}</h2><table><tr><th>${escapeHtml(t("report.month"))}</th><th>${escapeHtml(t("report.row.mornings"))}</th><th>${escapeHtml(t("report.row.evenings"))}</th><th>${escapeHtml(t("report.row.sessions"))}</th></tr>${monthRows}</table>` : ""}
+    ${questionItems ? `<h2>${escapeHtml(t("questions.title"))}</h2><ul>${questionItems}</ul>` : ""}
+    ${discomfortRows ? `<h2>${escapeHtml(t("discomfort.title"))}</h2><p class="muted">${escapeHtml(t("report.discomfortNote"))}</p><table>${discomfortRows}</table>` : ""}
     ${recordRows ? `<h2>${escapeHtml(t("booklet.title"))}</h2><table>${recordRows}</table>` : ""}
     ${teethTable(t("report.lostTeeth"), teeth?.lost)}
     ${teethTable(t("report.grownTeeth"), teeth?.grown)}

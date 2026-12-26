@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { AppState, Linking, Pressable, StyleSheet, Switch, TextInput, View } from "react-native";
+import { AppState, Linking, Pressable, StyleSheet, Switch, View } from "react-native";
 
+import { TimeField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
 import { useBrush } from "@/contexts/brush-context";
 import { useExtras } from "@/contexts/extras-context";
@@ -108,26 +109,17 @@ export function ReminderSettings() {
     }
   };
   const message = error ? errorText(error, t, "reminderSettings.saveFailed") : notice ? t(notice) : null;
-  const inputStyle = [
-    styles.input,
-    { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background },
-  ];
   const timeRow = ([key, label, accessibilityLabel]: readonly [
     "morning" | "evening" | "weekendMorning" | "weekendEvening", TranslationKey, TranslationKey,
   ]) => (
     <View key={key} style={styles.row}>
       <Text style={[styles.label, { color: colors.foreground, flex: 1 }]}>{t(label)}</Text>
-      <TextInput
+      <TimeField
         testID={`reminders-${key}`}
-        accessibilityLabel={t(accessibilityLabel)}
-        placeholder="08:00"
-        placeholderTextColor={colors.muted}
-        value={settings[key] ?? ""}
-        onChangeText={(value) => change(key, value)}
-        editable={ready && !saving}
-        maxLength={5}
-        keyboardType="numbers-and-punctuation"
-        style={inputStyle}
+        label={t(accessibilityLabel)}
+        value={settings[key] ?? DEFAULT_REMINDERS[key] ?? "08:00"}
+        onChange={(value) => change(key, value)}
+        disabled={!ready || saving}
       />
     </View>
   );
@@ -197,17 +189,12 @@ export function ReminderSettings() {
       {settings.lastCall ? (
         <View style={styles.row}>
           <Text style={[styles.label, { color: colors.foreground, flex: 1 }]}>{t("reminderSettings.lastCallTime")}</Text>
-          <TextInput
+          <TimeField
             testID="reminders-last-call-time"
-            accessibilityLabel={t("reminderSettings.lastCallTime")}
-            placeholder="21:00"
-            placeholderTextColor={colors.muted}
+            label={t("reminderSettings.lastCallTime")}
             value={settings.lastCallTime ?? "21:00"}
-            onChangeText={(value) => change("lastCallTime", value)}
-            editable={ready && !saving}
-            maxLength={5}
-            keyboardType="numbers-and-punctuation"
-            style={inputStyle}
+            onChange={(value) => change("lastCallTime", value)}
+            disabled={!ready || saving}
           />
         </View>
       ) : null}
@@ -258,6 +245,5 @@ const styles = StyleSheet.create({
   copy: { fontSize: 14, lineHeight: 22 },
   label: { fontSize: 16, lineHeight: 24, fontWeight: "700", flexShrink: 1 },
   row: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 12, minHeight: 48 },
-  input: { minHeight: 48, minWidth: 88, fontSize: 18, padding: 12, borderWidth: 1, borderRadius: 12, textAlign: "center" },
   button: { minHeight: 48, borderRadius: 12, padding: 12, justifyContent: "center" },
 });

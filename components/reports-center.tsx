@@ -17,6 +17,7 @@ import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { CREATURE_EMOJI } from "@/lib/avatar";
 import { getBrushStorage } from "@/lib/brush-storage";
 import type { BrushSession } from "@/lib/brush-types";
+import { openQuestions } from "@/lib/dental-notes";
 import { localDateKey } from "@/lib/day-progress";
 import { showMessage } from "@/lib/dialogs";
 import { fdiNumber, teethFor, TOOTH_NAMES, type Dentition } from "@/lib/learning/tooth-names";
@@ -122,6 +123,8 @@ export function ReportsCenter() {
     clinic: extras.clinic,
     months: extras.monthStats,
     records: extras.dentalRecords,
+    discomforts: extras.discomforts,
+    questions: openQuestions(extras.dentistQuestions),
     teeth: { lost: reportTeeth("primary", village.lostTeeth), grown: reportTeeth("permanent", village.grownTeeth) },
     t,
     formatDate: longDate,
