@@ -54,6 +54,7 @@ export const nativeSqliteProject: TestProjectInlineConfiguration = {
       { find: /^@react-native-async-storage\/async-storage$/, replacement: path.join(mocks, "async-storage.ts") },
       { find: /^expo-sharing$/, replacement: path.join(mocks, "expo-sharing.ts") },
       { find: /^expo-document-picker$/, replacement: path.join(mocks, "expo-document-picker.ts") },
+      { find: /^expo-crypto$/, replacement: path.join(root, "tests", "mocks", "expo-crypto.ts") },
       { find: /^react-native$/, replacement: path.join(mocks, "react-native.ts") },
     ],
   },

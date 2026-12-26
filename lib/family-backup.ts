@@ -1,4 +1,6 @@
-import type { FamilyBackupFile } from "@/lib/family-backup-format";
+import type { BackupLock, LockedFamilyFile, Progress } from "@/lib/backup-lock";
+import type { FamilyBackupFile, FamilyFile } from "@/lib/family-backup-format";
+import type { MergePlan } from "@/lib/family-merge";
 
 /** Web: the family file needs the complete SQLite backup, made only by the iOS and Android app. */
 export const familyBackupAvailable = false;
@@ -8,7 +10,21 @@ export async function exportFamilyBackup(_dialogTitle: string, _defaultName: str
   throw new Error(unavailable);
 }
 
-export async function pickFamilyBackup(): Promise<FamilyBackupFile | null> {
+export async function pickFamilyBackup(): Promise<FamilyFile | null> {
+  throw new Error(unavailable);
+}
+
+export async function unlockFamilyFile(
+  _file: LockedFamilyFile,
+  _secret: { password: string } | { code: string },
+  _onProgress?: Progress,
+): Promise<{ backup: FamilyBackupFile; lock: BackupLock } | null> {
+  throw new Error(unavailable);
+}
+
+export type MergedChild = { name: string; added: number | null };
+
+export async function mergeFamilyBackup(_backup: FamilyBackupFile, _plan: MergePlan, _defaultName: string): Promise<MergedChild[]> {
   throw new Error(unavailable);
 }
 
@@ -37,7 +53,7 @@ export async function chooseAutoBackupFolder(): Promise<string | null> {
 export async function listAutoBackups(): Promise<AutoBackupFile[]> {
   return [];
 }
-export async function openAutoBackup(_uri: string): Promise<FamilyBackupFile> {
+export async function openAutoBackup(_uri: string): Promise<FamilyFile> {
   throw new Error(unavailable);
 }
 export async function shareAutoBackup(_uri: string, _dialogTitle: string): Promise<void> {

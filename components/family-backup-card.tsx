@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Platform, StyleSheet, Switch, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
+import { FamilyFilePreview, type FamilyFileChoice } from "@/components/family-file-preview";
+import { FamilyFileUnlock } from "@/components/family-file-unlock";
 import { VillageButton } from "@/components/village-ui";
 import { useAppRestart } from "@/contexts/app-restart";
 import { useBrush } from "@/contexts/brush-context";
 import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
-import { confirmDestructive, showMessage } from "@/lib/dialogs";
-import { mergeFamilyProfiles, type FamilyBackupFile } from "@/lib/family-backup-format";
+import { keepBackupLock, loadBackupLock, type BackupLock } from "@/lib/backup-lock";
+import { showMessage } from "@/lib/dialogs";
+import type { FamilyBackupFile, FamilyFile } from "@/lib/family-backup-format";
 import {
   chooseAutoBackupFolder,
   exportFamilyBackup,
@@ -17,6 +20,7 @@ import {
   FamilyRestoreInterrupted,
   listAutoBackups,
   loadAutoBackup,
+  mergeFamilyBackup,
   openAutoBackup,
   pickFamilyBackup,
   restoreFamilyBackup,
@@ -26,26 +30,31 @@ import {
   type AutoBackupFile,
   type AutoBackupSettings,
 } from "@/lib/family-backup";
-import { MAX_FAMILY_PROFILES } from "@/lib/family-profiles";
 import { reminderAdapter } from "@/lib/reminder-platform";
 import { getReminderService, reminderText } from "@/lib/reminders";
 
+/** A phone with its own password keeps it. */
+const keepsNoLock = () => loadBackupLock().then((record) => record.current === null, () => false);
+
 /**
  * The whole family in one file (voce 69) and the automatic weekly backup (voce 44), in the backup
- * screen. Restoring a family file brings back every child in it, then the app starts again.
+ * screen. A family file can replace the children in it or be merged into this phone (mum's and
+ * dad's phones); either way the app starts again.
  * `only`: just that half, inside a step of the new-phone guide.
  */
 export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
   const colors = useColors();
   const { t, formatDate } = useI18n();
   const restart = useAppRestart();
-  const { isActive, demoMode } = useBrush();
+  const { isActive, demoMode, history } = useBrush();
+  const { profiles } = useFamily();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [preview, setPreview] = useState<FamilyBackupFile | null>(null);
+  const [picked, setPicked] = useState<FamilyFile | null>(null);
+  // The password of the opened file, offered to a phone that has none.
+  const [lock, setLock] = useState<BackupLock | null>(null);
   const [auto, setAuto] = useState<AutoBackupSettings | null>(null);
   const [files, setFiles] = useState<AutoBackupFile[]>([]);
-  const { active: child, profiles } = useFamily();
   const defaultName = t("family.profile.defaultName");
   const day = (key: string) => formatDate(new Date(`${key}T12:00:00`).getTime(), { day: "numeric", month: "long", year: "numeric" });
 
@@ -66,12 +75,6 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
     };
   }, []);
 
-  // Known before confirming: beyond the limit the last children of the file would be left out.
-  const skipped = useMemo(
-    () => (preview ? mergeFamilyProfiles({ version: 1, activeId: child.id, profiles }, preview).skipped : []),
-    [child.id, preview, profiles],
-  );
-
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
     setMessage(null);
@@ -83,6 +86,10 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
       setBusy(false);
     }
   };
+  const show = (file: FamilyFile | null) => {
+    setLock(null);
+    setPicked(file);
+  };
   const blocked = busy || isActive || demoMode || !familyBackupAvailable;
   /** Changes the automatic backup and makes one now, so the parent sees at once whether it works. */
   const changeAuto = (patch: Partial<AutoBackupSettings>) => run(async () => {
@@ -93,20 +100,28 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
     await reload();
     if (!(await loadAutoBackup()).copyFailed) setMessage(t("familyBackup.autoDone"));
   });
-  const restore = async (backup: FamilyBackupFile) => {
+  const apply = async (backup: FamilyBackupFile, choice: FamilyFileChoice) => {
+    // Before the data: if it fails nothing has changed, and no later file leaves without it.
+    if (choice.lock) await keepBackupLock(choice.lock);
     try {
-      const restored = await restoreFamilyBackup(backup, defaultName);
-      // On a new phone this asks for the permission; if refused, the reminder settings show it.
-      for (const profile of backup.profiles.filter((item) => restored.includes(item.id))) {
-        await getReminderService(profile.id)
-          .reconcile(reminderText(t, profile.name), reminderAdapter, true, undefined, restored.length)
-          .catch(() => undefined);
+      if (choice.way === "join") {
+        const merged = await mergeFamilyBackup(backup, choice.plan, defaultName);
+        const lines = merged.map(({ name, added }) => (added === null ? `${name}: ${t("merge.new")}` : t("merge.doneChild", { name, count: added })));
+        showMessage(t("merge.doneTitle"), [...lines, t("merge.doneOther")].join("\n"));
+      } else {
+        const restored = await restoreFamilyBackup(backup, defaultName);
+        // On a new phone this asks for the permission; if refused, the reminder settings show it.
+        for (const profile of backup.profiles.filter((item) => restored.includes(item.id))) {
+          await getReminderService(profile.id)
+            .reconcile(reminderText(t, profile.name), reminderAdapter, true, undefined, restored.length)
+            .catch(() => undefined);
+        }
       }
       restart();
     } catch (error) {
       if (!(error instanceof FamilyRestoreInterrupted)) throw error;
       // Some children already have the file's data: the open screens must not write over them.
-      showMessage(t("familyBackup.interruptedTitle"), t("familyBackup.interruptedText"));
+      showMessage(t("familyBackup.interruptedTitle"), t(choice.way === "join" ? "merge.interrupted" : "familyBackup.interruptedText"));
       restart();
     }
   };
@@ -136,43 +151,28 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
           icon="folder-open"
           label={t("familyBackup.pick")}
           disabled={blocked}
-          onPress={() => void run(async () => setPreview(await pickFamilyBackup()))}
+          onPress={() => void run(async () => show(await pickFamilyBackup()))}
         />}
       </View>
-      {preview ? (
-        <View testID="family-backup-preview" style={styles.preview}>
-          <Text style={[styles.text, { color: colors.foreground }]}>
-            {t("familyBackup.preview", { date: formatDate(preview.createdAt, { day: "numeric", month: "long", year: "numeric" }) })}
-          </Text>
-          {preview.children.map((child) => (
-            <Text key={child.profileId} style={[styles.text, { color: colors.foreground }]}>
-              • {t("familyBackup.child", { name: child.name, count: child.sessionCount })}
-            </Text>
-          ))}
-          {preview.grownUps?.people.map((person) => (
-            <Text key={person.id} style={[styles.text, { color: colors.foreground }]}>
-              • {t("familyBackup.child", { name: person.name, count: preview.grownUps?.sessions.filter((session) => session.person === person.id).length ?? 0 })}
-            </Text>
-          ))}
-          {skipped.length ? (
-            <Text testID="family-backup-skipped" style={[styles.text, { color: colors.error }]}>
-              {t("familyBackup.skipped", { names: skipped.join(", "), max: MAX_FAMILY_PROFILES })}
-            </Text>
-          ) : null}
-          <VillageButton
-            testID="family-backup-restore"
-            icon="settings-backup-restore"
-            label={t("familyBackup.restore")}
-            disabled={blocked}
-            onPress={() => confirmDestructive({
-              title: t("familyBackup.confirmTitle"),
-              message: t("familyBackup.confirmMessage"),
-              cancelLabel: t("common.cancel"),
-              confirmLabel: t("familyBackup.restore"),
-              onConfirm: () => void run(() => restore(preview)),
-            })}
-          />
-        </View>
+      {picked?.kind === "locked" ? (
+        <FamilyFileUnlock
+          key={picked.file.lock.keyId + picked.file.createdAt}
+          file={picked.file}
+          onOpen={(backup, opened) => void keepsNoLock().then((free) => {
+            setLock(free ? opened : null);
+            setPicked({ kind: "open", backup });
+          })}
+        />
+      ) : picked ? (
+        <FamilyFilePreview
+          key={picked.backup.createdAt}
+          backup={picked.backup}
+          lock={lock}
+          disabled={blocked}
+          replaceOnly={only === "restore"}
+          emptyPhone={profiles.length === 1 && history.length === 0}
+          onChoose={(choice) => void run(() => apply(picked.backup, choice))}
+        />
       ) : null}
       {auto && !only ? (
         <View style={styles.preview}>
@@ -198,7 +198,7 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
                 label={t("familyBackup.autoOpen")}
                 accessibilityLabel={`${t("familyBackup.autoOpen")}: ${t("familyBackup.autoFile", { date: day(file.day) })}`}
                 disabled={blocked}
-                onPress={() => void run(async () => setPreview(await openAutoBackup(file.uri)))}
+                onPress={() => void run(async () => show(await openAutoBackup(file.uri)))}
               />
               <VillageButton
                 secondary

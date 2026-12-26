@@ -1,3 +1,4 @@
+import type { LockedFamilyFile } from "@/lib/backup-lock";
 import { MAX_FAMILY_PROFILES, MAX_PROFILE_NAME_LENGTH, type ChildProfile, type FamilyProfiles } from "@/lib/family-profiles";
 import { normalizeGrownUps, type GrownUps } from "@/lib/grown-ups";
 import { PRIMARY_PROFILE_ID } from "@/lib/profile-scope";
@@ -22,14 +23,22 @@ export type FamilyBackupFile = {
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
-export function parseFamilyBackup(text: string): FamilyBackupFile {
-  let value: Partial<FamilyBackupFile>;
+/** A family file as it was picked: open, or closed by a password this phone does not know. */
+export type FamilyFile = { kind: "open"; backup: FamilyBackupFile } | { kind: "locked"; file: LockedFamilyFile };
+
+export function readFamilyJson(text: string): unknown {
   try {
-    value = JSON.parse(text) as Partial<FamilyBackupFile>;
+    return JSON.parse(text) as unknown;
   } catch {
     throw new Error("File di famiglia illeggibile");
   }
-  if (value?.format !== FAMILY_BACKUP_FORMAT || value.version !== 1 || !Array.isArray(value.profiles) || !Array.isArray(value.children)) {
+}
+
+export const parseFamilyBackup = (text: string): FamilyBackupFile => familyBackupFrom(readFamilyJson(text));
+
+export function familyBackupFrom(raw: unknown): FamilyBackupFile {
+  const value = raw as Partial<FamilyBackupFile> | null;
+  if (!value || value.format !== FAMILY_BACKUP_FORMAT || value.version !== 1 || !Array.isArray(value.profiles) || !Array.isArray(value.children)) {
     throw new Error("Non è un backup di famiglia");
   }
   const profiles = value.profiles.filter((profile): profile is ChildProfile =>

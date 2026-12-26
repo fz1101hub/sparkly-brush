@@ -3,6 +3,18 @@ import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 
+import {
+  loadBackupLock,
+  lockText,
+  openWithCode,
+  openWithPassword,
+  openWithPhone,
+  parseLockedFile,
+  rememberKey,
+  type BackupLock,
+  type LockedFamilyFile,
+  type Progress,
+} from "@/lib/backup-lock";
 import { createBackupManifest, parseBackupManifest, type BrushlingsBackupManifest } from "@/lib/backup";
 import { getBracesStorage } from "@/lib/braces";
 import { getBrushStorage } from "./brush-storage.native";
@@ -12,12 +24,16 @@ import { getExtrasStorage } from "@/lib/extras";
 import {
   FAMILY_BACKUP_EXTENSION,
   FAMILY_BACKUP_FORMAT,
+  familyBackupFrom,
   mergeFamilyProfiles,
   parseFamilyBackup,
+  readFamilyJson,
   type FamilyBackupChild,
   type FamilyBackupFile,
+  type FamilyFile,
 } from "@/lib/family-backup-format";
 import { localDateKey } from "@/lib/day-progress";
+import { joinGrownUps, mergeExtras, mergePlanProblem, mergeVillage, type MergePlan } from "@/lib/family-merge";
 import { loadFamilyProfiles, saveFamilyProfiles } from "@/lib/family-profiles";
 import { changeGrownUps, loadGrownUps, mergeGrownUps } from "@/lib/grown-ups";
 import { runRestoreOperation } from "@/lib/history-operation";
@@ -80,13 +96,44 @@ export async function buildFamilyBackup(defaultName: string): Promise<FamilyBack
   return { format: FAMILY_BACKUP_FORMAT, version: 1, createdAt: Date.now(), profiles: family.profiles, children, grownUps: await loadGrownUps() };
 }
 
+/** As it leaves the phone: closed with the family's password, when there is one. */
+async function familyFileText(backup: FamilyBackupFile): Promise<string> {
+  // A record that cannot be read stops the file: it must not go out open by mistake.
+  const { current } = await loadBackupLock();
+  const text = JSON.stringify(backup);
+  return current ? lockText(text, current, backup.createdAt) : text;
+}
+
+async function readFamilyFile(text: string): Promise<FamilyFile> {
+  const value = readFamilyJson(text);
+  const file = parseLockedFile(value);
+  if (!file) return { kind: "open", backup: familyBackupFrom(value) };
+  const opened = await openWithPhone(file, await loadBackupLock());
+  return opened === null ? { kind: "locked", file } : { kind: "open", backup: parseFamilyBackup(opened) };
+}
+
+/** null: not the right password or code. From now on this phone opens the same files by itself. */
+export async function unlockFamilyFile(
+  file: LockedFamilyFile,
+  secret: { password: string } | { code: string },
+  onProgress?: Progress,
+): Promise<{ backup: FamilyBackupFile; lock: BackupLock } | null> {
+  const opened = "password" in secret
+    ? await openWithPassword(file, secret.password, Date.now(), onProgress)
+    : await openWithCode(file, secret.code, Date.now());
+  if (!opened) return null;
+  const backup = parseFamilyBackup(opened.text);
+  await rememberKey(opened.lock);
+  return { backup, lock: opened.lock };
+}
+
 export async function exportFamilyBackup(dialogTitle: string, defaultName: string): Promise<{ children: number; sessions: number }> {
   const backup = await buildFamilyBackup(defaultName);
   // Kept until the next start, like the single backups: the receiving app may still be reading it.
   const file = new File(Paths.cache, `sparkly-share-famiglia-${localDateKey(backup.createdAt)}.${FAMILY_BACKUP_EXTENSION}`);
   if (file.exists) file.delete();
   file.create();
-  file.write(JSON.stringify(backup));
+  file.write(await familyFileText(backup));
   let handed = false;
   try {
     if (!(await Sharing.isAvailableAsync())) throw new Error("La condivisione file non è disponibile su questo dispositivo");
@@ -98,12 +145,12 @@ export async function exportFamilyBackup(dialogTitle: string, defaultName: strin
   return { children: backup.children.length, sessions: backup.children.reduce((sum, child) => sum + child.sessionCount, 0) };
 }
 
-export async function pickFamilyBackup(): Promise<FamilyBackupFile | null> {
+export async function pickFamilyBackup(): Promise<FamilyFile | null> {
   const result = await DocumentPicker.getDocumentAsync({ type: ["application/json", "application/octet-stream", "*/*"], copyToCacheDirectory: true });
   if (result.canceled || !result.assets?.[0]) return null;
   const picked = new File(result.assets[0].uri);
   try {
-    return parseFamilyBackup(await picked.text());
+    return await readFamilyFile(await picked.text());
   } finally {
     if (picked.exists) picked.delete();
   }
@@ -184,6 +231,67 @@ export async function restoreFamilyBackup(backup: FamilyBackupFile, defaultName:
   }
 }
 
+/** What the merge did for one child; `added`: null for a child who was not on this phone. */
+export type MergedChild = { name: string; added: number | null };
+
+/**
+ * Adds the other phone's brushings, days, notes and teeth to the children the parent matched, and
+ * the children who were not here. Every file is checked before anything changes; each child is
+ * merged in one step and doing it again adds nothing, so an interruption only needs a second try.
+ */
+export async function mergeFamilyBackup(backup: FamilyBackupFile, plan: MergePlan, defaultName: string): Promise<MergedChild[]> {
+  clearLeftoverFiles();
+  const chosen = backup.children.filter((child) => plan[child.profileId] && plan[child.profileId].kind !== "skip");
+  const prepared: PreparedChild[] = [];
+  try {
+    for (const child of chosen) prepared.push(await prepareChild(child));
+    return await runRestoreOperation(async () => {
+      const family = await loadFamilyProfiles(defaultName);
+      if (mergePlanProblem(plan, family.profiles, backup)) throw new Error("Unione non possibile");
+      const done: MergedChild[] = [];
+      try {
+        for (const child of prepared) {
+          const choice = plan[child.profileId];
+          const { name, createdAt } = backup.profiles.find((profile) => profile.id === child.profileId)!;
+          if (choice.kind === "merge") {
+            done.push({ name: family.profiles.find((profile) => profile.id === choice.into)!.name, added: await mergeChild(child, choice.into) });
+            continue;
+          }
+          // «primary» is the first child of every phone: here it needs an id of its own.
+          const free = !family.profiles.some((profile) => profile.id === child.profileId);
+          const id = free ? child.profileId : `child-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+          family.profiles = [...family.profiles, { id, name, createdAt }];
+          await saveFamilyProfiles(family);
+          await restoreChild({ ...child, profileId: id });
+          done.push({ name, added: null });
+        }
+      } catch (error) {
+        throw new FamilyRestoreInterrupted(error instanceof Error ? error.message : undefined);
+      }
+      const { grownUps } = backup;
+      if (grownUps) await changeGrownUps((current) => joinGrownUps(current, grownUps));
+      return done;
+    });
+  } finally {
+    for (const { uri } of prepared) {
+      const copy = new File(uri);
+      if (copy.exists) copy.delete();
+    }
+  }
+}
+
+async function mergeChild({ uri, manifest }: PreparedChild, into: string): Promise<number> {
+  const storage = getBrushStorage(into);
+  // Closes a restore of this child that was interrupted before anything is added to it.
+  await storage.initializeHistoryStorage();
+  const added = await storage.mergeCompleteBackupDatabase(uri);
+  const extras = getExtrasStorage(into);
+  if (manifest.extras) await extras.save(mergeExtras(await extras.load(), manifest.extras));
+  const village = getVillageStorage(into);
+  if (manifest.village) await village.save(mergeVillage(await village.load(), manifest.village));
+  return added;
+}
+
 /**
  * Automatic weekly backup (voce 44), with no server: the family file is written in the app's
  * documents (the last four are kept, and the backup screen opens or shares them) and, on Android,
@@ -250,8 +358,8 @@ export async function listAutoBackups(): Promise<AutoBackupFile[]> {
   return autoBackupsIn(autoBackupFolder()).map(({ uri, day }) => ({ uri, day }));
 }
 
-export async function openAutoBackup(uri: string): Promise<FamilyBackupFile> {
-  return parseFamilyBackup(await new File(uri).text());
+export async function openAutoBackup(uri: string): Promise<FamilyFile> {
+  return readFamilyFile(await new File(uri).text());
 }
 
 export async function shareAutoBackup(uri: string, dialogTitle: string): Promise<void> {
@@ -274,7 +382,7 @@ function autoBackupDue({ enabled, lastAt, copyFailed }: AutoBackupSettings, now:
 /** `force`: as soon as the parent turns it on or chooses a folder, without waiting for the week. */
 export async function runAutoBackupIfDue(now: number, defaultName: string, force = false): Promise<boolean> {
   if (!force && !autoBackupDue(await loadAutoBackup(), now)) return false;
-  const text = JSON.stringify(await buildFamilyBackup(defaultName));
+  const text = await familyFileText(await buildFamilyBackup(defaultName));
   const name = `famiglia-${localDateKey(now)}.${FAMILY_BACKUP_EXTENSION}`;
   const folder = autoBackupFolder();
   if (!folder.exists) folder.create();

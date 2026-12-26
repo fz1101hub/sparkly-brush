@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+
+import { DEFAULT_EXTRAS, type Extras } from "@/lib/extras";
+import type { FamilyBackupFile } from "@/lib/family-backup-format";
+import { changeMergePlan, joinGrownUps, mergeExtras, mergePlanProblem, mergeVillage, suggestMergePlan } from "@/lib/family-merge";
+import { historyOf, normalizeGrownUps, withBrushing, withGrownUp } from "@/lib/grown-ups";
+import { DEFAULT_VILLAGE } from "@/lib/village";
+
+const child = (id: string, name: string) => ({ id, name, createdAt: 1 });
+const file = (...children: [string, string][]): FamilyBackupFile => ({
+  format: "brushlings-family", version: 1, createdAt: 0,
+  profiles: children.map(([id, name]) => child(id, name)),
+  children: children.map(([profileId, name]) => ({ profileId, name, sessionCount: 1, database: "AAAA" })),
+});
+
+describe("chi è chi nei due telefoni", () => {
+  it("il nome conta più del posto: il primo bambino di ogni telefono si chiama «primary»", () => {
+    const plan = suggestMergePlan([child("primary", "Emma"), child("child-a", "Luca")], file(["primary", "luca "], ["child-b", "Emma"]));
+    expect(plan).toEqual({ primary: { kind: "merge", into: "child-a" }, "child-b": { kind: "merge", into: "primary" } });
+  });
+
+  it("riconosce lo stesso bambino rinominato e due figli unici; gli altri sono nuovi", () => {
+    expect(suggestMergePlan([child("primary", "Emma"), child("child-a", "Luca")], file(["child-a", "Lucone"]))).toEqual({ "child-a": { kind: "merge", into: "child-a" } });
+    expect(suggestMergePlan([child("primary", "Bimbo")], file(["primary", "Emma"]))).toEqual({ primary: { kind: "merge", into: "primary" } });
+    expect(suggestMergePlan([child("primary", "Emma")], file(["primary", "Emma"], ["child-z", "Zoe"]))["child-z"]).toEqual({ kind: "add" });
+  });
+
+  it("scegliere lo stesso bambino per un altro libera il primo", () => {
+    const plan = suggestMergePlan([child("primary", "Emma")], file(["primary", "Emma"], ["child-z", "Zoe"]));
+    expect(changeMergePlan(plan, "child-z", { kind: "merge", into: "primary" })).toEqual({ primary: { kind: "skip" }, "child-z": { kind: "merge", into: "primary" } });
+  });
+
+  it("dice che cosa impedisce l'unione", () => {
+    const eight = Array.from({ length: 8 }, (_, index) => child(`child-${index}`, `Bimbo ${index}`));
+    const one = file(["child-z", "Zoe"]);
+    expect(suggestMergePlan(eight, one)).toEqual({ "child-z": { kind: "skip" } });
+    expect(mergePlanProblem({ "child-z": { kind: "add" } }, eight, one)).toBe("full");
+    expect(mergePlanProblem({ "child-z": { kind: "skip" } }, eight, one)).toBe("empty");
+    expect(mergePlanProblem({ "child-z": { kind: "add" } }, [child("primary", "ZOE")], one)).toBe("name");
+    expect(mergePlanProblem({ "child-z": { kind: "add" } }, [child("primary", "Emma")], one)).toBeNull();
+  });
+});
+
+describe("che cosa si unisce", () => {
+  it("si aggiungono giorni, note e denti; le scelte di questo telefono restano", () => {
+    const mine: Extras = { ...DEFAULT_EXTRAS, sessionSeconds: 90, brushedDays: ["2026-12-01", "2026-12-02"], creatureNames: { bloopi: "Blu" }, headChangedOn: "2026-10-01", dentistVisit: { day: "2026-12-20", noticeDays: 1 } };
+    const theirs: Extras = { ...DEFAULT_EXTRAS, sessionSeconds: 60, brushedDays: ["2026-12-02", "2026-12-03"], creatureNames: { bloopi: "Verde", fluffo: "Nuvola" } as Extras["creatureNames"], headChangedOn: "2026-12-10", babysitterNote: "allergia", dentistVisit: null };
+    const merged = mergeExtras(mine, theirs);
+    expect(merged.sessionSeconds).toBe(90);
+    expect(merged.brushedDays).toEqual(["2026-12-01", "2026-12-02", "2026-12-03"]);
+    expect(merged.creatureNames).toEqual({ bloopi: "Blu", fluffo: "Nuvola" });
+    expect(merged.headChangedOn).toBe("2026-12-10");
+    expect(merged.babysitterNote).toBe("allergia");
+    expect(merged.dentistVisit?.day).toBe("2026-12-20");
+    expect(mergeExtras(merged, theirs)).toEqual(merged);
+  });
+
+  it("la domanda già fatta al dentista su un telefono è fatta anche sull'altro", () => {
+    const question = { id: "q1", text: "Quando il primo controllo?", createdAt: 1, asked: false } as unknown as Extras["dentistQuestions"][number];
+    const merged = mergeExtras({ ...DEFAULT_EXTRAS, dentistQuestions: [question] }, { ...DEFAULT_EXTRAS, dentistQuestions: [{ ...question, asked: true }] });
+    expect(merged.dentistQuestions).toEqual([{ ...question, asked: true }]);
+  });
+
+  it("il villaggio somma le scoperte e non l'energia", () => {
+    const merged = mergeVillage({ ...DEFAULT_VILLAGE, bestFind: 3, bubbles: ["2026-12-01"] }, { ...DEFAULT_VILLAGE, bestFind: 5, bubbles: ["2026-12-01", "2026-12-02"], visits: 9 });
+    expect(merged.bestFind).toBe(5);
+    expect(merged.bubbles).toEqual(["2026-12-01", "2026-12-02"]);
+    expect(merged.visits).toBe(9);
+  });
+
+  it("la stessa mamma aggiunta sui due telefoni è una persona sola", () => {
+    const at = new Date(2026, 11, 20, 8).getTime();
+    const mum = (startedAt: number) => {
+      const next = withGrownUp(normalizeGrownUps(null), "Mamma", startedAt)!;
+      return withBrushing(next, next.people[0].id, startedAt, 120);
+    };
+    const mine = mum(at);
+    const theirs = mum(at + 12 * 3_600_000);
+    const joined = joinGrownUps(mine, theirs);
+    expect(joined.people.map((person) => person.name)).toEqual(["Mamma"]);
+    expect(historyOf(joined, mine.people[0].id)).toHaveLength(2);
+    expect(joinGrownUps(joined, theirs).sessions).toHaveLength(2);
+  });
+});

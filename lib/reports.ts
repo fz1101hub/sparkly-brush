@@ -166,16 +166,30 @@ export function mergeMonthStats(kept: readonly MonthStat[], history: readonly Br
   for (const month of months) {
     const fresh = monthStat(history, month);
     const old = byMonth.get(month);
-    if (!old || fresh.sessions > old.sessions || fresh.days > old.days) byMonth.set(month, old ? {
-      month,
-      days: Math.max(old.days, fresh.days),
-      mornings: Math.max(old.mornings, fresh.mornings),
-      evenings: Math.max(old.evenings, fresh.evenings),
-      sessions: Math.max(old.sessions, fresh.sessions),
-    } : fresh);
+    if (!old || fresh.sessions > old.sessions || fresh.days > old.days) byMonth.set(month, old ? bestOfMonth(old, fresh) : fresh);
   }
   return [...byMonth.values()].filter((stat) => stat.sessions > 0)
     .sort((first, second) => first.month.localeCompare(second.month)).slice(-36);
+}
+
+/** The same month seen by two phones: at least the better of the two, never the sum. */
+export function mergeMonthStatLists(first: readonly MonthStat[], second: readonly MonthStat[]): MonthStat[] {
+  const byMonth = new Map(first.map((stat) => [stat.month, stat]));
+  for (const stat of second) {
+    const known = byMonth.get(stat.month);
+    byMonth.set(stat.month, known ? bestOfMonth(known, stat) : stat);
+  }
+  return normalizeMonthStats([...byMonth.values()]);
+}
+
+function bestOfMonth(first: MonthStat, second: MonthStat): MonthStat {
+  return {
+    month: first.month,
+    days: Math.max(first.days, second.days),
+    mornings: Math.max(first.mornings, second.mornings),
+    evenings: Math.max(first.evenings, second.evenings),
+    sessions: Math.max(first.sessions, second.sessions),
+  };
 }
 
 export function normalizeMonthStats(raw: unknown): MonthStat[] {
@@ -202,7 +216,7 @@ const PAGE_STYLE = `
   .cert .big { font-size: 64px; } .cert h1 { font-size: 34px; } .cert p { font-size: 18px; }
 `;
 
-function page(title: string, body: string): string {
+export function page(title: string, body: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${PAGE_STYLE}</style></head><body>${body}</body></html>`;
 }
 

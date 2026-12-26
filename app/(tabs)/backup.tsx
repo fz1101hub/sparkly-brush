@@ -4,6 +4,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "re
 import { DesignText as Text } from "@/components/design-text";
 
 import { AppHeader } from "@/components/app-header";
+import { BackupLockCard } from "@/components/backup-lock-card";
 import { FamilyBackupCard } from "@/components/family-backup-card";
 import { ParentGuard } from "@/components/parent-guard";
 import { ScreenContainer } from "@/components/screen-container";
@@ -835,6 +836,7 @@ export default function BackupScreen() {
           </Text>
         </View>
         <FamilyBackupCard />
+        <BackupLockCard />
       </ScrollView>
       </ParentGuard>
     </ScreenContainer>

@@ -45,6 +45,8 @@ export const SETTINGS_INDEX: readonly SettingsEntry[] = [
   { id: "guide", title: "find.guide", words: "find.words.guide", group: "app", section: "guide" },
   { id: "wipe", title: "wipe.title", words: "find.words.wipe", group: "app", section: "wipe" },
   { id: "backup", title: "family.nav.backup", words: "find.words.backup", route: "/(tabs)/backup" },
+  { id: "backupLock", title: "lock.title", words: "find.words.lock", route: "/(tabs)/backup" },
+  { id: "mergePhones", title: "find.mergePhones", words: "find.words.mergePhones", route: "/(tabs)/backup" },
   { id: "device", title: "tabs.toothbrush", words: "find.words.device", route: "/(tabs)/device" },
   { id: "history", title: "tabs.history", words: "find.words.history", route: "/(tabs)/history" },
   { id: "reports", title: "reports.open", words: "find.words.reports", route: "/(tabs)/reports" },
