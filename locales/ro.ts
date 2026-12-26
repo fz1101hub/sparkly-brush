@@ -2418,6 +2418,7 @@ export const ro = {
   "lock.activate": "Activează parola",
   "lock.activated":
     "Parola e activă pentru fișierele făcute de acum. Cele de dinainte rămân fără: dacă le-ai salvat altundeva, înlocuiește-le cu unul nou.",
+  "lock.damaged": "Parola salvată pe acest telefon nu mai poate fi citită, așa că aplicația nu mai face fișiere ale familiei. Datele de pe telefon sunt în siguranță: pune o parolă nouă sau elimin-o.",
   "lock.on": "Parolă activă: fișierele noi o cer, în afară de pe acest telefon.",
   "lock.hintIs": "Indiciu: {hint}",
   "lock.showCode": "Arată codul de recuperare",

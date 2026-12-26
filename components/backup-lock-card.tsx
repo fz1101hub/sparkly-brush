@@ -45,13 +45,18 @@ export function BackupLockCard() {
   const { t } = useI18n();
   const { requireParent } = useParentGate();
   const [lock, setLock] = useState<BackupLock | null | undefined>(undefined);
+  const [damaged, setDamaged] = useState(false);
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const [message, setMessage] = useState<TranslationKey | null>(null);
 
   useEffect(() => {
     let active = true;
-    // Unreadable: no card, rather than one that says there is no password.
-    void loadBackupLock().then((record) => { if (active) setLock(record.current); }, () => undefined);
+    // Unreadable: the card says so and lets the parent choose again, or no file could ever be made.
+    void loadBackupLock().then((record) => { if (active) setLock(record.current); }, () => {
+      if (!active) return;
+      setLock(null);
+      setDamaged(true);
+    });
     return () => { active = false; };
   }, []);
 
@@ -63,6 +68,7 @@ export function BackupLockCard() {
   const keep = async (next: BackupLock) => {
     try {
       setLock((await keepBackupLock(next)).current);
+      setDamaged(false);
       go({ kind: "idle" });
       setMessage("lock.activated");
     } catch {
@@ -74,13 +80,16 @@ export function BackupLockCard() {
     message: t("lock.removeMessage"),
     cancelLabel: t("common.cancel"),
     confirmLabel: t("lock.remove"),
-    onConfirm: () => void removeBackupLock().then((record) => setLock(record.current), () => setMessage("lock.failed")),
+    onConfirm: () => void removeBackupLock().then((record) => {
+      setLock(record.current);
+      setDamaged(false);
+    }, () => setMessage("lock.failed")),
   });
 
   return (
     <View testID="backup-lock"><VillageCard>
       <Text accessibilityRole="header" style={[villageStyles.title, { color: colors.foreground }]}>{t("lock.title")}</Text>
-      <Text style={[villageStyles.small, { color: lock ? colors.foreground : colors.muted }]}>{t(lock ? "lock.on" : "lock.text")}</Text>
+      <Text style={[villageStyles.small, { color: lock || damaged ? colors.foreground : colors.muted }]}>{t(damaged ? "lock.damaged" : lock ? "lock.on" : "lock.text")}</Text>
       {step.kind === "form" ? (
         <PasswordForm previous={lock} onReady={(next) => go({ kind: "code", next })} onCancel={() => go({ kind: "idle" })} />
       ) : step.kind === "code" ? (
@@ -97,7 +106,12 @@ export function BackupLockCard() {
           <VillageButton testID="lock-change" secondary icon="edit" label={t("lock.change")} onPress={() => requireParent(() => go({ kind: "form" }))} />
           <VillageButton testID="lock-remove" secondary icon="lock-open" label={t("lock.remove")} onPress={() => requireParent(remove)} />
         </>
-      ) : <VillageButton testID="lock-set" secondary icon="lock" label={t("lock.set")} onPress={() => requireParent(() => go({ kind: "form" }))} />}
+      ) : (
+        <>
+          <VillageButton testID="lock-set" secondary icon="lock" label={t("lock.set")} onPress={() => requireParent(() => go({ kind: "form" }))} />
+          {damaged ? <VillageButton testID="lock-remove" secondary icon="lock-open" label={t("lock.remove")} onPress={() => requireParent(remove)} /> : null}
+        </>
+      )}
       {message ? <Text testID="lock-message" accessibilityLiveRegion="polite" style={[villageStyles.small, { color: colors.foreground }]}>{t(message)}</Text> : null}
     </VillageCard></View>
   );

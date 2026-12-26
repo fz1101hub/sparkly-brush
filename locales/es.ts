@@ -2310,6 +2310,7 @@ export const es = {
   "lock.saved": "He puesto el código a salvo",
   "lock.activate": "Activar la contraseña",
   "lock.activated": "La contraseña vale para los archivos hechos desde ahora. Los anteriores siguen sin ella: si los guardaste en otro sitio, cámbialos por uno nuevo.",
+  "lock.damaged": "La contraseña guardada en este teléfono ya no se puede leer, así que la app no crea más archivos de la familia. Los datos del teléfono están a salvo: pon una contraseña nueva o quítala.",
   "lock.on": "Contraseña activa: los archivos nuevos la piden, menos en este móvil.",
   "lock.hintIs": "Pista: {hint}",
   "lock.showCode": "Mostrar el código de recuperación",

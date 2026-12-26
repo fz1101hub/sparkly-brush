@@ -2316,6 +2316,7 @@ export const pl = {
   "lock.saved": "Kod jest w bezpiecznym miejscu",
   "lock.activate": "Włącz hasło",
   "lock.activated": "Hasło działa dla plików tworzonych od teraz. Wcześniejsze pozostają bez hasła: jeśli są zapisane gdzie indziej, zastąp je nowym.",
+  "lock.damaged": "Hasła zapisanego w tym telefonie nie da się już odczytać, więc aplikacja nie tworzy kolejnych plików rodzinnych. Dane w telefonie są bezpieczne: ustaw nowe hasło albo je usuń.",
   "lock.on": "Hasło włączone: nowe pliki o nie pytają, ale nie na tym telefonie.",
   "lock.hintIs": "Podpowiedź: {hint}",
   "lock.showCode": "Pokaż kod odzyskiwania",

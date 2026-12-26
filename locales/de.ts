@@ -2337,6 +2337,7 @@ export const de = {
   "lock.saved": "Ich habe den Code sicher aufbewahrt",
   "lock.activate": "Passwort aktivieren",
   "lock.activated": "Das Passwort gilt für Dateien ab jetzt. Frühere bleiben ohne: Wenn du sie woanders gespeichert hast, ersetze sie durch eine neue.",
+  "lock.damaged": "Das auf diesem Telefon gespeicherte Passwort ist nicht mehr lesbar, deshalb erstellt die App keine Familiendateien mehr. Die Daten auf dem Telefon sind sicher: Lege ein neues Passwort fest oder entferne es.",
   "lock.on": "Passwort aktiv: Neue Dateien fragen danach, nur nicht auf diesem Handy.",
   "lock.hintIs": "Hinweis: {hint}",
   "lock.showCode": "Wiederherstellungscode anzeigen",

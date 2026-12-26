@@ -5,6 +5,7 @@ import * as Sharing from "expo-sharing";
 
 import {
   loadBackupLock,
+  loadKnownKeys,
   lockText,
   openWithCode,
   openWithPassword,
@@ -119,7 +120,7 @@ async function readFamilyFile(text: string): Promise<FamilyFile> {
   const value = readFamilyJson(text);
   const file = parseLockedFile(value);
   if (!file) return { kind: "open", backup: familyBackupFrom(value) };
-  const opened = await openWithPhone(file, await loadBackupLock());
+  const opened = await openWithPhone(file, await loadKnownKeys());
   return opened === null ? { kind: "locked", file } : { kind: "open", backup: parseFamilyBackup(opened) };
 }
 
@@ -134,7 +135,8 @@ export async function unlockFamilyFile(
     : await openWithCode(file, secret.code, Date.now());
   if (!opened) return null;
   const backup = parseFamilyBackup(opened.text);
-  await rememberKey(opened.lock);
+  // The file is open: not being able to remember its key must not keep the family out.
+  await rememberKey(opened.lock).catch(() => undefined);
   return { backup, lock: opened.lock };
 }
 

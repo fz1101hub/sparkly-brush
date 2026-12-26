@@ -2271,6 +2271,7 @@ export const fr = {
   "lock.saved": "J’ai mis le code en lieu sûr",
   "lock.activate": "Activer le mot de passe",
   "lock.activated": "Le mot de passe vaut pour les fichiers faits à partir de maintenant. Les précédents restent sans : si tu les as enregistrés ailleurs, remplace-les par un nouveau.",
+  "lock.damaged": "Le mot de passe enregistré sur ce téléphone n’est plus lisible : l’app ne crée donc plus de fichier de famille. Les données du téléphone sont en sécurité : choisissez un nouveau mot de passe ou retirez-le.",
   "lock.on": "Mot de passe actif : les nouveaux fichiers le demandent, sauf sur ce téléphone.",
   "lock.hintIs": "Indice : {hint}",
   "lock.showCode": "Afficher le code de récupération",

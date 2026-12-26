@@ -218,17 +218,38 @@ export function normalizeBackupLock(raw: unknown): BackupLockRecord {
 
 let writes: Promise<unknown> = Promise.resolve();
 
-/** A record that cannot be read is an error: a new file must not leave without the password. */
-async function read(): Promise<BackupLockRecord> {
+/** `damaged`: something is saved but not a password that can be used; the keys still readable stay. */
+async function read(): Promise<{ record: BackupLockRecord; damaged: boolean }> {
   const raw = await AsyncStorage.getItem(BACKUP_LOCK_KEY);
-  return raw ? normalizeBackupLock(JSON.parse(raw)) : NO_BACKUP_LOCK;
+  if (!raw) return { record: NO_BACKUP_LOCK, damaged: false };
+  let value: Partial<BackupLockRecord> | null = null;
+  try {
+    value = JSON.parse(raw) as Partial<BackupLockRecord> | null;
+  } catch {
+    // Handled below, like a record of another shape.
+  }
+  const record = normalizeBackupLock(value);
+  return { record, damaged: !value || typeof value !== "object" || (Boolean(value.current) && !record.current) };
 }
 
-export const loadBackupLock = (): Promise<BackupLockRecord> => writes.catch(() => undefined).then(read);
+const settled = () => writes.catch(() => undefined).then(read);
 
-function change(next: (record: BackupLockRecord) => BackupLockRecord): Promise<BackupLockRecord> {
+/** A damaged record is an error: a new file must not leave without the password by mistake. */
+export const loadBackupLock = (): Promise<BackupLockRecord> => settled().then(({ record, damaged }) => {
+  if (damaged) throw new Error("Password dei file illeggibile");
+  return record;
+});
+
+/** The keys to open a file with; whatever is saved, a file can still be opened with its password. */
+export const loadKnownKeys = (): Promise<BackupLockRecord> => settled().then(({ record }) => record, () => NO_BACKUP_LOCK);
+
+/** `repair`: the parent chose what comes next, so it takes the place of a damaged record. */
+function change(next: (record: BackupLockRecord) => BackupLockRecord, repair = false): Promise<BackupLockRecord> {
   const operation = writes.catch(() => undefined).then(async () => {
-    const record = normalizeBackupLock(next(await read()));
+    const saved = await read();
+    // Written as it is now, it would look like a family without a password.
+    if (saved.damaged && !repair) return saved.record;
+    const record = normalizeBackupLock(next(saved.record));
     await AsyncStorage.setItem(BACKUP_LOCK_KEY, JSON.stringify(record));
     return record;
   });
@@ -242,8 +263,8 @@ const remember = (record: BackupLockRecord, lock: BackupLock): BackupLockRecord 
 });
 
 /** The files made from now on; the older ones still open here, with the key that stays known. */
-export const keepBackupLock = (lock: BackupLock) => change((record) => ({ ...remember(record, lock), current: lock }));
-export const removeBackupLock = () => change((record) => ({ ...record, current: null }));
+export const keepBackupLock = (lock: BackupLock) => change((record) => ({ ...remember(record, lock), current: lock }), true);
+export const removeBackupLock = () => change((record) => ({ ...record, current: null }), true);
 export const rememberKey = (lock: BackupLock) => change((record) => remember(record, lock));
 export const passwordChecked = (now: number) => change((record) => ({ ...record, current: record.current && { ...record.current, checkedAt: now } }));
 

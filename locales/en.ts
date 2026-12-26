@@ -2314,6 +2314,7 @@ export const en = {
   "lock.saved": "I have put the code somewhere safe",
   "lock.activate": "Turn the password on",
   "lock.activated": "The password is on for files made from now on. Earlier ones stay without it: if you saved them elsewhere, replace them with a new one.",
+  "lock.damaged": "The password saved on this phone can no longer be read, so the app makes no more family files. The data on the phone is safe: set a new password or remove it.",
   "lock.on": "Password on: new files ask for it, except on this phone.",
   "lock.hintIs": "Hint: {hint}",
   "lock.showCode": "Show the recovery code",

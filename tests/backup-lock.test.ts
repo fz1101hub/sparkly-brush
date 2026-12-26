@@ -9,7 +9,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 
 import {
-  BACKUP_LOCK_KEY, createBackupLock, isPasswordOf, keepBackupLock, loadBackupLock, lockText, newRecoveryCode, normalizeBackupLock,
+  BACKUP_LOCK_KEY, createBackupLock, isPasswordOf, keepBackupLock, loadBackupLock, loadKnownKeys, lockText, newRecoveryCode, normalizeBackupLock,
   openWithCode, openWithPassword, openWithPhone, parseLockedFile, passwordCheckDue, passwordProblem, readCode, rememberKey, removeBackupLock, showCode,
 } from "@/lib/backup-lock";
 
@@ -99,4 +99,26 @@ describe("password del file di famiglia", () => {
     await expect(loadBackupLock()).rejects.toThrow();
     expect(normalizeBackupLock({ current: { key: "x" }, known: [{ id: "1", key: 2 }] })).toEqual({ version: 1, current: null, known: [] });
   });
+
+  it("da un segreto rovinato si esce con una password nuova, senza perdere le chiavi ancora leggibili", async () => {
+    const { lock, file } = await lockedFile();
+    await keepBackupLock(lock);
+    const saved = JSON.parse(store.get(BACKUP_LOCK_KEY)!);
+    store.set(BACKUP_LOCK_KEY, JSON.stringify({ ...saved, current: { ...saved.current, envelope: null } }));
+    await expect(loadBackupLock()).rejects.toThrow();
+    // The files made before still open here…
+    expect(await openWithPhone(file, await loadKnownKeys())).toBe(TEXT);
+    // …opening another one does not turn the damaged password into «no password»…
+    await rememberKey(lock);
+    await expect(loadBackupLock()).rejects.toThrow();
+    // …and the parent's new choice does.
+    const next = await createBackupLock("quattro cani blu", "", 1, null);
+    await keepBackupLock(next);
+    const record = await loadBackupLock();
+    expect(record.current?.envelope.keyId).toBe(next.envelope.keyId);
+    expect(record.known.map((item) => item.id)).toEqual([lock.envelope.keyId, next.envelope.keyId]);
+    store.set(BACKUP_LOCK_KEY, "{");
+    await removeBackupLock();
+    expect((await loadBackupLock()).current).toBeNull();
+  }, 20_000);
 });

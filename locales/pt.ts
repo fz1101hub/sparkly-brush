@@ -2135,6 +2135,7 @@ export const pt = {
   "lock.saved": "Guardei o código em lugar seguro",
   "lock.activate": "Ativar a senha",
   "lock.activated": "A senha vale para os arquivos feitos a partir de agora. Os anteriores continuam sem: se você salvou em outro lugar, troque por um novo.",
+  "lock.damaged": "A senha salva neste celular não pode mais ser lida, por isso o app não cria mais arquivos da família. Os dados do celular estão seguros: defina uma senha nova ou remova-a.",
   "lock.on": "Senha ativa: os arquivos novos pedem a senha, menos neste celular.",
   "lock.hintIs": "Dica: {hint}",
   "lock.showCode": "Mostrar o código de recuperação",

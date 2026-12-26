@@ -70,7 +70,7 @@ vi.mock("@/lib/family-backup", () => ({
 
 import { BackupLockCard } from "@/components/backup-lock-card";
 import { FamilyBackupCard } from "@/components/family-backup-card";
-import { createBackupLock, isPasswordOf, keepBackupLock, loadBackupLock, PASSWORD_CHECK_EVERY_MS, showCode, type BackupLock } from "@/lib/backup-lock";
+import { BACKUP_LOCK_KEY, createBackupLock, isPasswordOf, keepBackupLock, loadBackupLock, PASSWORD_CHECK_EVERY_MS, showCode, type BackupLock } from "@/lib/backup-lock";
 
 const backup = {
   format: "brushlings-family" as const, version: 1 as const, createdAt: new Date(2026, 11, 20).getTime(),
@@ -130,6 +130,22 @@ describe("password del file di famiglia, sullo schermo", () => {
     expect(showCode(current!.code!)).toBe(shown);
     expect(await isPasswordOf(current!, "tre gatti rossi")).toBe(true);
     expect(find("lock-check")).toBeUndefined();
+  }, 20_000);
+
+  it("se la password salvata non si legge più lo dice e ne fa mettere una nuova", async () => {
+    mocks.store.set(BACKUP_LOCK_KEY, "{");
+    await mount(<BackupLockCard />);
+    expect(words(get("backup-lock"))).toContain("non si legge più");
+    expect(find("lock-remove")).toBeDefined();
+    await press("lock-set");
+    await type("lock-password", "tre gatti rossi");
+    await type("lock-repeat", "tre gatti rossi");
+    await press("lock-continue");
+    await until("lock-code");
+    await turn("lock-code-saved", true);
+    await press("lock-activate");
+    expect(await isPasswordOf((await loadBackupLock()).current!, "tre gatti rossi")).toBe(true);
+    expect(words(get("backup-lock"))).not.toContain("non si legge più");
   }, 20_000);
 
   it("chi non la ricorda la cambia da qui, e il codice stampato resta buono", async () => {

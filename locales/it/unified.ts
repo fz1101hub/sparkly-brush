@@ -1175,6 +1175,7 @@ export const itUnified = {
   "lock.saved": "Ho messo il codice al sicuro",
   "lock.activate": "Attiva la password",
   "lock.activated": "Password attiva per i file fatti da adesso. Quelli di prima restano senza: se li hai salvati altrove, sostituiscili con uno nuovo.",
+  "lock.damaged": "La password salvata su questo telefono non si legge più, quindi l’app non fa altri file di famiglia. I dati nel telefono sono al sicuro: metti una password nuova oppure toglila.",
   "lock.on": "Password attiva: i file nuovi la chiedono, tranne che su questo telefono.",
   "lock.hintIs": "Suggerimento: {hint}",
   "lock.showCode": "Mostra il codice di recupero",

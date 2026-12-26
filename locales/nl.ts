@@ -2315,6 +2315,7 @@ export const nl = {
   "lock.saved": "Ik heb de code veilig opgeborgen",
   "lock.activate": "Wachtwoord aanzetten",
   "lock.activated": "Het wachtwoord geldt voor bestanden vanaf nu. Eerdere blijven zonder: heb je ze ergens anders bewaard, vervang ze dan door een nieuw bestand.",
+  "lock.damaged": "Het wachtwoord dat op deze telefoon is bewaard, is niet meer leesbaar. Daarom maakt de app geen gezinsbestanden meer. De gegevens op de telefoon zijn veilig: stel een nieuw wachtwoord in of verwijder het.",
   "lock.on": "Wachtwoord aan: nieuwe bestanden vragen erom, behalve op deze telefoon.",
   "lock.hintIs": "Geheugensteun: {hint}",
   "lock.showCode": "Herstelcode tonen",

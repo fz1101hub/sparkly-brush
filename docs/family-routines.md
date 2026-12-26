@@ -20,6 +20,7 @@ Arrivati con la PR #10 e portati su questo ramo (Expo 57) il 25 ottobre 2026; le
 
 - La password protegge solo il file di famiglia. Una chiave casuale cifra il file; password e codice di recupero aprono quella chiave, e il telefono che crea o apre un file la ricorda (`brushlings.backup-lock.v1`). Cambiare password non rende inutili i file vecchi sul telefono che li conosce.
 - La password vale solo dopo che il genitore ha confermato di aver messo al sicuro il codice. Ogni 60 giorni l'app chiede di provarla; se non la ricorda, la cambia lì.
+- Se la password salvata nel telefono si rovina, nessun file esce aperto per sbaglio: la scheda lo dice e ne fa mettere una nuova o toglierla.
 - Il file resta chiuso solo se mancano password, codice e ogni telefono che lo conosce. «Cancella tutto» avvisa, perché cancella anche la chiave ricordata.
 - «Unisci a questo telefono» abbina i bambini per nome (si può correggere), aggiunge quello che manca e non toglie nulla; la stessa sessione del manico si riconosce anche con orari un po' diversi.
 
