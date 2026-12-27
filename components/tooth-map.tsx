@@ -6,7 +6,6 @@ import { useContentWidth } from "@/hooks/use-content-width";
 
 import { useI18n } from "@/contexts/locale-context";
 import {
-  TOOTH_NAMES,
   fdiNumber,
   isSixYearMolar,
   teethFor,
@@ -14,6 +13,7 @@ import {
   type Tooth,
   type ToothType,
 } from "@/lib/learning/tooth-names";
+import { toothLabel } from "@/lib/tooth-label";
 
 /** Pastel per kind of tooth, on a fixed light "gum" panel so it reads in every theme. */
 export const TOOTH_COLORS: Record<ToothType, string> = {
@@ -99,11 +99,7 @@ export function ToothMap({
         const fdi = fdiNumber(tooth, dentition);
         const star = starSixYear && isSixYearMolar(tooth, dentition);
         const label = [
-          t("toothMap.toothLabel", {
-            name: TOOTH_NAMES[locale][tooth.type],
-            arch: t(tooth.arch === "upper" ? "toothMap.upper" : "toothMap.lower"),
-            side: t(tooth.side === "right" ? "toothMap.right" : "toothMap.left"),
-          }),
+          toothLabel(tooth, locale, t),
           star ? t("toothMap.sixYear") : null,
           showFdi ? t("toothMap.fdi", { number: fdi }) : null,
           mark === "lost" ? t("toothMap.lost") : null,

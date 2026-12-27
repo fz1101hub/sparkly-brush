@@ -15,6 +15,9 @@ Arrivati con la PR #10 e portati su questo ramo (Expo 57) il 25 ottobre 2026; le
 - «I grandi di casa» sono al massimo quattro, della famiglia e non di un bambino (`brushlings.grown-ups.v1`): solo nome e spazzolate, nel backup di famiglia e in «Cancella tutto».
 - «Il quiz di casa» (`brushlings.family-quiz.v1`) e le storie registrate (`brushlings.home-voices.v1`, audio in `documents/storie`) sono della famiglia: entrano nel file di famiglia e in «Cancella tutto».
 - Le storie scritte in casa (`brushlings.family-stories.v1`) sono della famiglia, come il quiz: file di famiglia e «Cancella tutto». Spese, numeri utili, intervallo dei controlli, calendario del ciuccio e compleanno sono del bambino, negli extra; se a un bambino manca un numero, il pronto soccorso usa quello scritto per un fratello.
+- La canzone di casa è del bambino: il titolo sta negli extra (e nel backup), l'audio in `documents/canzoni` solo su quel telefono. Cambiare brano toglie quello di prima; «Cancella tutto» toglie la cartella. Se l'audio manca, suona la canzone dell'app.
+- Le medaglie del coraggio e «Il vostro anno di sorrisi» non salvano dati propri: si ricavano dal libretto, dai conti dei mesi e dalle date dei denti. Si ricorda solo quali medaglie sono già state festeggiate.
+- «Tutti i bambini» legge i dati di ogni profilo senza cambiarlo; se un profilo non si legge, gli altri si vedono lo stesso.
 - `brushlings.backup-health.v1` ricorda solo quando un file di famiglia è uscito e quando è stato provato: è di questo telefono e non entra nel file.
 - L’«Amico ospite» del timer di «Tutti insieme» non ha profilo: a fine timer non si scrive niente su di lui.
 - Lo schermo resta acceso solo durante una sessione.

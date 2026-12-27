@@ -5,7 +5,11 @@
     "NSFaceIDUsageDescription": "Sparkly Brush usa Face ID solo per aprire l’area genitori.",
     "NSMicrophoneUsageDescription": "Sparkly Brush usa il microfono solo quando registri un messaggio o una storia per tuo figlio o tua figlia.",
     "NSCameraUsageDescription": "Sparkly Brush usa la fotocamera frontale solo come specchio durante la spazzolata: non scatta foto e non registra.",
-    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush salva la cartolina nelle tue foto solo quando scegli «Salva immagine»."
+    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush salva la cartolina nelle tue foto solo quando scegli «Salva immagine».",
+    "NSCalendarsUsageDescription": "Sparkly Brush apre il modulo del calendario solo quando aggiungi una visita dal dentista: non legge i tuoi impegni.",
+    "NSCalendarsFullAccessUsageDescription": "Sparkly Brush apre il modulo del calendario solo quando aggiungi una visita dal dentista: non legge i tuoi impegni.",
+    "NSRemindersUsageDescription": "Sparkly Brush non usa i promemoria del telefono.",
+    "NSRemindersFullAccessUsageDescription": "Sparkly Brush non usa i promemoria del telefono."
   },
   "android": {
     "app_name": "Sparkly Brush",

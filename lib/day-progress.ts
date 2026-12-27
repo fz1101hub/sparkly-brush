@@ -29,6 +29,12 @@ export function sameLocalDay(first: number, second: number): boolean {
   return localDateKey(first) === localDateKey(second);
 }
 
+/** The day some days later (or earlier); noon keeps it right when the clocks change. */
+export function addDays(key: string, days: number): string {
+  const date = parseLocalDateKey(key);
+  return localDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12).getTime());
+}
+
 /** Civil-day difference, independent of daylight-saving day length. */
 export function dayDifference(firstKey: string, secondKey: string): number {
   const [firstYear, firstMonth, firstDay] = firstKey.split("-").map(Number);

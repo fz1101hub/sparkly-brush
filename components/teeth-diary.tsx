@@ -12,6 +12,7 @@ import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { localDateKey, parseLocalDateKey } from "@/lib/day-progress";
 import { usualAge } from "@/lib/learning/tooth-ages";
 import { TOOTH_NAMES, teethFor, type Dentition, type Tooth } from "@/lib/learning/tooth-names";
+import { toothLabel } from "@/lib/tooth-label";
 import { withGrownTooth, withLostTooth, withoutGrownTooth, withoutLostTooth } from "@/lib/village";
 
 const TEETH = { primary: teethFor("primary"), permanent: teethFor("permanent") };
@@ -79,11 +80,7 @@ export function TeethDiary() {
       {selected ? (
         <VillageCard>
           <Text testID="teeth-selected" accessibilityRole="header" style={[villageStyles.title, { color: colors.foreground }]}>
-            {t("toothMap.toothLabel", {
-              name: TOOTH_NAMES[locale][selected.type],
-              arch: t(selected.arch === "upper" ? "toothMap.upper" : "toothMap.lower"),
-              side: t(selected.side === "right" ? "toothMap.right" : "toothMap.left"),
-            })}
+            {toothLabel(selected, locale, t)}
           </Text>
           {known ? (
             <Text testID={baby ? "mouse-lost-on" : "teeth-grown-on"} style={[villageStyles.body, { color: colors.foreground }]}>

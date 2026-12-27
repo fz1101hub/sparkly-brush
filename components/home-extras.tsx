@@ -6,30 +6,34 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
 import { HomeMotivation } from "@/components/home-motivation";
 import { useExtras } from "@/contexts/extras-context";
-import { useOptionalFamily } from "@/contexts/family-context-value";
 import { useI18n } from "@/contexts/locale-context";
+import { useChildName } from "@/hooks/use-child-name";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { isBirthday } from "@/lib/birthday";
+import { courageMedals, newMedals } from "@/lib/courage";
 import { localDateKey } from "@/lib/day-progress";
 import { daysToVisit, headDaysLeft } from "@/lib/dental-care";
 import { checkupSoon, nextCheckup, visitToConfirm } from "@/lib/dental-plan";
 import { habitStars } from "@/lib/habit";
 import type { TranslationKey } from "@/lib/i18n";
 import { extraStepOf } from "@/lib/session-tips";
+import { usualYear, yearSeason, yearsToTell } from "@/lib/year-recap";
 
 const DENTIST_SHOWN_DAYS = 14;
+/** The brushings are enough to know that there is a year to look at. */
+const NO_TEETH = { lostTeeth: [], grownTeeth: [] };
 
 /**
  * Under the start button on Today: the surprise extra step of the day (voce 56) and, in the two
  * weeks before it, the countdown to the dentist visit with a link to get ready (voce 32). Also the
- * birthday, the stars of the pacifier calendar, a visit to confirm, a check-up to book and a manual toothbrush three
- * months old.
+ * birthday, the stars of the pacifier calendar, a visit to confirm, a medal for going to the
+ * dentist's, a check-up to book, a manual toothbrush three months old and, at the turn of the year,
+ * the year gone by.
  */
 export function HomeExtras({ ink }: { ink: string }) {
   const { t, formatDate } = useI18n();
   const router = useRouter();
   const { extras } = useExtras();
-  const family = useOptionalFamily();
   const today = useCurrentDayTimestamp();
   const todayKey = localDateKey(today);
   const step = extraStepOf(today);
@@ -38,8 +42,10 @@ export function HomeExtras({ ink }: { ink: string }) {
   const newBrush = extras.manualBrushOn !== null && headDaysLeft(extras.manualBrushOn, today) <= 0;
   const checkup = checkupSoon(nextCheckup(extras, todayKey), todayKey);
   const { habit } = extras;
-  const name = family?.active.name ?? "";
-  const named = name !== "" && name !== t("family.profile.defaultName");
+  const medal = newMedals(courageMedals(extras.dentalRecords, todayKey), extras.courageSeen).length > 0;
+  // «Oggi visita dal dentista! · 16:30»
+  const visitText = visitIn === null ? "" : `${visitIn === 0 ? t("dentist.homeToday") : t("dentist.homeCard", { count: visitIn })}${visitIn <= 1 && extras.dentistVisit?.time ? ` · ${extras.dentistVisit.time}` : ""}`;
+  const name = useChildName();
   const link = (testID: string, icon: ComponentProps<typeof MaterialIcons>["name"], text: string, route: Href) => (
     <Pressable testID={testID} accessibilityRole="button" onPress={() => router.push(route)} style={[styles.row, styles.button]}>
       <MaterialIcons accessible={false} name={icon} size={20} color={ink} />
@@ -48,7 +54,7 @@ export function HomeExtras({ ink }: { ink: string }) {
   );
   return (
     <View style={styles.stack}>
-      {isBirthday(extras.birthday, todayKey) ? link("home-birthday", "cake", named ? t("birthday.home", { name }) : t("birthday.doneShort"), "/(tabs)/birthday") : null}
+      {isBirthday(extras.birthday, todayKey) ? link("home-birthday", "cake", name ? t("birthday.home", { name }) : t("birthday.doneShort"), "/(tabs)/birthday") : null}
       <View testID="home-extra-step" style={styles.row}>
         <MaterialIcons accessible={false} name={done ? "check-circle" : "auto-awesome"} size={20} color={ink} />
         <Text style={[styles.text, { color: ink }]}>
@@ -59,22 +65,24 @@ export function HomeExtras({ ink }: { ink: string }) {
         <Pressable
           testID="home-dentist"
           accessibilityRole="button"
-          accessibilityLabel={`${visitIn === 0 ? t("dentist.homeToday") : t("dentist.homeCard", { count: visitIn })} ${t("dentist.prepare")}`}
+          accessibilityLabel={`${visitText} ${t("dentist.prepare")}`}
           onPress={() => router.push("/(tabs)/dentist-visit")}
           style={[styles.row, styles.button]}
         >
           <MaterialIcons accessible={false} name="event" size={20} color={ink} />
           <Text style={[styles.text, { color: ink, fontWeight: "800" }]}>
-            {visitIn === 0 ? t("dentist.homeToday") : t("dentist.homeCard", { count: visitIn })} · {t("dentist.prepare")}
+            {visitText} · {t("dentist.prepare")}
           </Text>
         </Pressable>
       ) : null}
       {extras.dentistVisit && visitToConfirm(extras.dentistVisit, todayKey)
         ? link("home-visit-confirm", "event", t("checkup.confirm", { date: formatDate(new Date(`${extras.dentistVisit.day}T12:00:00`), { day: "numeric", month: "long" }) }), "/(tabs)/parent")
         : null}
+      {medal ? link("home-courage", "military-tech", t("courage.home"), "/(tabs)/courage") : null}
       {checkup ? link("home-checkup", "event", t("checkup.home"), "/(tabs)/parent") : null}
       {newBrush ? link("home-manual-brush", "brush", t("manualBrush.home"), "/(tabs)/settings?group=brushing") : null}
       {habit && !habit.doneOn ? link("home-habit", "star", t("habit.home", { count: habitStars(habit) }), "/(tabs)/habit") : null}
+      {yearSeason(todayKey) && yearsToTell(extras, NO_TEETH, todayKey).includes(usualYear(todayKey)) ? link("home-year", "celebration", t("year.title"), "/(tabs)/year") : null}
       <HomeMotivation ink={ink} />
     </View>
   );

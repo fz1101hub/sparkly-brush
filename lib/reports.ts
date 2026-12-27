@@ -2,7 +2,7 @@ import { fromByteArray, toByteArray } from "base64-js";
 
 import type { BrushSession } from "@/lib/brush-types";
 import { isEvening, isMorning, localDateKey } from "@/lib/day-progress";
-import type { DentistQuestion, Discomfort } from "@/lib/dental-notes";
+import type { DentistQuestion, Discomfort, MouthPlace } from "@/lib/dental-notes";
 import type { TranslationKey, TranslationParams } from "@/lib/i18n";
 
 /**
@@ -234,6 +234,7 @@ type ReportOptions = {
   records: readonly DentalRecord[];
   /** The diary of the discomforts, oldest first, and the questions still to ask. */
   discomforts?: readonly Discomfort[];
+  placeName?: (place: MouthPlace) => string;
   questions?: readonly DentistQuestion[];
   /** Baby teeth lost and adult teeth come through, oldest first; no day when it is not known. */
   teeth?: { lost: readonly ReportTooth[]; grown: readonly ReportTooth[] };
@@ -244,7 +245,7 @@ type ReportOptions = {
 };
 
 export function dentistReportHtml(report: DentistReport, options: ReportOptions): string {
-  const { childName, clinic, months, records, discomforts = [], questions = [], teeth, t, formatDate, formatMonth } = options;
+  const { childName, clinic, months, records, discomforts = [], placeName = String, questions = [], teeth, t, formatDate, formatMonth } = options;
   const day = (key: string) => formatDate(new Date(`${key}T12:00:00`).getTime());
   const percent = (value: number, total: number) => (total ? `${Math.round((value / total) * 100)}%` : "—");
   const clinicBlock = clinic.name
@@ -264,7 +265,7 @@ export function dentistReportHtml(report: DentistReport, options: ReportOptions)
     const total = daysInMonth(stat.month);
     return `<tr><td>${escapeHtml(formatMonth(stat.month))}</td><td>${stat.mornings} / ${total}</td><td>${stat.evenings} / ${total}</td><td>${stat.sessions}</td></tr>`;
   }).join("");
-  const discomfortRows = discomforts.map((item) => `<tr><td>${escapeHtml(day(item.day))}</td><td>${escapeHtml(t(`discomfort.kind.${item.kind}`))}</td><td>${escapeHtml(item.note)}</td></tr>`).join("");
+  const discomfortRows = discomforts.map((item) => `<tr><td>${escapeHtml(day(item.day))}</td><td>${escapeHtml(t(`discomfort.kind.${item.kind}`))}</td><td>${escapeHtml(item.place === undefined ? "" : placeName(item.place))}</td><td>${escapeHtml(item.note)}</td></tr>`).join("");
   const questionItems = questions.map((question) => `<li>${escapeHtml(question.text)}</li>`).join("");
   const recordRows = records.map((record) => `<tr><td>${escapeHtml(day(record.day))}</td><td>${escapeHtml(t(`booklet.kind.${record.kind}`))}</td><td>${escapeHtml(record.note)}</td></tr>`).join("");
   const teethTable = (title: string, list: readonly ReportTooth[] | undefined) => (list?.length
@@ -314,8 +315,9 @@ export function weeklyBoardHtml(childName: string, creatureEmoji: string, weekSt
 }
 
 export const CERTIFICATES = ["days30", "days100", "days365", "braces"] as const;
-export type CertificateId = (typeof CERTIFICATES)[number];
-export const CERTIFICATE_DAYS: Record<Exclude<CertificateId, "braces">, number> = { days30: 30, days100: 100, days365: 365 };
+/** «courage»: printed from the medals' page. */
+export type CertificateId = (typeof CERTIFICATES)[number] | "courage";
+export const CERTIFICATE_DAYS: Record<Exclude<CertificateId, "braces" | "courage">, number> = { days30: 30, days100: 100, days365: 365 };
 
 /** A certificate with the child's name (voce 67), for 30, 100 or 365 days or the braces taken off. */
 export function certificateHtml(id: CertificateId, childName: string, creatureEmoji: string, date: string, t: Translate): string {

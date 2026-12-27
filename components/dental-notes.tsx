@@ -7,6 +7,7 @@ import { TextInput } from "@/components/app-text-input";
 import { DateField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
+import { WhereItHurts } from "@/components/where-it-hurts";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
@@ -20,10 +21,11 @@ import {
   MAX_QUESTION_LENGTH,
   MAX_QUESTIONS,
   newNoteId,
-  type DiscomfortKind,
+  type DiscomfortKind, type MouthPlace,
 } from "@/lib/dental-notes";
 import { localDateKey } from "@/lib/day-progress";
 import { confirmDestructive } from "@/lib/dialogs";
+import { placeLabel } from "@/lib/tooth-label";
 
 const DANGER = "#B33A55";
 
@@ -102,19 +104,24 @@ export function DiscomfortDiary() {
   const router = useRouter();
   const runAction = useAsyncAction();
   const colors = useColors();
-  const { t, formatDate } = useI18n();
+  const { t, locale, formatDate } = useI18n();
   const { extras, apply } = useExtras();
   const today = localDateKey(useCurrentDayTimestamp());
   const [kind, setKind] = useState<DiscomfortKind>("toothache");
   const [chosenDay, setDay] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [place, setPlace] = useState<MouthPlace | null>(null);
+  // Starts over from «not told» after each note.
+  const [round, setRound] = useState(0);
   const [saving, setSaving] = useState(false);
   const day = chosenDay ?? today;
   const add = () => {
     setSaving(true);
-    runAction(apply((previous) => ({ ...previous, discomforts: [...previous.discomforts, { id: newNoteId(), kind, day, note }] })).then(() => {
+    runAction(apply((previous) => ({ ...previous, discomforts: [...previous.discomforts, { id: newNoteId(), kind, day, note, ...(place === null ? {} : { place }) }] })).then(() => {
       setNote("");
       setDay(null);
+      setPlace(null);
+      setRound((current) => current + 1);
     }).finally(() => setSaving(false)));
   };
   return (
@@ -133,6 +140,7 @@ export function DiscomfortDiary() {
         onChange={setKind}
         options={DISCOMFORT_KINDS.map((value) => ({ value, label: t(`discomfort.kind.${value}`) }))}
       />
+      <WhereItHurts key={round} place={place} onChange={setPlace} />
       <DateField testID="discomfort-day" label={t("discomfort.dayLabel")} value={day} max={today} onChange={setDay} />
       <TextInput
         testID="discomfort-note"
@@ -151,6 +159,7 @@ export function DiscomfortDiary() {
             <Text style={[villageStyles.body, { color: colors.foreground, fontWeight: "800" }]}>
               {t(`discomfort.kind.${item.kind}`)} · {formatDate(new Date(`${item.day}T12:00:00`), { day: "numeric", month: "long", year: "numeric" })}
             </Text>
+            {item.place === undefined ? null : <Text testID="discomfort-place" style={[villageStyles.small, { color: colors.foreground }]}>{placeLabel(item.place, locale, t)}</Text>}
             {item.note ? <Text style={[villageStyles.small, { color: colors.muted }]}>{item.note}</Text> : null}
           </View>
           <RemoveButton

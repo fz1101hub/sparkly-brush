@@ -45,6 +45,11 @@ const ADDITIONAL_ROUTES = [
   { name: "birthday", path: "/birthday", title: "Compleanno" },
   { name: "family-stories", path: "/family-stories", title: "Le storie di casa" },
   { name: "guest", path: "/siblings?guest=1", title: "Amico ospite" },
+  { name: "brushing-guide", path: "/brushing-guide", title: "Come aiutarli a lavarsi i denti" },
+  { name: "treatments", path: "/treatments", title: "Che cosa mi fa la dentista?" },
+  { name: "courage", path: "/courage", title: "Medaglie del coraggio" },
+  { name: "overview", path: "/overview", title: "Tutti i bambini" },
+  { name: "year", path: "/year", title: "Il vostro anno di sorrisi" },
   { name: "new-phone", path: "/new-phone", title: "Passa al telefono nuovo" },
   { name: "not-found", path: "/collegamento-inesistente", title: "Pagina non trovata" },
 ] as const;

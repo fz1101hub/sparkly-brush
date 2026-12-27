@@ -21,6 +21,7 @@ import { getBracesStorage } from "@/lib/braces";
 import { getBrushStorage } from "./brush-storage.native";
 import { getBrushlingStorage } from "@/lib/brushling-storage";
 import { addReadings, deleteHomeVoiceFiles, saveReadings } from "./home-voice-files.native";
+import { deleteOwnSongs } from "./own-song-files.native";
 import { clearLeftoverFiles } from "./leftover-files.native";
 import { getExtrasStorage } from "@/lib/extras";
 import {
@@ -416,6 +417,7 @@ export async function deleteFamilyFiles(): Promise<void> {
   const folder = autoBackupFolder();
   if (folder.exists) folder.delete();
   deleteHomeVoiceFiles();
+  deleteOwnSongs();
   clearLeftoverFiles(true);
 }
 

@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { TextInput } from "@/components/app-text-input";
 import { DesignText as Text } from "@/components/design-text";
+import { StoryBooklet } from "@/components/story-booklet";
 import { ChoiceChips, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
@@ -29,6 +30,7 @@ export function FamilyStoriesEditor() {
   const saved = useFamilyRecord(familyStoriesRecord);
   const voices = useFamilyRecord(homeVoicesRecord);
   const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [bookOf, setBookOf] = useState<string | null>(null);
   if (!saved) return null;
   const { stories } = saved;
   const clean = cleanStory({ ...draft, id: draft.id ?? "new", locale: draft.locale ?? locale });
@@ -123,9 +125,18 @@ export function FamilyStoriesEditor() {
                 onPress={() => router.push(`/(tabs)/home-voices?story=${familyStoryKey(story.id)}&at=${Date.now()}`)}
               />
             ) : null}
+            <VillageButton
+              testID={`family-story-book-${story.id}`}
+              secondary
+              icon="menu-book"
+              label={t(bookOf === story.id ? "storyBook.close" : "storyBook.open")}
+              accessibilityLabel={`${t(bookOf === story.id ? "storyBook.close" : "storyBook.open")}: ${story.title}`}
+              onPress={() => setBookOf(bookOf === story.id ? null : story.id)}
+            />
             <VillageButton secondary icon="edit" label={t("familyQuiz.change")} accessibilityLabel={t("familyQuiz.edit", { text: story.title })} onPress={() => setDraft({ ...story, pages: [...story.pages] })} />
             <VillageButton secondary icon="delete-outline" label={t("homeVoices.remove")} accessibilityLabel={`${t("homeVoices.remove")}: ${story.title}`} onPress={() => remove(story)} />
           </View>
+          {bookOf === story.id ? <StoryBooklet story={story} /> : null}
         </VillageCard>
       )) : <Text testID="family-stories-empty" style={small}>{t("familyStories.empty")}</Text>}
     </>

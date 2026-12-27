@@ -21,7 +21,7 @@ import type { BrushSession } from "@/lib/brush-types";
 import { openQuestions } from "@/lib/dental-notes";
 import { localDateKey } from "@/lib/day-progress";
 import { showMessage } from "@/lib/dialogs";
-import { fdiNumber, teethFor, TOOTH_NAMES, type Dentition } from "@/lib/learning/tooth-names";
+import { fdiNumber, teethFor, type Dentition } from "@/lib/learning/tooth-names";
 import { canSharePostcard, sharePostcard } from "@/lib/postcard-capture";
 import { PRIMARY_PROFILE_ID } from "@/lib/profile-scope";
 import { canSharePdf, printHtml, sharePdf, shareTextFile } from "@/lib/print";
@@ -37,11 +37,11 @@ import {
   parseClinicCode,
   REPORT_PERIODS,
   weeklyBoardHtml,
-  type CertificateId,
   type ClinicHeader,
   type ReportPeriod,
 } from "@/lib/reports";
 import { requestNotifications } from "@/lib/reminder-platform";
+import { placeLabel, toothLabel } from "@/lib/tooth-label";
 import { inWeek, weekStart } from "@/lib/weekly";
 
 
@@ -90,7 +90,7 @@ export function ReportsCenter() {
   const start = weekStart(today);
   const weekDone = real.filter((session) => session.completed && inWeek(session, start)).length;
   const daysBrushed = extras.monthStats.reduce((sum, stat) => sum + stat.days, 0);
-  const certificateReady = (id: CertificateId) => (id === "braces" ? braces.settings.removedAt !== null : daysBrushed >= CERTIFICATE_DAYS[id]);
+  const certificateReady = (id: (typeof CERTIFICATES)[number]) => (id === "braces" ? braces.settings.removedAt !== null : daysBrushed >= CERTIFICATE_DAYS[id]);
   const months = extras.monthStats.slice(-12);
   const input = [styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }];
 
@@ -112,13 +112,7 @@ export function ReportsCenter() {
     .sort((first, second) => (first.day ?? "").localeCompare(second.day ?? ""))
     .flatMap(({ id, day }) => {
       const tooth = teethFor(dentition).find((item) => item.id === id);
-      if (!tooth) return [];
-      const name = t("toothMap.toothLabel", {
-        name: TOOTH_NAMES[locale][tooth.type],
-        arch: t(tooth.arch === "upper" ? "toothMap.upper" : "toothMap.lower"),
-        side: t(tooth.side === "right" ? "toothMap.right" : "toothMap.left"),
-      });
-      return [{ day, label: `${fdiNumber(tooth, dentition)} · ${name}` }];
+      return tooth ? [{ day, label: `${fdiNumber(tooth, dentition)} · ${toothLabel(tooth, locale, t)}` }] : [];
     });
   // The clock of the latest minute: a session saved just now is in the report.
   const report = () => dentistReport(sessions, Math.max(now, real[0]?.startedAt ?? 0), period);
@@ -128,6 +122,7 @@ export function ReportsCenter() {
     months: extras.monthStats,
     records: extras.dentalRecords,
     discomforts: extras.discomforts,
+    placeName: (place) => placeLabel(place, locale, t, true),
     questions: openQuestions(extras.dentistQuestions),
     teeth: { lost: reportTeeth("primary", village.lostTeeth), grown: reportTeeth("permanent", village.grownTeeth) },
     t,

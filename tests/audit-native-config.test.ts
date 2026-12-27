@@ -98,4 +98,16 @@ describe("native permission configuration", () => {
       expect(strings.ios.NSCameraUsageDescription, locale).toBeTruthy();
     }
   });
+
+  it("opens the calendar form without any calendar permission, and tells Apple why it links it", () => {
+    expect(config.android?.blockedPermissions).toEqual(expect.arrayContaining(["android.permission.READ_CALENDAR", "android.permission.WRITE_CALENDAR"]));
+    expect(config.plugins?.flat()).not.toContain("expo-calendar");
+    for (const key of ["NSCalendarsUsageDescription", "NSCalendarsFullAccessUsageDescription", "NSRemindersUsageDescription", "NSRemindersFullAccessUsageDescription"] as const) {
+      expect(config.ios?.infoPlist).toHaveProperty(key, nativeEnglish.ios[key]);
+      for (const locale of SUPPORTED_LOCALES) {
+        const strings = JSON.parse(readFileSync(`locales/native/${locale}.json`, "utf8")) as { ios: Record<string, string> };
+        expect(strings.ios[key], `${locale} ${key}`).toBeTruthy();
+      }
+    }
+  });
 });

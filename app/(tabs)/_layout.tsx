@@ -51,6 +51,11 @@ export default function TabLayout() {
       <Tabs.Screen name="family-stories" options={{ href: null }} />
       <Tabs.Screen name="habit" options={{ href: null }} />
       <Tabs.Screen name="birthday" options={{ href: null }} />
+      <Tabs.Screen name="brushing-guide" options={{ href: null }} />
+      <Tabs.Screen name="treatments" options={{ href: null }} />
+      <Tabs.Screen name="courage" options={{ href: null }} />
+      <Tabs.Screen name="overview" options={{ href: null }} />
+      <Tabs.Screen name="year" options={{ href: null }} />
     </Tabs>
   );
 }

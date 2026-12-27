@@ -3,11 +3,12 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { TextInput } from "@/components/app-text-input";
-import { DateField } from "@/components/date-time-field";
+import { DateField, TimeField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
 import { NextCheckup } from "@/components/next-checkup";
 import { UsefulNumbers } from "@/components/useful-numbers";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
+import { VisitCalendar } from "@/components/visit-calendar";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
@@ -18,6 +19,9 @@ import { DENTIST_NOTICE_DAYS, type DentistNoticeDays } from "@/lib/dental-care";
 import { openQuestions } from "@/lib/dental-notes";
 import { MAX_NOTE_LENGTH } from "@/lib/extras";
 import { requestNotifications } from "@/lib/reminder-platform";
+
+/** Where the clock opens for a visit after school. */
+const USUAL_TIME = "16:30";
 
 /**
  * Family area: the next dentist visit with its reminder (voce 32) and the one after it, the useful
@@ -35,6 +39,7 @@ function ParentCareForm() {
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
   const [day, setDay] = useState(extras.dentistVisit?.day ?? "");
+  const [time, setTime] = useState(extras.dentistVisit?.time ?? "");
   const [notice, setNotice] = useState<DentistNoticeDays>(extras.dentistVisit?.noticeDays ?? 3);
   const [note, setNote] = useState(extras.babysitterNote);
   const waiting = openQuestions(extras.dentistQuestions).length;
@@ -42,15 +47,20 @@ function ParentCareForm() {
   const today = localDateKey(useCurrentDayTimestamp());
   const input = [styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }];
 
+  // The calendar takes the saved visit: not one that is over, nor one the parent is changing.
+  const planned = extras.dentistVisit;
+  const inCalendar = planned !== null && planned.day >= today && planned.day === day && (planned.time ?? "") === time;
+
   const saveVisit = () => {
     // The reminder lifecycle schedules the notification from the saved visit.
-    runAction(apply((previous) => ({ ...previous, dentistVisit: { day, noticeDays: notice } })).then(async () => {
+    runAction(apply((previous) => ({ ...previous, dentistVisit: { day, noticeDays: notice, ...(time ? { time } : {}) } })).then(async () => {
       const allowed = await requestNotifications(t("reminders.channel.normal"));
       setMessage(allowed ? t("dentist.saved") : `${t("dentist.saved")} ${t("reminderSettings.permissionOff")}`);
     }));
   };
   const clearVisit = () => {
     setDay("");
+    setTime("");
     runAction(apply((previous) => ({ ...previous, dentistVisit: null })).then(() => setMessage(null)));
   };
 
@@ -62,11 +72,22 @@ function ParentCareForm() {
         <NextCheckup
           onDay={(proposed) => {
             setDay(proposed);
+            setTime("");
             setMessage(null);
           }}
         />
         <Text style={[styles.label, { color: colors.foreground }]}>{t("dentist.dateLabel")}</Text>
         <DateField testID="dentist-date" label={t("dentist.dateLabel")} value={day} min={today} onChange={setDay} />
+        {time ? (
+          <View style={styles.row}>
+            <TimeField testID="dentist-time" label={t("dentist.timeLabel")} value={time} onChange={setTime} />
+            <View style={styles.action}>
+              <VillageButton testID="dentist-time-remove" secondary label={t("dentist.timeRemove")} onPress={() => setTime("")} />
+            </View>
+          </View>
+        ) : (
+          <VillageButton testID="dentist-time-add" secondary icon="schedule" label={t("dentist.timeAdd")} onPress={() => setTime(USUAL_TIME)} />
+        )}
         <Text style={[styles.label, { color: colors.foreground }]}>{t("dentist.noticeLabel")}</Text>
         <ChoiceChips<DentistNoticeDays>
           label={t("dentist.noticeLabel")}
@@ -90,6 +111,7 @@ function ParentCareForm() {
             {message}
           </Text>
         ) : null}
+        {inCalendar ? <VisitCalendar /> : null}
         <VillageButton
           testID="dentist-questions-open"
           secondary

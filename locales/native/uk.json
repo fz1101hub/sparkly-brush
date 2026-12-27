@@ -5,7 +5,11 @@
     "NSFaceIDUsageDescription": "Sparkly Brush використовує Face ID лише для того, щоб відкрити батьківську зону.",
     "NSMicrophoneUsageDescription": "Sparkly Brush використовує мікрофон лише тоді, коли ти записуєш повідомлення або казку для дитини.",
     "NSCameraUsageDescription": "Sparkly Brush використовує передню камеру лише як дзеркало під час чищення: не робить фото й нічого не записує.",
-    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush зберігає листівку у твоїх фото лише тоді, коли ти вибираєш «Зберегти зображення»."
+    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush зберігає листівку у твоїх фото лише тоді, коли ти вибираєш «Зберегти зображення».",
+    "NSCalendarsUsageDescription": "Sparkly Brush відкриває форму календаря лише тоді, коли ви додаєте візит до стоматолога: ваші події він не читає.",
+    "NSCalendarsFullAccessUsageDescription": "Sparkly Brush відкриває форму календаря лише тоді, коли ви додаєте візит до стоматолога: ваші події він не читає.",
+    "NSRemindersUsageDescription": "Sparkly Brush не використовує нагадування телефона.",
+    "NSRemindersFullAccessUsageDescription": "Sparkly Brush не використовує нагадування телефона."
   },
   "android": {
     "app_name": "Sparkly Brush",

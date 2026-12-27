@@ -119,6 +119,21 @@ Otto proposte, sviluppate tutte su richiesta della famiglia, nelle undici lingue
 
 Il backup di un solo bambino, i rapporti e i file fatti prima di mettere la password restano leggibili da chi li riceve: l'app lo dice.
 
+## Quinta serie di proposte (27 dicembre 2026)
+
+Otto proposte, sviluppate tutte su richiesta della famiglia, nelle undici lingue.
+
+| # | Proposta | Stato |
+|---:|---|---|
+| 1 | «Dove ti fa male?» | ☑ Nel diario dei fastidi il bambino tocca il dente sulla mappa (da latte o definitivi) oppure sceglie lingua, guancia, labbro o palato; si può anche non saperlo dire. Nel rapporto per il dentista il punto compare con il numero FDI. |
+| 2 | Come aiutarlo a lavarsi i denti | ☑ Guida per genitori, nonni e babysitter per tre fasce d’età, con il filo interdentale e che cosa fare se il bambino non vuole. Si apre all’età già scelta, si può ascoltare e si trova anche nella scheda babysitter. **Testi da far approvare a un dentista.** |
+| 3 | «Che cosa mi fa la dentista?» | ☑ Pulizia, sigillatura, radiografia e otturazione raccontate passo per passo, con il segnale per chiedere una pausa e i consigli per i grandi. Dopo ogni giorno dal dentista scritto nel libretto arriva una medaglia del coraggio, con il diploma da stampare. **Testi da far approvare a un dentista.** |
+| 4 | Tutti i bambini in una pagina | ☑ Con almeno due bambini: mattina e sera di oggi, settimana, prossima visita e testina o spazzolino da cambiare, senza cambiare profilo. È dietro il blocco genitori. |
+| 5 | La visita nel calendario | ☑ La visita può avere un’ora. «Metti nel calendario» apre il modulo del telefono già compilato, senza permessi; «Manda all’altro genitore» condivide un file .ics. Spostando la visita nell’app, il calendario va corretto a mano: l’app lo dice. |
+| 6 | Il vostro anno di sorrisi | ☑ Spazzolate, giorni, mese migliore, giorni di fila, denti, visite e figurine dell’anno, senza mai contare quello che manca. Si manda come immagine, in PDF o si stampa; la Home lo propone dal 26 dicembre al 6 gennaio. I conti dei mesi si tengono per tre anni. |
+| 7 | Il libro delle vostre storie | ☑ Una storia scritta in casa diventa un libretto di otto pagine su un solo foglio A4 da piegare e tagliare, con il bambino come autore e spazi per disegnare. In arabo si apre dall’altra parte. |
+| 8 | La vostra canzone | ☑ Un file audio del telefono (fino a 25 MB) accompagna la spazzolata al posto della canzone dell’app, si abbassa sotto le voci e negli ultimi secondi. Solo nell’app sul telefono; i brani di Spotify e simili non si possono usare. Nel backup entra il titolo, non l’audio: sull’altro telefono si sceglie di nuovo. |
+
 ## Durante i due minuti
 
 | # | Funzione | Descrizione | Impegno | Note |

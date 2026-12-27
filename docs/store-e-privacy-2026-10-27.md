@@ -18,6 +18,8 @@ Limiti degli store: titolo App Store 30 caratteri, sottotitolo 30; titolo Play 3
 - Face ID / impronta: solo per aprire l’area genitori; l’app riceve solo «riuscito» o «non riuscito».
 - Microfono: solo quando il genitore registra il messaggio vocale per il bambino (al massimo 20 secondi); l’audio resta negli extra di quel bambino sul telefono e nei backup che il genitore fa. Anche quando un adulto registra una storia (al massimo 40 secondi per pagina): i file restano sul telefono e nel file di famiglia.
 - Telefonate: i pulsanti del pronto soccorso aprono il telefono con il numero già scritto (`tel:`); nessun permesso, la chiamata la fa partire la persona e l’app non sa se è stata fatta.
+- Calendario: l’app apre il modulo del telefono già compilato (nome, giorno, ora, studio e telefono della visita) e non chiede né usa il permesso di leggerlo; lo salva la persona. Il file .ics esce solo con il foglio di condivisione. Le voci di Apple su calendario e promemoria in `Info.plist` ci sono perché la libreria li comprende, non perché l’app li legga. Se il calendario è di Google o di iCloud, l’evento segue le loro regole.
+- Canzone scelta dalla famiglia: il file audio viene copiato nella cartella dell’app su quel telefono, non esce e non entra nei backup dell’app (solo il titolo).
 - Compleanno: solo giorno e mese, senza anno; facoltativo.
 - Amico ospite: non si chiede il nome e non si salva niente.
 - Fotocamera: solo lo «Specchio» durante la spazzolata, se il genitore lo attiva; mostra l’immagine e basta, non scatta foto, non registra e non salva nulla.
@@ -26,7 +28,7 @@ Limiti degli store: titolo App Store 30 caratteri, sottotitolo 30; titolo Play 3
 
 L’app ora cifra il file di famiglia con algoritmi standard (AES-GCM e scrypt). In `app.config.ts` la dichiarazione per Apple è `ITSAppUsesNonExemptEncryption: false`, cioè «solo cifratura esente». È la risposta usata di solito dalle app che proteggono i dati dell’utente con algoritmi standard, ma è una dichiarazione legale: **chi pubblica deve confermarla** con il questionario di App Store Connect. Google Play chiede una dichiarazione simile sulle norme di esportazione.
 
-Il diario dei fastidi è un’informazione di salute scritta dal genitore: resta sul telefono e l’app non fa diagnosi. Il pronto soccorso dei denti dà indicazioni generali di primo soccorso, uguali per tutti, con l’invito a chiamare un professionista: **va approvato da un dentista prima della pubblicazione**. Tutto questo nei questionari degli store (App Privacy, Sicurezza dei dati, app per la salute) va considerato.
+Il diario dei fastidi è un’informazione di salute scritta dal genitore: resta sul telefono e l’app non fa diagnosi. Il pronto soccorso dei denti dà indicazioni generali di primo soccorso, uguali per tutti, con l’invito a chiamare un professionista: **va approvato da un dentista prima della pubblicazione**, come la guida per lavare i denti e «Che cosa mi fa la dentista?». Tutto questo nei questionari degli store (App Privacy, Sicurezza dei dati, app per la salute) va considerato.
 
 ## Italiano
 
@@ -100,5 +102,6 @@ Il diario dei fastidi è un’informazione di salute scritta dal genitore: resta
 6. **Microfono e fotocamera.** Il microfono si usa solo quando un adulto registra un messaggio o una storia per il bambino: la registrazione resta sul telefono (e nei backup che il genitore crea) e si può cancellare in qualsiasi momento. La fotocamera frontale si usa solo come specchio durante la spazzolata, se il genitore lo attiva: l’immagine non viene scattata, registrata né salvata. Entrambi i permessi vengono chiesti solo al primo uso.
 7. **Face ID e impronta.** Servono solo ad aprire l’area genitori; l’app riceve dal sistema solo l’esito della verifica, mai i dati biometrici.
 8. **Telefonate.** I pulsanti «Chiama» del pronto soccorso dei denti aprono il telefono con il numero scritto da te o con quello di emergenza. La chiamata la fai partire tu.
-9. **Bambini.** L’app è pensata per bambini con un adulto: le aree con impostazioni, backup e rapporti possono essere protette con il blocco genitori.
-10. **Contatti.** [indirizzo e-mail del titolare].
+9. **Calendario e canzone.** «Metti nel calendario» apre il calendario del telefono con la visita già scritta: decidi tu se salvarla, e l’app non legge i tuoi eventi. Il brano che scegli per la spazzolata viene copiato nell’app e resta su quel telefono.
+10. **Bambini.** L’app è pensata per bambini con un adulto: le aree con impostazioni, backup e rapporti possono essere protette con il blocco genitori.
+11. **Contatti.** [indirizzo e-mail del titolare].

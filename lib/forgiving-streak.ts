@@ -1,4 +1,4 @@
-import { localDateKey, parseLocalDateKey } from "@/lib/day-progress";
+import { addDays, localDateKey, parseLocalDateKey } from "@/lib/day-progress";
 
 /**
  * «Serie del sorriso», the streak the child sees, which forgives:
@@ -24,11 +24,6 @@ function mondayOf(dayKey: string): string {
   return localDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - fromMonday, 12).getTime());
 }
 
-function nextDay(dayKey: string): string {
-  const date = parseLocalDateKey(dayKey);
-  return localDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 12).getTime());
-}
-
 /**
  * Walks the days from the first one in the window to today. `brushedDays` are local day keys
  * with at least one completed session, `protectedDays` those the parent marked.
@@ -44,7 +39,7 @@ export function forgivingStreak(
   let days = 0;
   let bonusDaysLeft = 0;
   let jokerWeek: string | null = null;
-  for (let day = first; day <= today; day = nextDay(day)) {
+  for (let day = first; day <= today; day = addDays(day, 1)) {
     if (brushedDays.has(day)) {
       days += bonusDaysLeft > 0 ? 2 : 1;
       if (bonusDaysLeft > 0) bonusDaysLeft -= 1;

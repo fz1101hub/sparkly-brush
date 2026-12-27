@@ -20,6 +20,8 @@ const env = {
   iosBundleId: bundleId,
   androidPackage: bundleId,
 };
+const CALENDAR_USAGE = "Sparkly Brush opens the calendar form only when you add a dentist visit: it does not read your events.";
+const REMINDERS_USAGE = "Sparkly Brush does not use your phone’s reminders.";
 const e2eBuild = process.env.EXPO_PUBLIC_E2E === "1";
 
 const config: ExpoConfig = {
@@ -48,6 +50,13 @@ const config: ExpoConfig = {
       RCTAsyncStorageExcludeFromBackup: false,
       // For «Save image» in the share sheet of the postcard; `locales` has the translations.
       NSPhotoLibraryAddUsageDescription: "Sparkly Brush saves the postcard to your photos only when you choose “Save Image”.",
+      // expo-calendar links the calendar and the reminders, so Apple wants a reason for both. The
+      // app only opens the system's form, already filled in, and asks no permission for it. Its
+      // config plugin stays out: on Android it would add the permissions blocked below.
+      NSCalendarsUsageDescription: CALENDAR_USAGE,
+      NSCalendarsFullAccessUsageDescription: CALENDAR_USAGE,
+      NSRemindersUsageDescription: REMINDERS_USAGE,
+      NSRemindersFullAccessUsageDescription: REMINDERS_USAGE,
       // NSBluetoothAlwaysUsageDescription comes from the react-native-ble-plx plugin below and
       // is localized through `locales` (InfoPlist.strings) in the supported languages.
     },
@@ -62,6 +71,9 @@ const config: ExpoConfig = {
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
     blockedPermissions: [
+      // The dentist visit goes through the calendar's own form: nothing to read or write.
+      "android.permission.READ_CALENDAR",
+      "android.permission.WRITE_CALENDAR",
       // react-native-ble-plx retains scoped sdk-23 location declarations for Android 11
       // and below; block unscoped declarations contributed by its Android AAR.
       "android.permission.ACCESS_COARSE_LOCATION",

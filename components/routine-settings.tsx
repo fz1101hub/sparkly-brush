@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Switch, View } from "react-native";
 
 import { DateField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
+import { OwnSongSettings } from "@/components/own-song-settings";
 import { VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
@@ -77,6 +78,7 @@ export function CompanionSettings() {
         />
       )}
       <Row testID="companion-song" label={t("companion.song")} hint={t("companion.songHint")} value={extras.sessionSong} onChange={set("sessionSong")} />
+      <OwnSongSettings />
     </View>
   );
 }

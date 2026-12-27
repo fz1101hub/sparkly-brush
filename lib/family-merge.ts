@@ -130,6 +130,8 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
       .map((question) => (asked.has(question.id) ? { ...question, asked: true } : question)),
     checkupMonths: mine.checkupMonths ?? theirs.checkupMonths,
     dentalExpenses: unionBy(mine.dentalExpenses, theirs.dentalExpenses, (item) => item.id),
+    // The audio stays on its phone: here the title says which song to choose again.
+    ownSong: mine.ownSong ?? theirs.ownSong,
     doctorPhone: mine.doctorPhone || theirs.doctorPhone,
     habit: mergeHabits(mine.habit, theirs.habit),
     birthday: mine.birthday ?? theirs.birthday,
@@ -137,6 +139,7 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
     ageGroup: mine.ageGroup ?? theirs.ageGroup,
     babysitterNote: mine.babysitterNote || theirs.babysitterNote,
     clinic: mergeClinics(mine.clinic, theirs.clinic),
+    courageSeen: union(mine.courageSeen, theirs.courageSeen),
     dentistVisit: mergeVisits(mine.dentistVisit, theirs.dentistVisit, dentalRecords),
     headChangedOn: later(mine.headChangedOn, theirs.headChangedOn),
     manualBrushOn: later(mine.manualBrushOn, theirs.manualBrushOn),

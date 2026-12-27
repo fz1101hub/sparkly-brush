@@ -5,7 +5,11 @@
     "NSFaceIDUsageDescription": "Sparkly Brush folosește Face ID doar pentru a deschide zona părinților.",
     "NSMicrophoneUsageDescription": "Sparkly Brush folosește microfonul doar când înregistrezi un mesaj sau o poveste pentru copil.",
     "NSCameraUsageDescription": "Sparkly Brush folosește camera frontală doar ca oglindă în timpul periajului: nu face fotografii și nu înregistrează nimic.",
-    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush salvează cartea poștală în fotografiile tale doar când alegi „Salvați imaginea”."
+    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush salvează cartea poștală în fotografiile tale doar când alegi „Salvați imaginea”.",
+    "NSCalendarsUsageDescription": "Sparkly Brush deschide formularul calendarului doar când adaugi o vizită la dentist: nu citește programul tău.",
+    "NSCalendarsFullAccessUsageDescription": "Sparkly Brush deschide formularul calendarului doar când adaugi o vizită la dentist: nu citește programul tău.",
+    "NSRemindersUsageDescription": "Sparkly Brush nu folosește mementourile telefonului.",
+    "NSRemindersFullAccessUsageDescription": "Sparkly Brush nu folosește mementourile telefonului."
   },
   "android": {
     "app_name": "Sparkly Brush",

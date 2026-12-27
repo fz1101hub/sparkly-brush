@@ -66,6 +66,13 @@ export function fdiNumber(tooth: Tooth, dentition: Dentition): number {
   return (quarter + (dentition === "primary" ? 4 : 0)) * 10 + tooth.position + 1;
 }
 
+/** The tooth of a FDI number, which also tells a baby tooth (51–85) from an adult one (11–48). */
+export function toothFromFdi(number: number): { tooth: Tooth; dentition: Dentition } | null {
+  const dentition: Dentition = number > 50 ? "primary" : "permanent";
+  const tooth = teethFor(dentition).find((item) => fdiNumber(item, dentition) === number);
+  return tooth ? { tooth, dentition } : null;
+}
+
 /**
  * The first adult molar («dente dei 6 anni»): it comes through behind the last baby tooth without
  * one falling out, so families often take it for a baby tooth.

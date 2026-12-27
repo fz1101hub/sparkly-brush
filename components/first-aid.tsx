@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
+import { NumberedSteps } from "@/components/numbered-steps";
 import { ChoiceChips, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
@@ -68,16 +69,7 @@ export function FirstAid() {
           onChange={choose}
           options={FIRST_AID_CARDS.map(({ id }) => ({ value: id, label: t(`firstAid.card.${id}`) }))}
         />
-        <View testID="first-aid-steps" accessibilityLiveRegion="polite" style={styles.steps}>
-          {steps.map((step, index) => (
-            <View key={step} style={styles.row}>
-              <View style={[styles.number, { backgroundColor: colors.primarySoft }]}>
-                <Text style={[styles.numberText, { color: colors.foreground }]}>{index + 1}</Text>
-              </View>
-              <Text style={[...body, styles.copy]}>{step}</Text>
-            </View>
-          ))}
-        </View>
+        <NumberedSteps testID="first-aid-steps" steps={steps} />
         {card === "permanentOut" || card === "babyOut" ? <Text style={[villageStyles.small, { color: colors.foreground, fontWeight: "700" }]}>{t("firstAid.unsure")}</Text> : null}
         <VillageButton testID="first-aid-listen" secondary icon="volume-up" label={t("quiz.listen")} onPress={() => speak(steps.join(" "), SPEECH_LANGUAGE[locale])} />
       </VillageCard>
@@ -107,7 +99,4 @@ const styles = StyleSheet.create({
   dark: { color: "#3A0D18" },
   row: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   copy: { flex: 1 },
-  steps: { gap: 12 },
-  number: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  numberText: { fontSize: 15, lineHeight: 20, fontWeight: "900" },
 });

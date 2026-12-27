@@ -14,8 +14,12 @@ export async function sharePdf(html: string, _fileName: string, _dialogTitle: st
   await printHtml(html);
 }
 
-/** CSV for a spreadsheet: downloaded by the browser. */
-export async function shareTextFile(text: string, fileName: string, mimeType: string, _dialogTitle: string): Promise<void> {
+/** A sheet that fills an A4 page to its edges. */
+export const printSheet = printHtml;
+export const shareSheet = sharePdf;
+
+/** A table or a calendar event: downloaded by the browser. */
+export async function shareTextFile(text: string, fileName: string, mimeType: string, _dialogTitle: string, _UTI?: string): Promise<void> {
   const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
   const link = document.createElement("a");
   link.href = url;

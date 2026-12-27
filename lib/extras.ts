@@ -5,12 +5,13 @@ import { ZONE_COUNT, type ZoneSeconds } from "@/lib/handle-zones";
 import { normalizeBirthday } from "@/lib/birthday";
 import { BEDTIME_ITEMS, type BedtimeDone, type BedtimeItem } from "@/lib/bedtime";
 import { EPISODES } from "@/lib/learning/serial-story";
-import { AGE_GROUPS, DENTIST_NOTICE_DAYS, type AgeGroup, type DentistNoticeDays } from "@/lib/dental-care";
+import { AGE_GROUPS, DENTIST_NOTICE_DAYS, type AgeGroup, type DentistVisit } from "@/lib/dental-care";
 import { cleanLine, normalizeDiscomforts, normalizeQuestions, type DentistQuestion, type Discomfort } from "@/lib/dental-notes";
 import { CHECKUP_MONTHS, normalizeExpenses, type CheckupMonths, type DentalExpense } from "@/lib/dental-plan";
 import { MAX_PHONE_LENGTH } from "@/lib/first-aid";
 import { normalizeHabit, type Habit } from "@/lib/habit";
 import { GOAL_IDS, GOAL_TARGETS, type GoalId, type GoalProposal, type GoalTarget } from "@/lib/milestones";
+import { normalizeOwnSong, type OwnSong } from "@/lib/own-song";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
 import { normalizeVoiceMessage, type VoiceMessage } from "@/lib/voice-message";
 import { normalizeHiddenFeatures, type HideableFeature } from "@/lib/visible-features";
@@ -40,6 +41,7 @@ export const MAX_NAME_LENGTH = 16;
 export const MAX_NOTE_LENGTH = 400;
 const MAX_PROTECTED_DAYS = 120;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export type Extras = {
   version: 1;
@@ -51,7 +53,9 @@ export type Extras = {
   /** The parent's note in the babysitter guide (voce 34). */
   babysitterNote: string;
   /** Next dentist visit (voce 32) and how many days before it the reminder arrives. */
-  dentistVisit: { day: string; noticeDays: DentistNoticeDays } | null;
+  dentistVisit: DentistVisit | null;
+  /** Days of the visits whose courage medal the child already saw. */
+  courageSeen: string[];
   /** Days the surprise extra step was done (voce 56). */
   extraStepDays: string[];
   /** «Spazzoliamo insieme» (voce 27): the parent's timer next to the child's. */
@@ -99,6 +103,8 @@ export type Extras = {
   creatureVoice: boolean;
   serialStory: boolean;
   sessionSong: boolean;
+  /** The family's own song for this child; the audio is a file on this phone only. */
+  ownSong: OwnSong | null;
   serialHeard: number[];
   /** Bedtime missions turned on by the parent and those done tonight (voce 28). */
   bedtimeItems: BedtimeItem[];
@@ -137,6 +143,7 @@ export const DEFAULT_EXTRAS: Extras = {
   ageGroup: null,
   babysitterNote: "",
   dentistVisit: null,
+  courageSeen: [],
   extraStepDays: [],
   brushTogether: false,
   headChangedOn: null,
@@ -163,6 +170,7 @@ export const DEFAULT_EXTRAS: Extras = {
   creatureVoice: false,
   serialStory: false,
   sessionSong: false,
+  ownSong: null,
   serialHeard: [],
   bedtimeItems: [],
   bedtimeDone: null,
@@ -233,8 +241,13 @@ export function normalizeExtras(raw: unknown): Extras {
       && typeof value.dentistVisit.day === "string"
       && DAY_KEY.test(value.dentistVisit.day)
       && DENTIST_NOTICE_DAYS.includes(value.dentistVisit.noticeDays)
-        ? { day: value.dentistVisit.day, noticeDays: value.dentistVisit.noticeDays }
+        ? {
+          day: value.dentistVisit.day,
+          noticeDays: value.dentistVisit.noticeDays,
+          ...(typeof value.dentistVisit.time === "string" && TIME.test(value.dentistVisit.time) ? { time: value.dentistVisit.time } : {}),
+        }
         : null,
+    courageSeen: dayKeys(value.courageSeen),
     extraStepDays: Array.isArray(value.extraStepDays)
       ? [...new Set(value.extraStepDays.filter((day): day is string => typeof day === "string" && DAY_KEY.test(day)))].sort().slice(-60)
       : [],
@@ -279,6 +292,7 @@ export function normalizeExtras(raw: unknown): Extras {
     creatureVoice: value.creatureVoice === true,
     serialStory: value.serialStory === true,
     sessionSong: value.sessionSong === true,
+    ownSong: normalizeOwnSong(value.ownSong),
     serialHeard: Array.isArray(value.serialHeard)
       ? [...new Set(value.serialHeard.filter((index): index is number => Number.isInteger(index) && index >= 0 && index < EPISODES.length))].sort((a, b) => a - b)
       : [],

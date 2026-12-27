@@ -5,7 +5,11 @@
     "NSFaceIDUsageDescription": "يستخدم Sparkly Brush ميزة Face ID لفتح منطقة الوالدين فقط.",
     "NSMicrophoneUsageDescription": "يستخدم Sparkly Brush الميكروفون فقط عندما تسجّل رسالة أو قصة لطفلك.",
     "NSCameraUsageDescription": "يستخدم Sparkly Brush الكاميرا الأمامية كمرآة فقط أثناء التفريش: لا يلتقط صورًا ولا يسجّل شيئًا.",
-    "NSPhotoLibraryAddUsageDescription": "يحفظ Sparkly Brush البطاقة البريدية في صورك فقط عندما تختار «حفظ الصورة»."
+    "NSPhotoLibraryAddUsageDescription": "يحفظ Sparkly Brush البطاقة البريدية في صورك فقط عندما تختار «حفظ الصورة».",
+    "NSCalendarsUsageDescription": "يفتح Sparkly Brush نموذج التقويم فقط عند إضافة زيارة لطبيب الأسنان: لا يقرأ مواعيدك.",
+    "NSCalendarsFullAccessUsageDescription": "يفتح Sparkly Brush نموذج التقويم فقط عند إضافة زيارة لطبيب الأسنان: لا يقرأ مواعيدك.",
+    "NSRemindersUsageDescription": "لا يستخدم Sparkly Brush تذكيرات الهاتف.",
+    "NSRemindersFullAccessUsageDescription": "لا يستخدم Sparkly Brush تذكيرات الهاتف."
   },
   "android": {
     "app_name": "Sparkly Brush",

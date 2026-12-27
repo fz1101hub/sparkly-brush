@@ -56,6 +56,7 @@ export function BabysitterGuide() {
           </Text>
         </View>
       ) : null}
+      <VillageButton testID="babysitter-brush-guide" secondary icon="escalator-warning" label={t("brushGuide.title")} onPress={() => router.push("/(tabs)/brushing-guide")} />
       <VillageButton testID="babysitter-first-aid" secondary icon="medical-services" label={t("firstAid.title")} onPress={() => router.push("/(tabs)/first-aid")} />
     </View>
   );

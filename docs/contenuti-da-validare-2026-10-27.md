@@ -28,6 +28,10 @@ plurali, alfabeto e nomi dei pulsanti; **da validare tutti**.
 su controlli e spese, in undici lingue: sezione 13. **Il pronto soccorso va approvato da un dentista prima di pubblicare
 l’app**: qui un errore può fare danno.
 
+**27 dicembre 2026, quinta serie:** aggiunti la guida per lavare i denti ai bambini, «Che cosa mi fa la dentista?», i
+punti della bocca del diario dei fastidi e i testi su medaglie, anno, libretto e canzone, in undici lingue: sezione 14.
+**Guida e cure vanno approvate da un dentista prima di pubblicare l’app.**
+
 Legenda della revisione: ☐ da rivedere · ☑ approvato · ✎ da correggere (annotare accanto).
 
 ## 1. Quiz del sorriso
@@ -1187,3 +1191,151 @@ L’intervallo dei controlli lo dà il dentista: l’app non ne consiglia uno.
 | Română | «medic de gardă»; «sigilări» |
 | Українська | «черговий лікар»; «відділення невідкладної допомоги» |
 | العربية | «المصاصة» per il ciuccio (in alcuni Paesi «اللهاية»); «سن» al maschile nel pronto soccorso |
+
+## 14. Quinta serie di funzioni (27 dicembre 2026)
+
+### Come aiutarli a lavarsi i denti (dentista pediatrico, obbligatorio prima della pubblicazione)
+
+Fonti lette: NHS su [denti dei bambini](https://www.nhs.uk/live-well/healthy-teeth-and-gums/taking-care-of-childrens-teeth/)
+(età, quantità, ppm di fluoro, due minuti, specchio, guidare la mano, sputare senza risciacquare),
+[denti dei più piccoli](https://www.nhs.uk/best-start-in-life/how-to-take-care-of-your-baby-or-toddlers-teeth/)
+e [posizione in braccio](https://www.nhs.uk/baby/babys-development/teething/looking-after-your-babys-teeth);
+[Leeds Community Healthcare](https://leedscommunityhealthcare.nhs.uk/our-services-a-z/0-to-19-public-health-integrated-nursing-service-0-to-19-phins/oral-health/oral-health-for-children-3-to-11-years/)
+(stare dietro, reggere il mento). Per il filo: AAPD, [Healthy Smiles](https://www.aapd.org/assets/1/7/HealthySmilesGuidebook.pdf)
+e [Fast Facts](https://www.aapd.org/assets/1/7/fastfacts.pdf); [Iowa HHS](https://hhs.iowa.gov/media/10562/download).
+
+**Da guardare per prime:** le dosi e i ppm sono quelli britannici, in Italia e negli altri Paesi il dentista può darne di
+diversi; «di solito ci si riesce senza aiuto solo verso gli 8–10 anni» (`brushGuide.floss.2`) mette insieme fonti che
+dicono età un po’ diverse; «Se una volta va male, fai quello che riesci» (`brushGuide.refusal.3`) è una scelta
+dell’app, senza una fonte diretta.
+
+- ☐ `brushGuide.text`: Per genitori, nonni e babysitter: chi tiene lo spazzolino, quanto dentifricio e come mettersi, età per età.
+
+**Meno di 3 anni**
+
+- ☐ `brushGuide.under3.1`: Si comincia con il primo dentino, verso i 6 mesi. A questa età i denti li lavi tu.
+- ☐ `brushGuide.under3.2`: Dentifricio con il fluoro, almeno 1000 ppm: basta uno strato sottile, come un chicco di riso.
+- ☐ `brushGuide.under3.3`: Tienilo in braccio, con la testa appoggiata al tuo petto: così vedi bene tutti i denti.
+- ☐ `brushGuide.under3.4`: Due volte al giorno: la sera prima di dormire e un’altra volta. All’inizio va bene anche poco: conta farlo sempre.
+
+**Da 3 a 6 anni**
+
+- ☐ `brushGuide.3to6.1`: Due volte al giorno per circa due minuti: la sera prima di dormire e un’altra volta.
+- ☐ `brushGuide.3to6.2`: Dentifricio con il fluoro, almeno 1000 ppm: una quantità grande come un pisello.
+- ☐ `brushGuide.3to6.3`: Mettiti dietro, in piedi o a sedere, e reggi piano il mento. Uno specchio aiuta a vedere dove passa lo spazzolino.
+- ☐ `brushGuide.3to6.4`: Lascia che provi, guida la sua mano, poi ripassa tu tutti i denti.
+- ☐ `brushGuide.3to6.5`: Alla fine si sputa e non si risciacqua: così il fluoro resta sui denti.
+
+**Più di 6 anni**
+
+- ☐ `brushGuide.over6.1`: Fino ad almeno 7 anni aiuta ancora tu: guarda, correggi e ripassa dove serve.
+- ☐ `brushGuide.over6.2`: Dopo può fare da sé, ma resta nei paraggi: controlla che duri due minuti e che arrivi fino in fondo.
+- ☐ `brushGuide.over6.3`: Dentifricio con il fluoro, da 1350 a 1500 ppm: una quantità grande come un pisello.
+- ☐ `brushGuide.over6.4`: Verso i 6 anni spuntano in fondo i primi molari definitivi, dietro ai denti da latte: sono facili da saltare.
+- ☐ `brushGuide.over6.5`: La sera i denti si lavano per ultimi. Poi si sputa e non si risciacqua.
+
+**Il filo e chi non ne vuole sapere**
+
+- ☐ `brushGuide.floss.1`: Serve quando due denti si toccano: lì lo spazzolino non arriva.
+- ☐ `brushGuide.floss.2`: Passalo tu una volta al giorno: di solito ci si riesce senza aiuto solo verso gli 8–10 anni.
+- ☐ `brushGuide.floss.3`: Fallo scorrere piano avanti e indietro, senza farlo scattare sulla gengiva. Il dentista o l’igienista può mostrarti come si fa.
+- ☐ `brushGuide.refusal.1`: Fanne un gioco: una canzone, una storia o il timer di due minuti.
+- ☐ `brushGuide.refusal.2`: Lavatevi i denti insieme: vedere te aiuta più di tante parole.
+- ☐ `brushGuide.refusal.3`: Se una volta va male, fai quello che riesci e riprova la volta dopo. Se succede spesso, parlane con il dentista.
+- ☐ `brushGuide.note`: Sono indicazioni generali: il vostro dentista può darne di diverse per il tuo bambino.
+
+### «Che cosa mi fa la dentista?» (dentista pediatrico, obbligatorio prima della pubblicazione)
+
+Fonti lette: [KidsHealth](https://kidshealth.org/RadyChildrens/en/kids/go-dentist.html) per la pulizia;
+[Children’s Wisconsin](https://childrenswi.org/teaching-sheet/dental/dental-sealants) per la sigillatura;
+King’s College Hospital per la radiografia ([1](https://www.kch.nhs.uk/wp-content/uploads/2023/01/3165_Dental-Radiology-Paediatric-Patient-Leaflet-v3_FINAL.pdf),
+[2](https://www.kch.nhs.uk/wp-content/uploads/2023/01/pl-1050.1-dental-radiology-child-patients.pdf));
+[Cork University Dental School](https://www.ucc.ie/en/media/academic/dentalschool/newwebsite202026/patientinformationleafletsnewwebsite20/paediatricdentistry/DentalFillingsinChildrensTeeth.pdf)
+per l’otturazione e [Health New Zealand](https://healthed.govt.nz/cdn/shop/files/Local_Anaesthetic.pdf) per l’anestesia;
+[AAPD, linee guida sul comportamento](https://www.aapd.org/globalassets/media/policies_guidelines/bp_behavguide.pdf)
+per il segnale della mano alzata, il «prima racconta, poi mostra» e il ricordo positivo dopo la visita (la medaglia).
+
+**Da guardare per prime:** ogni studio lavora a modo suo (l’app lo dice ai grandi); la parola «pizzico» per l’iniezione:
+c’è chi preferisce non nominarla.
+
+- ☐ `treatment.text`: Scegli che cosa farete e scopri prima come va.
+
+**Pulizia**
+
+- ☐ `treatment.cleaning.1`: La dentista guarda i tuoi denti a uno a uno, con uno specchietto e una luce forte.
+- ☐ `treatment.cleaning.2`: Li lucida con uno spazzolino che gira e una pasta un po’ ruvida, come sabbia. Fa rumore e può fare il solletico.
+- ☐ `treatment.cleaning.3`: Uno spruzzo d’acqua sciacqua tutto e un tubicino la aspira.
+
+**Sigillatura**
+
+- ☐ `treatment.sealant.1`: Sui denti in fondo ci sono dei solchi. La sigillatura li chiude, così lo sporco non ci entra.
+- ☐ `treatment.sealant.2`: Il dente viene pulito e asciugato. Per qualche secondo ci sta sopra un gel, poi si sciacqua.
+- ☐ `treatment.sealant.3`: La dentista ci stende sopra una vernice e la fa indurire con una luce speciale.
+- ☐ `treatment.sealant.4`: Dura poco e di solito non fa male. Dopo puoi mangiare e bere.
+
+**Radiografia**
+
+- ☐ `treatment.xray.1`: È una fotografia speciale: fa vedere dentro i denti, dove gli occhi non arrivano.
+- ☐ `treatment.xray.2`: Tieni in bocca una piccola lastra e non ti muovi, come una statua. La lastra può dare un po’ fastidio, ma ci sta poco.
+- ☐ `treatment.xray.3`: Si sente un bip e la foto è fatta.
+- ☐ `treatment.xrayParents`: Una radiografia ai denti usa pochissima radiazione, quanto quella naturale di pochi giorni. Si fa quando il beneficio supera il rischio: chiedi pure perché serve.
+
+**Otturazione**
+
+- ☐ `treatment.filling.1`: In un dente c’è un buchino. La dentista toglie la parte rovinata e lo chiude.
+- ☐ `treatment.filling.2`: Prima può addormentare il dente: mette un gel, poi senti un pizzico, e dopo un po’ la bocca formicola.
+- ☐ `treatment.filling.3`: Un attrezzo che gira pulisce il buchino. Fa rumore, vibra e spruzza acqua.
+- ☐ `treatment.filling.4`: Poi la dentista riempie il buchino, spesso con una pasta del colore del dente che diventa dura.
+- ☐ `treatment.filling.5`: La bocca può restare addormentata per qualche ora. Intanto non morderti le labbra, le guance o la lingua.
+
+**Per tutte**
+
+- ☐ `treatment.pause`: Vuoi una pausa? Alza la mano. Mettetevi d’accordo prima con la dentista.
+- ☐ `treatment.parents`: Racconta quello che succede con parole semplici e vere. Non promettere che non si sentirà niente: ricorda che si può alzare la mano e che tu resti vicino. Ogni studio fa a modo suo: chiedi prima che cosa è previsto.
+
+### Dove ti fa male, medaglie, anno, libretto, canzone
+
+I denti si toccano sulla mappa e nel rapporto per il dentista compaiono con il numero FDI. La mappa è vista da davanti: la
+destra del bambino è a sinistra dello schermo, come nelle tabelle dei dentisti.
+
+- ☐ `where.title`: Dove ti fa male?
+- ☐ `where.none`: Non lo so dire
+- ☐ `where.hint`: Fai toccare al bambino il dente che fa male, o quello più vicino. La bocca è vista da davanti: la sua destra è a sinistra dello schermo.
+- ☐ `where.soft.tongue`: Lingua
+- ☐ `where.soft.cheek`: Guancia
+- ☐ `where.soft.lip`: Labbro
+- ☐ `where.soft.palate`: Palato
+- ☐ `courage.why`: Per andare dal dentista ci vuole coraggio, e tu ce l’hai.
+- ☐ `courage.tell`: Che cosa ti è riuscito meglio? Raccontalo a chi vuoi tu.
+- ☐ `courage.empty`: La prima medaglia arriva dopo la prossima visita, quando un grande la scrive nel libretto dentale.
+- ☐ `courage.home`: C’è una medaglia del coraggio per te!
+- ☐ `certificate.courage`: Coraggio dal dentista
+- ☐ `year.run`: {count} {count|giorno|giorni} di fila senza saltarne uno
+- ☐ `year.perfect`: {count} {count|mese perfetto|mesi perfetti}: mattina e sera ogni giorno
+- ☐ `year.visits`: {count} {count|visita|visite} dal dentista, con coraggio
+- ☐ `year.thanks`: Bravissimi: ogni spazzolata conta!
+- ☐ `year.note`: Si vede solo quello che è stato fatto. L’app tiene i conti dei mesi per tre anni.
+- ☐ `storyBook.step.1`: Stampa su un foglio A4, da un solo lato. Se puoi scegliere, prendi «dimensioni reali».
+- ☐ `storyBook.step.2`: Piega il foglio lungo tutte le righe sottili e riaprilo: restano otto riquadri.
+- ☐ `storyBook.step.3`: Piega a metà, lato corto contro lato corto, e taglia dalla piega lungo il tratteggio. Le forbici le usa un grande.
+- ☐ `storyBook.step.4`: Riapri, piega per il lungo con la stampa in fuori e avvicina i due lati corti: al centro il taglio si apre.
+- ☐ `storyBook.step.5`: Gira le pagine una sull’altra, con la copertina davanti. Negli spazi vuoti si disegna.
+- ☐ `ownSong.text`: Scegli un brano salvato sul telefono: accompagna la spazzolata e si abbassa piano negli ultimi secondi.
+- ☐ `ownSong.missing`: L’audio non è su questo telefono: scegli di nuovo il brano. Intanto suona la canzone dell’app.
+- ☐ `ownSong.note`: Serve un file audio, per esempio un MP3: i brani di Spotify, Apple Music e simili non si possono usare. Il file resta su questo telefono e non entra nel backup.
+- ☐ `visitCalendar.text`: Nel calendario vanno il nome, il giorno, l’ora, lo studio e il suo telefono. Se poi cambi la visita qui, correggi anche il calendario.
+- ☐ `visitCalendar.event`: Dentista: {name}
+- ☐ `visitCalendar.eventAlone`: Visita dal dentista
+
+### Dubbi di traduzione già noti
+
+| Lingua | Da controllare |
+| --- | --- |
+| Tutte | «Pizzico» per l’iniezione dell’anestesia; «addormentare il dente» |
+| Français | «Scellement» per la sigillatura (si dice anche «sealant»); «Radio» per la radiografia |
+| Español | «Sellado» (anche «sellador»); «empaste» in Spagna, «relleno» o «calza» in America |
+| Nederlands | «Sealen» |
+| Polski | «Lakowanie» |
+| Română | «Sigilare»; «furnică» per il formicolio |
+| Українська | «Герметизація»; «хоробрість» per il coraggio |
+| العربية | «سد الشقوق» per la sigillatura; istruzioni per piegare il libretto, che in arabo si apre dall’altra parte |

@@ -1,4 +1,5 @@
 import { isCalendarDay } from "@/lib/day-progress";
+import { toothFromFdi } from "@/lib/learning/tooth-names";
 
 /**
  * What the parent notes between two visits: the discomforts with their day and the questions to
@@ -6,7 +7,12 @@ import { isCalendarDay } from "@/lib/day-progress";
  */
 export const DISCOMFORT_KINDS = ["toothache", "ulcer", "gums", "sensitive", "knock", "other"] as const;
 export type DiscomfortKind = (typeof DISCOMFORT_KINDS)[number];
-export type Discomfort = { id: string; kind: DiscomfortKind; day: string; note: string };
+/** Where it hurts: the FDI number of a tooth, which also tells baby and adult teeth, or a soft part. */
+export const SOFT_PLACES = ["tongue", "cheek", "lip", "palate"] as const;
+export type SoftPlace = (typeof SOFT_PLACES)[number];
+export type MouthPlace = number | SoftPlace;
+/** `place`: only when the child showed it. */
+export type Discomfort = { id: string; kind: DiscomfortKind; day: string; note: string; place?: MouthPlace };
 
 export type DentistQuestion = { id: string; text: string; asked: boolean };
 
@@ -27,6 +33,9 @@ export function cleanLine(value: unknown, max: number): string {
   return typeof value === "string" ? value.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, max) : "";
 }
 
+const isPlace = (value: unknown): value is MouthPlace =>
+  (typeof value === "number" ? toothFromFdi(value) !== null : SOFT_PLACES.includes(value as SoftPlace));
+
 function byId<T extends { id: string }>(items: readonly T[]): T[] {
   return [...new Map(items.map((item) => [item.id, item])).values()];
 }
@@ -35,7 +44,7 @@ export function normalizeDiscomforts(value: unknown): Discomfort[] {
   if (!Array.isArray(value)) return [];
   const items = (value as (Partial<Discomfort> | null)[]).flatMap((item) => (
     item && isId(item.id) && DISCOMFORT_KINDS.includes(item.kind as DiscomfortKind) && typeof item.day === "string" && isCalendarDay(item.day)
-      ? [{ id: item.id, kind: item.kind as DiscomfortKind, day: item.day, note: cleanLine(item.note, MAX_DISCOMFORT_NOTE) }]
+      ? [{ id: item.id, kind: item.kind as DiscomfortKind, day: item.day, note: cleanLine(item.note, MAX_DISCOMFORT_NOTE), ...(isPlace(item.place) ? { place: item.place } : {}) }]
       : []
   ));
   // Oldest first; at the limit the oldest go.
