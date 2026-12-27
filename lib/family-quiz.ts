@@ -47,11 +47,12 @@ export function normalizeFamilyQuiz(raw: unknown): FamilyQuiz {
 
 export const familyQuizRecord = createFamilyRecord("brushlings.family-quiz.v1", normalizeFamilyQuiz);
 
+export const newQuestions = (mine: FamilyQuiz, theirs: FamilyQuiz): FamilyQuestion[] =>
+  theirs.questions.filter((question) => !mine.questions.some((item) => item.id === question.id || same(item.question, question.question)));
+
 /** From a family file: the questions missing here are added; the ones here stay as they are. */
-export function joinFamilyQuiz(mine: FamilyQuiz, theirs: FamilyQuiz): FamilyQuiz {
-  const known = (question: FamilyQuestion) => mine.questions.some((item) => item.id === question.id || same(item.question, question.question));
-  return normalizeFamilyQuiz({ questions: [...mine.questions, ...theirs.questions.filter((question) => !known(question))] });
-}
+export const joinFamilyQuiz = (mine: FamilyQuiz, theirs: FamilyQuiz): FamilyQuiz =>
+  normalizeFamilyQuiz({ questions: [...mine.questions, ...newQuestions(mine, theirs)] });
 
 export const pickFamilyRound = (questions: readonly FamilyQuestion[], random: () => number = Math.random) => shuffle(questions, random).slice(0, QUIZ_ROUND_SIZE);
 

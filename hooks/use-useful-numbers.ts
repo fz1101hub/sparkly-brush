@@ -4,11 +4,11 @@ import { useCallback, useState } from "react";
 import { useExtras } from "@/contexts/extras-context";
 import { useOptionalFamily } from "@/contexts/family-context-value";
 import { getExtrasStorage } from "@/lib/extras";
-import { phoneLink } from "@/lib/first-aid";
+import { phoneNumber } from "@/lib/first-aid";
 
 export type UsefulNumbers = { dentist: string; doctor: string };
 const NONE: UsefulNumbers = { dentist: "", doctor: "" };
-const usable = (number: string) => (phoneLink(number) ? number : "");
+const usable = (text: string) => phoneNumber(text)?.shown ?? "";
 
 /**
  * The numbers to call. Each child has their own dentist, but a number written only for a brother or

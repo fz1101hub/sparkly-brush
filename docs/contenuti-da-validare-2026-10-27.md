@@ -1145,7 +1145,7 @@ non rimetterlo: tienilo nel latte» (`firstAid.unsure`). Sono le prime da guarda
 - ☐ `firstAid.unsure`: Non sai se è da latte? I denti davanti di solito cambiano dai 6 anni. Nel dubbio non rimetterlo: tienilo nel latte e vai subito dal dentista.
 - ☐ `firstAid.note`: Sono indicazioni di primo soccorso: non sostituiscono il dentista e il medico.
 
-Il pulsante di emergenza mostra 112 nei Paesi dell’Unione europea, Regno Unito, Svizzera, Norvegia, Islanda e
+Il pulsante di emergenza segue il fuso orario del telefono: mostra 112 nei Paesi dell’Unione europea, Regno Unito, Svizzera, Norvegia, Islanda e
 Liechtenstein, 911 negli Stati Uniti e in Canada; altrove c’è solo la frase, senza numero.
 
 ### Addio al ciuccio o al pollice (dentista o pediatra)

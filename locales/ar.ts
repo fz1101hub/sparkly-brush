@@ -2594,4 +2594,9 @@ export const ar = {
   "find.words.birthday": "حفلة، كعكة، تاريخ الميلاد، عمر، شموع",
   "find.words.familyStories": "تأليف، كتابة، حكاية، مكتبة، بطل",
   "find.words.guest": "صديق، صديقة، ضيف، ابن العم، مبيت، زيارة، مؤقت",
+  "numbers.invalid": "ليس واضحًا أي رقم يجب الاتصال به: اكتب رقمًا واحدًا فقط، مثلًا 0123456789.",
+  "familyBackup.room": "يوجد هنا مكان لـ {room} فقط من أصل {count}. للاحتفاظ بالكل، احذف أولًا شيئًا من هذا الهاتف.",
+  "backupCheck.ask": "هل وضعت الملف خارج هذا الهاتف، مثلًا في السحابة أو في البريد؟",
+  "backupCheck.askYes": "نعم، إنه في مكان آمن",
+  "backupCheck.askNo": "ليس بعد",
 } as const satisfies TranslationCatalog;

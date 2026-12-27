@@ -42,14 +42,19 @@ export const checkupSoon = (due: string | null, today: string): boolean =>
 export type DentalExpense = { id: string; day: string; cents: number; currency: string; note: string };
 export const MAX_EXPENSES = 200;
 export const MAX_EXPENSE_NOTE = 80;
-export const MAX_EXPENSE_CENTS = 9_999_999;
+/** High enough for the currencies where a visit costs millions; 200 of these still add up exactly. */
+export const MAX_EXPENSE_CENTS = 99_999_999_999;
+/** Their amounts have three decimals: «12.500» is twelve and a half, not twelve thousand. */
+const THREE_DECIMALS = new Set(["BHD", "JOD", "KWD", "LYD", "OMR", "TND"]);
 
-/** «45», «45,50», «1.234,50», «1,234.50»; null when it is not an amount. */
-export function parseAmount(text: string): number | null {
+/** «45», «45,50», «1.234,50», «1,234.50»; null when it is not an amount. A third decimal is rounded. */
+export function parseAmount(text: string, currency: string): number | null {
   const clean = latinDigits(text).replace(/\u066b/g, ",").replace(/[\s\u066c'’]/g, "").replace(/^[\p{Sc}\p{L}]{1,4}|[\p{Sc}\p{L}]{1,4}$/gu, "");
-  const match = /^(\d{1,3}(?:([.,])\d{3}(?:\2\d{3})*)?|\d+)(?:([.,])(\d{1,2}))?$/.exec(clean);
-  if (!match || (match[2] && match[2] === match[3])) return null;
-  const cents = Number(match[1].replace(/[.,]/g, "")) * 100 + Number((match[4] ?? "").padEnd(2, "0"));
+  const three = THREE_DECIMALS.has(currency);
+  const match = (three ? /^(\d+)()([.,])(\d{3})$/.exec(clean) : null)
+    ?? /^(\d{1,3}(?:([.,])\d{3}(?:\2\d{3})*)?|\d+)(?:([.,])(\d{1,3}))?$/.exec(clean);
+  if (!match || (match[2] && match[2] === match[3]) || (match[4]?.length === 3 && !three)) return null;
+  const cents = Number(match[1].replace(/[.,]/g, "")) * 100 + Math.round(Number((match[4] ?? "").padEnd(3, "0")) / 10);
   return cents > 0 && cents <= MAX_EXPENSE_CENTS ? cents : null;
 }
 

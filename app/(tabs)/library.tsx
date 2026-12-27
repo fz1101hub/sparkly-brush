@@ -35,7 +35,9 @@ export default function LibraryScreen() {
   const stories = useLibraryStories();
   const [openKey, setOpenKey] = useState<string | null>(null);
   const story = stories.find((item) => item.key === openKey);
-  const [page, setPage] = useState(0);
+  const [turned, setPage] = useState(0);
+  // A story shortened while it is open here stops at its last page.
+  const page = Math.min(turned, (story?.pages.length ?? 1) - 1);
   const voices = useFamilyRecord(homeVoicesRecord);
   /** Who reads: a reading of the family, or null for the phone's voice. */
   const [readerId, setReaderId] = useState<string | null>(null);
@@ -62,7 +64,7 @@ export default function LibraryScreen() {
       if (recorded) runAction(playVoiceFile(homeVoiceUri(recorded)));
       else speak(story.pages[page], story.language);
     };
-    const last = page >= story.pages.length - 1;
+    const last = page === story.pages.length - 1;
     const hero = BRUSHLINGS.find((creature) => creature.id === story.hero);
     return (
       <VillageScreen testID="library-screen" eyebrow={t("village.library.title")} title={story.title}>

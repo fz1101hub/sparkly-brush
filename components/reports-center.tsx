@@ -267,7 +267,7 @@ export function ReportsCenter() {
               return;
             }
             setDraft({});
-            void apply((previous) => ({ ...previous, clinic: parsed })).then(() => setClinicMessage(t("clinic.codeApplied", { name: parsed.name })), fail);
+            void apply((previous) => ({ ...previous, clinic: { ...parsed, phone: parsed.phone || previous.clinic.phone } })).then(() => setClinicMessage(t("clinic.codeApplied", { name: parsed.name })), fail);
           }}
         />
         {clinicMessage ? <Text testID="clinic-message" accessibilityLiveRegion="polite" style={[styles.text, { color: colors.foreground }]}>{clinicMessage}</Text> : null}

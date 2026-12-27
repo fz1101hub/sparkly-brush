@@ -1461,4 +1461,9 @@ export const itUnified = {
   "find.words.birthday": "festa, auguri, torta, data di nascita, nato, anni, candeline",
   "find.words.familyStories": "inventare, scrivere, racconto, fiaba, favola, storia, biblioteca, protagonista",
   "find.words.guest": "amico, amica, ospite, cugino, pigiama party, dormire, visita, timer",
+  "numbers.invalid": "Non capisco quale numero chiamare: scrivine uno solo, per esempio 02 1234567.",
+  "familyBackup.room": "Qui c’è posto solo per {room} su {count}. Per averle tutte, prima cancellane qualcuna da questo telefono.",
+  "backupCheck.ask": "Hai messo il file fuori da questo telefono, per esempio nel cloud o nella posta?",
+  "backupCheck.askYes": "Sì, è al sicuro",
+  "backupCheck.askNo": "Non ancora",
 } as const;

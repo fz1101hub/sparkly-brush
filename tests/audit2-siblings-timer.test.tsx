@@ -138,6 +138,14 @@ describe("Fratelli insieme", () => {
     wall += 121_000; await wait(600);
     expect((await totals("primary")).completed).toBe(1);
     expect([...memory.keys()].some((key) => key.includes("guest"))).toBe(false);
+
+    // The same screen opened later for the family: the guest is no longer chosen.
+    await act(async () => {
+      root.render(<TestLocaleProvider><FamilyContext.Provider value={family}><BrushProvider clientFactory={(e) => (client = new FakeClient(e))} syncDelayMs={0}><Probe /><SiblingsTogether /></BrushProvider></FamilyContext.Provider></TestLocaleProvider>);
+    });
+    expect(find("siblings-guest").props.accessibilityState.checked).toBe(false);
+    expect(find("siblings-primary").props.accessibilityState.checked).toBe(true);
+    expect(h.disabled.get("siblings-start")).toBe(true);
     await act(async () => root.unmount());
   });
 });

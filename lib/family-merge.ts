@@ -3,7 +3,10 @@ import type { FamilyBackupFile } from "@/lib/family-backup-format";
 import { MAX_FAMILY_PROFILES, type ChildProfile } from "@/lib/family-profiles";
 import { mergeHabits } from "@/lib/habit";
 import { normalizeGrownUps, type GrownUps } from "@/lib/grown-ups";
-import { mergeMonthStatLists } from "@/lib/reports";
+import { newQuestions, MAX_FAMILY_QUESTIONS, type FamilyQuiz } from "@/lib/family-quiz";
+import { MAX_FAMILY_STORIES, newStories, type FamilyStories } from "@/lib/family-stories";
+import { MAX_HOME_READINGS, newReadings, type HomeVoices } from "@/lib/home-voices";
+import { mergeMonthStatLists, type ClinicHeader, type DentalRecord } from "@/lib/reports";
 import type { VillageState } from "@/lib/village";
 
 /**
@@ -77,8 +80,33 @@ function unionBy<T>(mine: readonly T[], theirs: readonly T[], key: (item: T) => 
   return [...mine, ...theirs.filter((item) => !known.has(key(item)))];
 }
 
+/** By field, unless they are two different clinics: this phone can have only the number to call. */
+function mergeClinics(mine: ClinicHeader, theirs: ClinicHeader): ClinicHeader {
+  if (mine.name && theirs.name && !sameName(mine.name, theirs.name)) return mine;
+  return { name: mine.name || theirs.name, address: mine.address || theirs.address, phone: mine.phone || theirs.phone };
+}
+
+/** The same visit confirmed on both phones has two ids: one is kept, with the note it has. */
+function mergeRecords(mine: readonly DentalRecord[], theirs: readonly DentalRecord[]): DentalRecord[] {
+  const records = [...mine];
+  for (const record of theirs) {
+    if (records.some((item) => item.id === record.id)) continue;
+    const twin = record.kind === "visit" ? records.findIndex((item) => item.kind === "visit" && item.day === record.day) : -1;
+    if (twin < 0 || (record.note && records[twin].note && records[twin].note !== record.note)) records.push(record);
+    else if (record.note) records[twin] = { ...records[twin], note: record.note };
+  }
+  return records;
+}
+
+/** The later visit, as the earlier one may already have been; not one that is in the booklet. */
+function mergeVisits(mine: Extras["dentistVisit"], theirs: Extras["dentistVisit"], records: readonly DentalRecord[]): Extras["dentistVisit"] {
+  const open = [mine, theirs].filter((visit) => visit !== null && !records.some((record) => record.kind === "visit" && record.day === visit.day));
+  return open.reduce((latest, visit) => (!latest || visit!.day > latest.day ? visit : latest), null);
+}
+
 export function mergeExtras(mine: Extras, theirs: Extras): Extras {
   const sameDay = mine.offlineToday && theirs.offlineToday && mine.offlineToday.day === theirs.offlineToday.day;
+  const dentalRecords = mergeRecords(mine.dentalRecords, theirs.dentalRecords);
   const asked = new Set(theirs.dentistQuestions.filter((question) => question.asked).map((question) => question.id));
   return {
     ...mine,
@@ -96,7 +124,7 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
       birthdays: union(mine.album.birthdays, theirs.album.birthdays),
       countedIds: union(theirs.album.countedIds, mine.album.countedIds),
     },
-    dentalRecords: unionBy(mine.dentalRecords, theirs.dentalRecords, (item) => item.id),
+    dentalRecords,
     discomforts: unionBy(mine.discomforts, theirs.discomforts, (item) => item.id),
     dentistQuestions: unionBy(mine.dentistQuestions, theirs.dentistQuestions, (item) => item.id)
       .map((question) => (asked.has(question.id) ? { ...question, asked: true } : question)),
@@ -108,9 +136,8 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
     creatureNames: { ...theirs.creatureNames, ...mine.creatureNames },
     ageGroup: mine.ageGroup ?? theirs.ageGroup,
     babysitterNote: mine.babysitterNote || theirs.babysitterNote,
-    clinic: mine.clinic.name ? mine.clinic : theirs.clinic,
-    // The later visit: the earlier one may already have been.
-    dentistVisit: !mine.dentistVisit || (theirs.dentistVisit && theirs.dentistVisit.day > mine.dentistVisit.day) ? theirs.dentistVisit : mine.dentistVisit,
+    clinic: mergeClinics(mine.clinic, theirs.clinic),
+    dentistVisit: mergeVisits(mine.dentistVisit, theirs.dentistVisit, dentalRecords),
     headChangedOn: later(mine.headChangedOn, theirs.headChangedOn),
     manualBrushOn: later(mine.manualBrushOn, theirs.manualBrushOn),
     vacationUntil: later(mine.vacationUntil, theirs.vacationUntil),
@@ -119,6 +146,21 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
       : mine.offlineToday && theirs.offlineToday
         ? (mine.offlineToday.day > theirs.offlineToday.day ? mine.offlineToday : theirs.offlineToday)
         : mine.offlineToday ?? theirs.offlineToday,
+  };
+}
+
+/** `count`: new here; `room`: how many of them there is place for. */
+export type Room = { count: number; room: number };
+/** Said before joining: what does not fit would be left out without a word. null: everything fits. */
+export function familyRoom(
+  mine: { quiz: FamilyQuiz; stories: FamilyStories; voices: HomeVoices },
+  file: Pick<FamilyBackupFile, "familyQuiz" | "familyStories" | "homeVoices">,
+): { quiz: Room | null; stories: Room | null; voices: Room | null } {
+  const room = (count: number, max: number, here: number) => (count > max - here ? { count, room: Math.max(0, max - here) } : null);
+  return {
+    quiz: room(file.familyQuiz ? newQuestions(mine.quiz, file.familyQuiz).length : 0, MAX_FAMILY_QUESTIONS, mine.quiz.questions.length),
+    stories: room(file.familyStories ? newStories(mine.stories, file.familyStories).length : 0, MAX_FAMILY_STORIES, mine.stories.stories.length),
+    voices: room(newReadings(mine.voices, file.homeVoices ?? []).length, MAX_HOME_READINGS, mine.voices.readings.length),
   };
 }
 

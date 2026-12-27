@@ -10,6 +10,7 @@ import { useBrush } from "@/contexts/brush-context";
 import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
+import { noteShared } from "@/lib/backup-health";
 import { keepBackupLock, loadBackupLock, type BackupLock } from "@/lib/backup-lock";
 import { showMessage } from "@/lib/dialogs";
 import type { FamilyBackupFile, FamilyFile } from "@/lib/family-backup-format";
@@ -50,6 +51,8 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
   const { profiles } = useFamily();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // When the file just offered to other apps was made: only the parent knows whether it was saved.
+  const [offered, setOffered] = useState<number | null>(null);
   const [picked, setPicked] = useState<FamilyFile | null>(null);
   // The password of the opened file, offered to a phone that has none.
   const [lock, setLock] = useState<BackupLock | null>(null);
@@ -143,6 +146,7 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
           onPress={() => void run(async () => {
             const result = await exportFamilyBackup(t("familyBackup.title"), defaultName);
             setMessage(t("familyBackup.exported", { children: result.children, sessions: result.sessions }));
+            setOffered(result.createdAt);
           })}
         />}
         {only === "export" ? null : <VillageButton
@@ -205,7 +209,10 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
                 label={t("familyBackup.autoShare")}
                 accessibilityLabel={`${t("familyBackup.autoShare")}: ${t("familyBackup.autoFile", { date: day(file.day) })}`}
                 disabled={busy}
-                onPress={() => void run(() => shareAutoBackup(file, t("familyBackup.title")))}
+                onPress={() => void run(async () => {
+                  await shareAutoBackup(file, t("familyBackup.title"));
+                  setOffered(new Date(`${file.day}T12:00:00`).getTime());
+                })}
               />
             </View>
           ))}
@@ -227,6 +234,24 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
         </View>
       ) : null}
       {message ? <Text testID="family-backup-message" accessibilityLiveRegion="polite" style={[styles.text, { color: colors.foreground }]}>{message}</Text> : null}
+      {offered !== null ? (
+        <View testID="family-backup-ask" accessibilityLiveRegion="polite" style={styles.preview}>
+          <Text style={[styles.label, { color: colors.foreground }]}>{t("backupCheck.ask")}</Text>
+          <View style={styles.actions}>
+            <VillageButton
+              testID="family-backup-ask-yes"
+              icon="check"
+              label={t("backupCheck.askYes")}
+              disabled={busy}
+              onPress={() => void run(async () => {
+                await noteShared(offered);
+                setOffered(null);
+              })}
+            />
+            <VillageButton testID="family-backup-ask-no" secondary label={t("backupCheck.askNo")} disabled={busy} onPress={() => setOffered(null)} />
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }

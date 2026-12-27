@@ -6,11 +6,15 @@ import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
+import { useFamilyRecord } from "@/hooks/use-family-record";
 import type { BackupLock } from "@/lib/backup-lock";
 import { confirmAction, confirmDestructive } from "@/lib/dialogs";
 import { mergeFamilyProfiles, type FamilyBackupFile } from "@/lib/family-backup-format";
-import { changeMergePlan, mergePlanProblem, suggestMergePlan, type ChildPlan, type MergePlan } from "@/lib/family-merge";
+import { changeMergePlan, familyRoom, mergePlanProblem, suggestMergePlan, type ChildPlan, type MergePlan } from "@/lib/family-merge";
 import { MAX_FAMILY_PROFILES } from "@/lib/family-profiles";
+import { familyQuizRecord } from "@/lib/family-quiz";
+import { familyStoriesRecord } from "@/lib/family-stories";
+import { homeVoicesRecord } from "@/lib/home-voices";
 
 type Way = "join" | "replace";
 /** `lock`: to keep on this phone too, when the file had a password and the phone has none. */
@@ -41,6 +45,15 @@ export function FamilyFilePreview({ backup, lock, disabled, replaceOnly = false,
   const problem = mergePlanProblem(plan, profiles, backup);
   const kept = lock && keepLock ? lock : null;
   const text = [styles.text, { color: colors.foreground }];
+  const quiz = useFamilyRecord(familyQuizRecord);
+  const stories = useFamilyRecord(familyStoriesRecord);
+  const voices = useFamilyRecord(homeVoicesRecord);
+  const room = quiz && stories && voices ? familyRoom({ quiz, stories, voices }, backup) : null;
+  const contents = [
+    { id: "quiz", count: backup.familyQuiz?.questions.length, line: "familyQuiz.inBackup", room: room?.quiz },
+    { id: "stories", count: backup.familyStories?.stories.length, line: "familyStories.inBackup", room: room?.stories },
+    { id: "voices", count: backup.homeVoices?.length, line: "homeVoices.inBackup", room: room?.voices },
+  ] as const;
 
   const replace = () => confirmDestructive({
     title: t("familyBackup.confirmTitle"),
@@ -68,9 +81,12 @@ export function FamilyFilePreview({ backup, lock, disabled, replaceOnly = false,
           • {t("familyBackup.child", { name: person.name, count: backup.grownUps?.sessions.filter((session) => session.person === person.id).length ?? 0 })}
         </Text>
       ))}
-      {backup.familyQuiz?.questions.length ? <Text style={text}>• {t("familyQuiz.inBackup", { count: backup.familyQuiz.questions.length })}</Text> : null}
-      {backup.familyStories?.stories.length ? <Text style={text}>• {t("familyStories.inBackup", { count: backup.familyStories.stories.length })}</Text> : null}
-      {backup.homeVoices?.length ? <Text style={text}>• {t("homeVoices.inBackup", { count: backup.homeVoices.length })}</Text> : null}
+      {contents.map(({ id, count, line, room: left }) => (count ? (
+        <View key={id}>
+          <Text style={text}>• {t(line, { count })}</Text>
+          {left ? <Text testID={`family-room-${id}`} style={[styles.text, { color: colors.error }]}>{t("familyBackup.room", left)}</Text> : null}
+        </View>
+      ) : null))}
       {replaceOnly ? null : (
         <>
           <Text style={[styles.label, { color: colors.foreground }]}>{t("merge.choose")}</Text>

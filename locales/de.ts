@@ -2623,4 +2623,9 @@ export const de = {
   "find.words.birthday": "Feier, Kuchen, Geburtsdatum, geboren, Alter, Kerzen",
   "find.words.familyStories": "erfinden, schreiben, Märchen, Erzählung, Bibliothek, Held",
   "find.words.guest": "Freund, Freundin, Gast, Übernachtung, Besuch, Timer",
+  "numbers.invalid": "Es ist nicht klar, welche Nummer gemeint ist: Gib nur eine ein, zum Beispiel 030 1234567.",
+  "familyBackup.room": "Hier ist nur Platz für {room} von {count}. Um alle zu behalten, lösche vorher einige auf diesem Handy.",
+  "backupCheck.ask": "Hast du die Datei außerhalb dieses Handys gespeichert, zum Beispiel in der Cloud oder in einer E-Mail?",
+  "backupCheck.askYes": "Ja, sie ist sicher",
+  "backupCheck.askNo": "Noch nicht",
 } as const satisfies TranslationCatalog;

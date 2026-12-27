@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { DEFAULT_EXTRAS, type Extras } from "@/lib/extras";
 import type { FamilyBackupFile } from "@/lib/family-backup-format";
-import { changeMergePlan, joinGrownUps, mergeExtras, mergePlanProblem, mergeVillage, suggestMergePlan } from "@/lib/family-merge";
+import { changeMergePlan, familyRoom, joinGrownUps, mergeExtras, mergePlanProblem, mergeVillage, suggestMergePlan } from "@/lib/family-merge";
 import { historyOf, normalizeGrownUps, withBrushing, withGrownUp } from "@/lib/grown-ups";
 import { DEFAULT_VILLAGE } from "@/lib/village";
 
@@ -70,6 +70,40 @@ describe("che cosa si unisce", () => {
     expect(merged.habit?.stage).toBe("night");
     expect(merged.album.birthdays).toEqual(["2025", "2026"]);
     expect(mergeExtras(merged, theirs)).toEqual(merged);
+  });
+
+  it("il telefono del dentista resta anche senza il nome dello studio, e due studi diversi non si mescolano", () => {
+    const clinic = (name: string, phone: string, address = "") => ({ name, address, phone });
+    const join = (mine: Extras["clinic"], theirs: Extras["clinic"]) => mergeExtras({ ...DEFAULT_EXTRAS, clinic: mine }, { ...DEFAULT_EXTRAS, clinic: theirs }).clinic;
+    expect(join(clinic("", "02 123456"), clinic("", ""))).toEqual(clinic("", "02 123456"));
+    expect(join(clinic("", "02 123456"), clinic("Studio Rossi", "", "Via Roma 1"))).toEqual(clinic("Studio Rossi", "02 123456", "Via Roma 1"));
+    expect(join(clinic("Studio Rossi", ""), clinic("studio rossi", "02 123456"))).toEqual(clinic("Studio Rossi", "02 123456"));
+    expect(join(clinic("Studio Rossi", ""), clinic("Studio Verdi", "333 123456"))).toEqual(clinic("Studio Rossi", ""));
+  });
+
+  it("la visita già confermata non torna da confermare e nel libretto resta una sola", () => {
+    const visit = (id: string, note = "", day = "2026-01-10") => ({ id, kind: "visit" as const, day, note });
+    const planned = { day: "2026-01-10", noticeDays: 1 } as Extras["dentistVisit"];
+    const confirmed: Extras = { ...DEFAULT_EXTRAS, dentalRecords: [visit("mamma")], dentistVisit: null };
+    for (const [mine, theirs] of [[confirmed, { ...DEFAULT_EXTRAS, dentistVisit: planned }], [{ ...DEFAULT_EXTRAS, dentistVisit: planned }, confirmed]] as const) {
+      const merged = mergeExtras(mine, theirs);
+      expect(merged.dentistVisit).toBeNull();
+      expect(merged.dentalRecords).toEqual([visit("mamma")]);
+    }
+    const both = mergeExtras(confirmed, { ...DEFAULT_EXTRAS, dentalRecords: [visit("papà", "tutto bene"), visit("vecchia", "", "2025-06-01")] });
+    expect(both.dentalRecords).toEqual([visit("mamma", "tutto bene"), visit("vecchia", "", "2025-06-01")]);
+    // Two different notes are both kept, once.
+    const other = { ...DEFAULT_EXTRAS, dentalRecords: [visit("nonna", "una carie")] };
+    expect(mergeExtras(mergeExtras(both, other), other).dentalRecords.map((record) => record.id)).toEqual(["mamma", "vecchia", "nonna"]);
+  });
+
+  it("dice prima che cosa non ci sta, contando solo quello che qui manca", () => {
+    const story = (id: string) => ({ id, title: id, hero: "bloopi" as const, locale: "it" as const, pages: ["testo"] });
+    const list = (from: number, count: number) => ({ version: 1 as const, stories: Array.from({ length: count }, (_, index) => story(`s${from + index}`)) });
+    const mine = { quiz: { version: 1 as const, questions: [] }, stories: list(0, 15), voices: { version: 1 as const, readings: [] } };
+    expect(familyRoom(mine, { familyStories: list(14, 11) })).toEqual({ quiz: null, stories: { count: 10, room: 5 }, voices: null });
+    expect(familyRoom(mine, { familyStories: list(10, 10) }).stories).toBeNull();
+    expect(familyRoom(mine, {})).toEqual({ quiz: null, stories: null, voices: null });
   });
 
   it("la domanda già fatta al dentista su un telefono è fatta anche sull'altro", () => {

@@ -9,10 +9,10 @@ import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
 import { useUsefulNumbers } from "@/hooks/use-useful-numbers";
 import { showMessage } from "@/lib/dialogs";
-import { EMERGENCY_SIGNS, emergencyNumber, FIRST_AID_CARDS, phoneLink, type FirstAidCard } from "@/lib/first-aid";
+import { EMERGENCY_SIGNS, FIRST_AID_CARDS, leftToRight, phoneLink, type FirstAidCard } from "@/lib/first-aid";
 import type { TranslationKey } from "@/lib/i18n";
 import { SPEECH_LANGUAGE } from "@/lib/learning/tooth-names";
-import { phoneRegion } from "@/lib/phone-region";
+import { phoneEmergencyNumber } from "@/lib/phone-region";
 import { speak, stopSpeaking } from "@/lib/speech";
 
 /**
@@ -30,14 +30,14 @@ export function FirstAid() {
 
   const { steps: count } = FIRST_AID_CARDS.find((item) => item.id === card)!;
   const steps = Array.from({ length: count }, (_, index) => t(`firstAid.${card}.${index + 1}` as TranslationKey));
-  const emergency = emergencyNumber(phoneRegion());
+  const emergency = phoneEmergencyNumber();
   const numbers = [
     { id: "dentist", number: known.dentist, label: t("firstAid.callDentist") },
     { id: "doctor", number: known.doctor, label: t("firstAid.callDoctor") },
   ].filter(({ number }) => number);
   const call = (number: string) => {
     // A tablet cannot call: the number is said, to dial it on another phone.
-    void Linking.openURL(phoneLink(number)!).catch(() => showMessage(t("firstAid.title"), t("firstAid.callFailed", { number })));
+    void Linking.openURL(phoneLink(number)!).catch(() => showMessage(t("firstAid.title"), t("firstAid.callFailed", { number: leftToRight(number) })));
   };
   const choose = (next: FirstAidCard) => {
     stopSpeaking();
@@ -85,7 +85,7 @@ export function FirstAid() {
       {ready ? (
         <VillageCard>
           {numbers.map(({ id, number, label }) => (
-            <VillageButton key={id} testID={`first-aid-call-${id}`} icon="call" label={`${label}: ${number}`} onPress={() => call(number)} />
+            <VillageButton key={id} testID={`first-aid-call-${id}`} icon="call" label={`${label}: ${leftToRight(number)}`} onPress={() => call(number)} />
           ))}
           {known.dentist ? null : (
             <>

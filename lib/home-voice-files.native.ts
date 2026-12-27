@@ -1,7 +1,7 @@
 import { Directory, File, Paths } from "expo-file-system";
 
 import { newNoteId } from "@/lib/dental-notes";
-import { homeVoicesRecord, MAX_HOME_READINGS, type HomeReading, type HomeVoices, type SavedReading, type VoicePage } from "@/lib/home-voices";
+import { homeVoicesRecord, MAX_HOME_READINGS, newReadings, type HomeReading, type HomeVoices, type SavedReading, type VoicePage } from "@/lib/home-voices";
 
 /** The recordings are the family's data, so they live in the documents and not in the cache. */
 const FOLDER = "storie";
@@ -74,7 +74,7 @@ export async function saveReadings(): Promise<SavedReading[]> {
 export async function addReadings(saved: readonly SavedReading[]): Promise<void> {
   if (!saved.length) return;
   await change((previous) => {
-    const missing = saved.filter((reading) => !previous.readings.some((item) => item.id === reading.id)).slice(0, Math.max(0, MAX_HOME_READINGS - previous.readings.length));
+    const missing = newReadings(previous, saved).slice(0, Math.max(0, MAX_HOME_READINGS - previous.readings.length));
     return {
       ...previous,
       readings: [...previous.readings, ...missing.map((reading) => ({ ...reading, pages: reading.pages.map((page) => page && writePage(page.audio, page.seconds)) }))],

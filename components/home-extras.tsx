@@ -12,7 +12,7 @@ import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { isBirthday } from "@/lib/birthday";
 import { localDateKey } from "@/lib/day-progress";
 import { daysToVisit, headDaysLeft } from "@/lib/dental-care";
-import { checkupSoon, nextCheckup } from "@/lib/dental-plan";
+import { checkupSoon, nextCheckup, visitToConfirm } from "@/lib/dental-plan";
 import { habitStars } from "@/lib/habit";
 import type { TranslationKey } from "@/lib/i18n";
 import { extraStepOf } from "@/lib/session-tips";
@@ -22,11 +22,11 @@ const DENTIST_SHOWN_DAYS = 14;
 /**
  * Under the start button on Today: the surprise extra step of the day (voce 56) and, in the two
  * weeks before it, the countdown to the dentist visit with a link to get ready (voce 32). Also the
- * birthday, the stars of the pacifier calendar, a check-up to book and a manual toothbrush three
+ * birthday, the stars of the pacifier calendar, a visit to confirm, a check-up to book and a manual toothbrush three
  * months old.
  */
 export function HomeExtras({ ink }: { ink: string }) {
-  const { t } = useI18n();
+  const { t, formatDate } = useI18n();
   const router = useRouter();
   const { extras } = useExtras();
   const family = useOptionalFamily();
@@ -69,6 +69,9 @@ export function HomeExtras({ ink }: { ink: string }) {
           </Text>
         </Pressable>
       ) : null}
+      {extras.dentistVisit && visitToConfirm(extras.dentistVisit, todayKey)
+        ? link("home-visit-confirm", "event", t("checkup.confirm", { date: formatDate(new Date(`${extras.dentistVisit.day}T12:00:00`), { day: "numeric", month: "long" }) }), "/(tabs)/parent")
+        : null}
       {checkup ? link("home-checkup", "event", t("checkup.home"), "/(tabs)/parent") : null}
       {newBrush ? link("home-manual-brush", "brush", t("manualBrush.home"), "/(tabs)/settings?group=brushing") : null}
       {habit && !habit.doneOn ? link("home-habit", "star", t("habit.home", { count: habitStars(habit) }), "/(tabs)/habit") : null}

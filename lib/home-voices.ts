@@ -26,6 +26,7 @@ export type SavedReading = Omit<HomeReading, "pages"> & { pages: ({ audio: strin
 const ID = /^[a-z0-9-]{1,40}$/;
 /** A story written at home (family-stories.ts) is told apart from the library's by this name. */
 export const familyStoryKey = (id: string) => `casa-${id}`;
+export const isFamilyStoryKey = (key: string) => key.startsWith("casa-");
 const isStory = (key: unknown): key is string => typeof key === "string" && (/^casa-[a-z0-9-]{1,30}$/.test(key) || STORIES.some((story) => story.id === key));
 const FILE = /^[a-z0-9-]{1,80}\.m4a$/;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -59,6 +60,9 @@ export const normalizeSavedReadings = (raw: unknown): SavedReading[] =>
   byId((Array.isArray(raw) ? raw : []).map((item) => normalizeReading(item, ({ audio, seconds }) =>
     typeof audio === "string" && audio.length <= MAX_HOME_VOICE_BASE64 && BASE64.test(audio) ? { audio, seconds: cleanSeconds(seconds) } : null)))
     .filter((reading) => reading.pages.some(Boolean));
+
+export const newReadings = (mine: HomeVoices, saved: readonly SavedReading[]): SavedReading[] =>
+  saved.filter((reading) => !mine.readings.some((item) => item.id === reading.id));
 
 export const homeVoicesRecord = createFamilyRecord("brushlings.home-voices.v1", normalizeHomeVoices);
 

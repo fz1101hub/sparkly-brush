@@ -42,8 +42,12 @@ describe("spese del dentista", () => {
       ["45", 4500], ["45,5", 4550], ["45,50", 4550], ["45.50", 4550], [" € 45 ", 4500], ["45,50€", 4550], ["45 zł", 4500], ["120 lei", 12000],
       ["1.234,50", 123450], ["1,234.50", 123450], ["1 234,50", 123450], ["1’234.50", 123450], ["1.234", 123400], ["45,505", 4550500], ["1234", 123400], ["٤٥٫٥٠", 4550], ["0,99", 99],
     ];
-    for (const [text, cents] of amounts) expect(parseAmount(text), text).toBe(cents);
-    for (const wrong of ["", "abc", "0", "0,00", "-5", "45,5055", "4 5 a 6", "1.234.50", "12.34,5", "999999999"]) expect(parseAmount(wrong), wrong).toBeNull();
+    for (const [text, cents] of amounts) expect(parseAmount(text, "EUR"), text).toBe(cents);
+    for (const wrong of ["", "abc", "0", "0,00", "-5", "45,5055", "4 5 a 6", "1.234.50", "12.34,5", "9999999999"]) expect(parseAmount(wrong, "EUR"), wrong).toBeNull();
+    // A visit can cost millions, and where the currency has three decimals «12.500» is twelve and a half.
+    expect(parseAmount("150000", "HUF")).toBe(15_000_000);
+    expect(parseAmount("25.000.000", "LBP")).toBe(2_500_000_000);
+    for (const [text, cents] of [["12.500", 1250], ["12,5", 1250], ["1,234.500", 123_450], ["1.234.500", 123_450_000], ["0.255", 26], ["40", 4000]] as const) expect(parseAmount(text, "KWD"), text).toBe(cents);
   });
 
   it("somma per anno di pagamento e valuta, senza errori di arrotondamento", () => {

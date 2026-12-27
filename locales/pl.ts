@@ -2602,4 +2602,9 @@ export const pl = {
   "find.words.birthday": "przyjęcie, tort, data urodzenia, wiek, świeczki",
   "find.words.familyStories": "wymyślić, napisać, opowieść, historia, biblioteka, bohater",
   "find.words.guest": "kolega, koleżanka, gość, kuzyn, nocowanie, wizyta, minutnik",
+  "numbers.invalid": "Nie wiadomo, pod który numer dzwonić: wpisz tylko jeden, na przykład 22 123 45 67.",
+  "familyBackup.room": "Tutaj jest miejsce tylko na {room} z {count}. Aby mieć wszystko, najpierw usuń coś z tego telefonu.",
+  "backupCheck.ask": "Czy plik jest już poza tym telefonem, na przykład w chmurze lub w e-mailu?",
+  "backupCheck.askYes": "Tak, jest bezpieczny",
+  "backupCheck.askNo": "Jeszcze nie",
 } as const satisfies TranslationCatalog;

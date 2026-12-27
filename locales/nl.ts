@@ -2601,4 +2601,9 @@ export const nl = {
   "find.words.birthday": "feest, taart, geboortedatum, geboren, leeftijd, kaarsjes",
   "find.words.familyStories": "verzinnen, schrijven, sprookje, vertelling, bibliotheek, held",
   "find.words.guest": "vriendje, vriendinnetje, gast, neef, logeerpartij, slapen, timer",
+  "numbers.invalid": "Het is niet duidelijk welk nummer je bedoelt: vul er maar één in, bijvoorbeeld 020 123 4567.",
+  "familyBackup.room": "Hier is maar plek voor {room} van de {count}. Wil je alles houden, verwijder dan eerst iets van deze telefoon.",
+  "backupCheck.ask": "Heb je het bestand buiten deze telefoon gezet, bijvoorbeeld in de cloud of in een e-mail?",
+  "backupCheck.askYes": "Ja, het staat veilig",
+  "backupCheck.askNo": "Nog niet",
 } as const satisfies TranslationCatalog;

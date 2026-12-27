@@ -120,7 +120,7 @@ export function FamilyStoriesEditor() {
                 icon="mic"
                 label={t("familyStories.record")}
                 accessibilityLabel={`${t("familyStories.record")}: ${story.title}`}
-                onPress={() => router.push(`/(tabs)/home-voices?story=${familyStoryKey(story.id)}`)}
+                onPress={() => router.push(`/(tabs)/home-voices?story=${familyStoryKey(story.id)}&at=${Date.now()}`)}
               />
             ) : null}
             <VillageButton secondary icon="edit" label={t("familyQuiz.change")} accessibilityLabel={t("familyQuiz.edit", { text: story.title })} onPress={() => setDraft({ ...story, pages: [...story.pages] })} />

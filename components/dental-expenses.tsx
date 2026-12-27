@@ -31,21 +31,25 @@ export function DentalExpenses() {
   const [amount, setAmount] = useState("");
   const [chosenDay, setDay] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [chosenCurrency, setCurrency] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const [saving, setSaving] = useState(false);
   const { dentalExpenses } = extras;
   const full = dentalExpenses.length >= MAX_EXPENSES;
-  const money = (cents: number, currency: string) => formatNumber(cents / 100, { style: "currency", currency });
+  // The one of the last expense: the phone only guesses it, and on holiday it changes.
+  const currency = chosenCurrency ?? dentalExpenses.at(-1)?.currency ?? phoneCurrency();
+  const money = (cents: number, code: string) => formatNumber(cents / 100, { style: "currency", currency: code });
   const add = () => {
-    const cents = parseAmount(amount);
+    const cents = parseAmount(amount, currency);
     setInvalid(cents === null);
     if (cents === null) return;
     setSaving(true);
-    const expense = { id: newNoteId(), day: chosenDay ?? today, cents, currency: phoneCurrency(), note };
+    const expense = { id: newNoteId(), day: chosenDay ?? today, cents, currency, note };
     runAction(apply((previous) => ({ ...previous, dentalExpenses: [...previous.dentalExpenses, expense] })).then(() => {
       setAmount("");
       setNote("");
       setDay(null);
+      setCurrency(null);
     }).finally(() => setSaving(false)));
   };
   const share = async () => {
@@ -83,6 +87,18 @@ export function DentalExpenses() {
             style={input}
           />
           {invalid ? <Text testID="expense-invalid" accessibilityRole="alert" style={[villageStyles.small, { color: colors.error }]}>{t("expenses.invalid")}</Text> : null}
+          <Text style={[styles.label, { color: colors.foreground }]}>{t("expenses.csvCurrency")}</Text>
+          <TextInput
+            code
+            testID="expense-currency"
+            accessibilityLabel={t("expenses.csvCurrency")}
+            value={currency}
+            onChangeText={(text) => setCurrency(text.toUpperCase().replace(/[^A-Z]/g, ""))}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={3}
+            style={[input, styles.currency]}
+          />
           <Text style={[styles.label, { color: colors.foreground }]}>{t("expenses.day")}</Text>
           <DateField testID="expense-day" label={t("expenses.day")} value={chosenDay ?? today} max={today} onChange={setDay} />
           <Text style={[styles.label, { color: colors.foreground }]}>{t("expenses.note")}</Text>
@@ -96,12 +112,12 @@ export function DentalExpenses() {
             maxLength={MAX_EXPENSE_NOTE}
             style={input}
           />
-          <VillageButton testID="expense-add" icon="add" label={t("expenses.add")} disabled={saving || !amount.trim()} onPress={add} />
+          <VillageButton testID="expense-add" icon="add" label={t("expenses.add")} disabled={saving || !amount.trim() || currency.length !== 3} onPress={add} />
         </>
       )}
-      {yearTotals(dentalExpenses).map(({ year, currency, cents }) => (
-        <Text key={`${year}-${currency}`} testID={`expense-total-${year}`} style={[villageStyles.body, { color: colors.foreground, fontWeight: "800" }]}>
-          {t("expenses.total", { year, amount: money(cents, currency) })}
+      {yearTotals(dentalExpenses).map(({ year, currency: code, cents }) => (
+        <Text key={`${year}-${code}`} testID={`expense-total-${year}-${code}`} style={[villageStyles.body, { color: colors.foreground, fontWeight: "800" }]}>
+          {t("expenses.total", { year, amount: money(cents, code) })}
         </Text>
       ))}
       {dentalExpenses.length ? [...dentalExpenses].reverse().map((expense) => {
@@ -138,6 +154,7 @@ export function DentalExpenses() {
 const styles = StyleSheet.create({
   label: { fontSize: 15, lineHeight: 22, fontWeight: "700" },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, fontSize: 16 },
+  currency: { width: 96 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, borderTopWidth: 1, paddingTop: 8 },
   copy: { flex: 1 },
   remove: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },

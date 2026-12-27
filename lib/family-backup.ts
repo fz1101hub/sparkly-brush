@@ -6,7 +6,7 @@ import type { MergePlan } from "@/lib/family-merge";
 export const familyBackupAvailable = false;
 const unavailable = "Il backup di famiglia è disponibile nell’app iOS e Android";
 
-export async function exportFamilyBackup(_dialogTitle: string, _defaultName: string): Promise<{ children: number; sessions: number }> {
+export async function exportFamilyBackup(_dialogTitle: string, _defaultName: string): Promise<{ children: number; sessions: number; createdAt: number }> {
   throw new Error(unavailable);
 }
 

@@ -2727,4 +2727,9 @@ export const ro = {
   "find.words.birthday": "petrecere, tort, data nașterii, aniversare, vârstă, lumânări",
   "find.words.familyStories": "inventa, scrie, basm, povestire, bibliotecă, erou",
   "find.words.guest": "prieten, prietenă, musafir, văr, dormit, vizită, cronometru",
+  "numbers.invalid": "Nu e clar ce număr trebuie sunat: scrie doar unul, de exemplu 021 123 4567.",
+  "familyBackup.room": "Aici e loc doar pentru {room} din {count}. Ca să le ai pe toate, șterge mai întâi ceva de pe acest telefon.",
+  "backupCheck.ask": "Ai pus fișierul în afara acestui telefon, de exemplu în cloud sau într-un e-mail?",
+  "backupCheck.askYes": "Da, e în siguranță",
+  "backupCheck.askNo": "Încă nu",
 } as const satisfies TranslationCatalog;

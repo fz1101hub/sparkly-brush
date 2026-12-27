@@ -41,13 +41,15 @@ export function SiblingsTogether({ grownUpsOnly = false, guest = false }: { grow
   const brush = useBrush();
   const { holdForSharedTimer } = brush;
   const grownUps = useGrownUps();
-  const [picked, setChosen] = useState<string[]>(() => (guest ? [GUEST] : family && !grownUpsOnly ? [family.active.id] : []));
+  const usual = guest ? [GUEST] : family && !grownUpsOnly ? [family.active.id] : [];
+  const [picked, setChosen] = useState<string[]>(usual);
   const [timer, setTimer] = useState<SharedTimer | null>(null);
-  // The screen stays mounted: coming back for a guest chooses them, unless a timer is running.
+  // The screen stays mounted: opened for a guest, or no longer for one, it chooses again, once a
+  // running timer is over. A guest left chosen would brush in a child's place, and nothing is saved.
   const [openedFor, setOpenedFor] = useState(guest);
-  if (openedFor !== guest) {
+  if (openedFor !== guest && !timer) {
     setOpenedFor(guest);
-    if (guest && !timer) setChosen([GUEST]);
+    setChosen(usual);
   }
   const [elapsed, setElapsed] = useState(0);
   const [failed, setFailed] = useState(false);

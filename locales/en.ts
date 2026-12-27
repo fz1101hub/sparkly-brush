@@ -2600,4 +2600,9 @@ export const en = {
   "find.words.birthday": "party, cake, date of birth, born, age, candles",
   "find.words.familyStories": "invent, write, tale, fairy tale, story, library, hero",
   "find.words.guest": "friend, guest, cousin, sleepover, visitor, timer",
+  "numbers.invalid": "It is not clear which number to call: write just one, for example 020 7946 0000.",
+  "familyBackup.room": "There is only room for {room} of {count} here. To have them all, first delete some from this phone.",
+  "backupCheck.ask": "Did you put the file outside this phone, for example in the cloud or in an email?",
+  "backupCheck.askYes": "Yes, it is safe",
+  "backupCheck.askNo": "Not yet",
 } as const satisfies TranslationCatalog;

@@ -21,7 +21,12 @@ test.describe("quarta serie: pronto soccorso, visite, spese, ciuccio, compleanno
     await expect(page.getByTestId("first-aid-steps")).not.toContainText("radice");
     await expect(page.getByTestId("first-aid-call-dentist")).toHaveCount(0);
     await page.getByTestId("first-aid-write-numbers").click();
-    await page.getByTestId("number-dentist").fill("02 123 456");
+    // Two numbers with nothing in between: said now, not when there is a tooth on the floor.
+    await page.getByTestId("number-dentist").fill("02 1234567 333 1234567");
+    await page.getByTestId("numbers-save").click();
+    await expect(page.getByTestId("number-invalid")).toBeVisible();
+    await expect(page.getByTestId("numbers-saved")).toHaveCount(0);
+    await page.getByTestId("number-dentist").fill("Tel. 02 123 456 / 333 1234567");
     await page.getByTestId("numbers-save").click();
     await expect(page.getByTestId("numbers-saved")).toBeVisible();
 
@@ -37,6 +42,7 @@ test.describe("quarta serie: pronto soccorso, visite, spese, ciuccio, compleanno
     await expect(page.getByTestId("parent-gate-card")).toBeVisible();
     await page.getByTestId("parent-guard-first-aid").click();
     await expect(page.getByTestId("first-aid-call-dentist")).toContainText("02 123 456");
+    await expect(page.getByTestId("first-aid-call-dentist")).not.toContainText("333");
     await expect(page.getByTestId("first-aid-no-number")).toHaveCount(0);
   });
 
@@ -51,7 +57,9 @@ test.describe("quarta serie: pronto soccorso, visite, spese, ciuccio, compleanno
     await expect(page.getByTestId("dentist-saved")).toBeVisible();
 
     await page.clock.setFixedTime(new Date(2026, 10, 14, 10, 0));
-    await page.reload();
+    await page.goto("/");
+    await expect(page.getByTestId("home-visit-confirm")).toContainText("12 novembre");
+    await page.getByTestId("home-visit-confirm").click();
     await expect(page.getByTestId("visit-confirm")).toContainText("12 novembre 2026");
     await page.getByTestId("visit-confirm-yes").click();
     await expect(page.getByTestId("visit-confirm")).toHaveCount(0);
@@ -63,6 +71,7 @@ test.describe("quarta serie: pronto soccorso, visite, spese, ciuccio, compleanno
     await page.goto("/");
     await expect(page.getByTestId("today-screen")).toBeVisible();
     await expect(page.getByTestId("home-checkup")).toHaveCount(0);
+    await expect(page.getByTestId("home-visit-confirm")).toHaveCount(0);
 
     await page.clock.setFixedTime(new Date(2027, 3, 20, 10, 0));
     await page.reload();
@@ -84,14 +93,25 @@ test.describe("quarta serie: pronto soccorso, visite, spese, ciuccio, compleanno
     await page.getByTestId("expense-amount").fill("1.100");
     await pickDay(page, "expense-day", "2026-09-03");
     await page.getByTestId("expense-add").click();
-    await expect(page.getByTestId("expense-total-2026")).toContainText(/1\.?145,50/);
+    await expect(page.getByTestId("expense-total-2026-EUR")).toContainText(/1\.?145,50/);
+    // Paid abroad: a total of its own. The currency of the last expense is proposed again.
+    await expect(page.getByTestId("expense-currency")).toHaveValue("EUR");
+    await page.getByTestId("expense-currency").fill("ch");
+    await page.getByTestId("expense-amount").fill("80");
+    await expect(page.getByTestId("expense-add")).toBeDisabled();
+    await page.getByTestId("expense-currency").fill("chf");
+    await page.getByTestId("expense-add").click();
+    await expect(page.getByTestId("expense-total-2026-CHF")).toContainText("80,00");
+    await expect(page.getByTestId("expense-total-2026-EUR")).toContainText(/1\.?145,50/);
     const saved = page.waitForEvent("download");
     await page.getByTestId("expenses-csv").click();
     const file = await saved;
     expect(file.suggestedFilename()).toContain("spese-dentista");
     page.on("dialog", (dialog) => void dialog.accept());
     await page.getByTestId("expense-remove").first().click();
-    await expect(page.getByTestId("expense-total-2026")).toContainText(/1\.?100,00/);
+    await expect(page.getByTestId("expense-total-2026-CHF")).toHaveCount(0);
+    await page.getByTestId("expense-remove").first().click();
+    await expect(page.getByTestId("expense-total-2026-EUR")).toContainText(/1\.?100,00/);
   });
 
   test("il calendario del ciuccio: le stelle restano anche dopo un giorno difficile", async ({ page }) => {
@@ -173,12 +193,18 @@ test.describe("quarta serie: pronto soccorso, visite, spese, ciuccio, compleanno
 
   test("l'amico ospite usa il timer e non lascia niente", async ({ page }) => {
     await completeFirstRun(page);
-    await page.goto("/siblings?guest=1");
+    await page.goto("/parent");
+    await page.getByTestId("family-nav-guest").click();
     await expect(page.getByTestId("siblings-guest")).toHaveAttribute("aria-checked", "true");
     await expect(page.getByTestId("siblings-primary")).toHaveAttribute("aria-checked", "false");
     await page.getByTestId("siblings-start").click();
     await expect(page.getByTestId("siblings-message")).toContainText("non è rimasto niente", { timeout: 15_000 });
     expect(await page.evaluate(() => JSON.stringify({ ...localStorage }).match(/guest|ospite/i))).toBeNull();
+    // The day after, with the app still open: the child is chosen again, not the friend.
+    await page.getByRole("tab", { name: "Famiglia" }).click();
+    await page.getByTestId("family-nav-siblings").click();
+    await expect(page.getByTestId("siblings-primary")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("siblings-guest")).toHaveAttribute("aria-checked", "false");
     await page.goto("/history");
     await expect(page.locator('[data-testid^="history-session-"]')).toHaveCount(0);
   });

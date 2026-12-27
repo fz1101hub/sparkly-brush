@@ -47,7 +47,9 @@ export function normalizeFamilyStories(raw: unknown): FamilyStories {
 
 export const familyStoriesRecord = createFamilyRecord("brushlings.family-stories.v1", normalizeFamilyStories);
 
+export const newStories = (mine: FamilyStories, theirs: FamilyStories): FamilyStory[] =>
+  theirs.stories.filter((story) => !mine.stories.some((item) => item.id === story.id));
+
 /** From a family file: the stories missing here are added; the ones here stay as they are. */
-export const joinFamilyStories = (mine: FamilyStories, theirs: FamilyStories): FamilyStories => normalizeFamilyStories({
-  stories: [...mine.stories, ...theirs.stories.filter((story) => !mine.stories.some((item) => item.id === story.id))],
-});
+export const joinFamilyStories = (mine: FamilyStories, theirs: FamilyStories): FamilyStories =>
+  normalizeFamilyStories({ stories: [...mine.stories, ...newStories(mine, theirs)] });

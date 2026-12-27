@@ -129,13 +129,37 @@ describe("backup di famiglia su SQLite reale", () => {
     expect((await extras.getExtrasStorage("primary").load()).dentalExpenses).toHaveLength(1);
   });
 
-  it("ricorda quando un file è uscito dal telefono", async () => {
+  it("condividere un file non basta a dirlo al sicuro: lo dice il genitore", async () => {
     const app = await loadStorage();
     await app.storage.getBrushStorage("primary").initializeHistoryStorage();
-    const { backupHealthRecord } = await import("@/lib/backup-health");
-    expect((await backupHealthRecord.load()).sharedAt).toBeNull();
+    const { backupHealthRecord, noteShared } = await import("@/lib/backup-health");
     const before = Date.now();
-    await (await import("@/lib/family-backup.native")).exportFamilyBackup("File di famiglia", "Emma");
-    expect((await backupHealthRecord.load()).sharedAt).toBeGreaterThanOrEqual(before);
+    // Closing the share sheet without choosing anything looks the same from here.
+    const { createdAt } = await (await import("@/lib/family-backup.native")).exportFamilyBackup("File di famiglia", "Emma");
+    expect((await backupHealthRecord.load()).sharedAt).toBeNull();
+    expect(createdAt).toBeGreaterThanOrEqual(before);
+    await noteShared(createdAt);
+    expect((await backupHealthRecord.load()).sharedAt).toBe(createdAt);
+  });
+
+  it("una storia che non ci sta non lascia le sue registrazioni senza testo", async () => {
+    const app = await loadStorage();
+    await app.storage.getBrushStorage("primary").initializeHistoryStorage();
+    const { familyStoriesRecord, MAX_FAMILY_STORIES } = await import("@/lib/family-stories");
+    const { familyStoryKey, homeVoicesRecord } = await import("@/lib/home-voices");
+    const family = await import("@/lib/family-backup.native");
+    const story = (id: string) => ({ id, title: id, hero: "bloopi" as const, locale: "it" as const, pages: ["testo"] });
+    const reading = (id: string, of: string) => ({ id, story: of, reader: "Nonna", createdAt: 1, pages: [{ audio: "AAAA", seconds: 3 }, null, null, null] });
+    const file = {
+      ...(await family.buildFamilyBackup("Emma")),
+      familyStories: { version: 1 as const, stories: [story("entra"), story("fuori")] },
+      homeVoices: [reading("v1", familyStoryKey("fuori")), reading("v2", familyStoryKey("entra")), reading("v3", "bosco")],
+    };
+    const { STORIES } = await import("@/lib/learning/stories");
+    file.homeVoices[2].story = STORIES[0].id;
+    await familyStoriesRecord.change((current) => ({ ...current, stories: Array.from({ length: MAX_FAMILY_STORIES - 1 }, (_, index) => story(`mia-${index}`)) }));
+    await family.mergeFamilyBackup(file, { primary: { kind: "merge", into: "primary" } }, "Emma");
+    expect((await familyStoriesRecord.load()).stories.at(-1)?.id).toBe("entra");
+    expect((await homeVoicesRecord.load()).readings.map((item) => item.id)).toEqual(["v2", "v3"]);
   });
 });

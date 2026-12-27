@@ -9,7 +9,7 @@ import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useUsefulNumbers } from "@/hooks/use-useful-numbers";
-import { MAX_PHONE_LENGTH } from "@/lib/first-aid";
+import { MAX_PHONE_LENGTH, phoneNumber } from "@/lib/first-aid";
 
 /** The numbers of the first-aid page. The dentist's is the same as in the reports. */
 export function UsefulNumbers() {
@@ -22,16 +22,23 @@ export function UsefulNumbers() {
   const [dentist, setDentist] = useState<string | null>(null);
   const [doctor, setDoctor] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [invalid, setInvalid] = useState<string | null>(null);
   if (!ready) return null;
-  const save = () => runAction(apply((previous) => ({
-    ...previous,
-    clinic: { ...previous.clinic, phone: dentist ?? previous.clinic.phone },
-    doctorPhone: doctor ?? previous.doctorPhone,
-  })).then(() => {
-    setDentist(null);
-    setDoctor(null);
-    setSaved(true);
-  }));
+  const save = () => {
+    // Better now than when the number is needed.
+    const wrong = [["dentist", dentist], ["doctor", doctor]].find(([, text]) => text?.trim() && !phoneNumber(text));
+    setInvalid(wrong?.[0] ?? null);
+    if (wrong) return;
+    runAction(apply((previous) => ({
+      ...previous,
+      clinic: { ...previous.clinic, phone: dentist ?? previous.clinic.phone },
+      doctorPhone: doctor ?? previous.doctorPhone,
+    })).then(() => {
+      setDentist(null);
+      setDoctor(null);
+      setSaved(true);
+    }));
+  };
   const fields = [
     { id: "dentist", label: t("numbers.dentist"), value: dentist ?? extras.clinic.phone, other: others.dentist, change: setDentist },
     { id: "doctor", label: t("numbers.doctor"), value: doctor ?? extras.doctorPhone, other: others.doctor, change: setDoctor },
@@ -50,6 +57,7 @@ export function UsefulNumbers() {
             value={value}
             onChangeText={(text) => {
               setSaved(false);
+              setInvalid(null);
               change(text);
             }}
             // The number used while this one is empty: a brother's or a sister's.
@@ -60,6 +68,7 @@ export function UsefulNumbers() {
             maxLength={MAX_PHONE_LENGTH}
             style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }]}
           />
+          {invalid === id ? <Text testID="number-invalid" accessibilityRole="alert" style={[villageStyles.small, { color: colors.error }]}>{t("numbers.invalid")}</Text> : null}
         </View>
       ))}
       <VillageButton testID="numbers-save" icon="save" label={t("numbers.save")} disabled={dentist === null && doctor === null} onPress={save} />

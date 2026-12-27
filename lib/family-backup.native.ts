@@ -16,7 +16,6 @@ import {
   type LockedFamilyFile,
   type Progress,
 } from "@/lib/backup-lock";
-import { noteShared } from "@/lib/backup-health";
 import { createBackupManifest, parseBackupManifest, type BrushlingsBackupManifest } from "@/lib/backup";
 import { getBracesStorage } from "@/lib/braces";
 import { getBrushStorage } from "./brush-storage.native";
@@ -40,6 +39,7 @@ import { joinGrownUps, mergeExtras, mergePlanProblem, mergeVillage, type MergePl
 import { loadFamilyProfiles, saveFamilyProfiles } from "@/lib/family-profiles";
 import { familyQuizRecord, joinFamilyQuiz } from "@/lib/family-quiz";
 import { familyStoriesRecord, joinFamilyStories } from "@/lib/family-stories";
+import { familyStoryKey, isFamilyStoryKey } from "@/lib/home-voices";
 import { changeGrownUps, loadGrownUps, mergeGrownUps } from "@/lib/grown-ups";
 import { runRestoreOperation } from "@/lib/history-operation";
 import { getParentRewardsStorage } from "@/lib/parent-rewards";
@@ -143,7 +143,8 @@ export async function unlockFamilyFile(
   return { backup, lock: opened.lock };
 }
 
-export async function exportFamilyBackup(dialogTitle: string, defaultName: string): Promise<{ children: number; sessions: number }> {
+/** `createdAt`: for noteShared, once the parent says the file is safe: closing the sheet looks the same. */
+export async function exportFamilyBackup(dialogTitle: string, defaultName: string): Promise<{ children: number; sessions: number; createdAt: number }> {
   const backup = await buildFamilyBackup(defaultName);
   // Kept until the next start, like the single backups: the receiving app may still be reading it.
   const file = new File(Paths.cache, `sparkly-share-famiglia-${localDateKey(backup.createdAt)}.${FAMILY_BACKUP_EXTENSION}`);
@@ -155,11 +156,10 @@ export async function exportFamilyBackup(dialogTitle: string, defaultName: strin
     if (!(await Sharing.isAvailableAsync())) throw new Error("La condivisione file non è disponibile su questo dispositivo");
     await Sharing.shareAsync(file.uri, { mimeType: "application/json", UTI: "public.json", dialogTitle });
     handed = true;
-    await noteShared(backup.createdAt).catch(() => undefined);
   } finally {
     if (!handed && file.exists) file.delete();
   }
-  return { children: backup.children.length, sessions: backup.children.reduce((sum, child) => sum + child.sessionCount, 0) };
+  return { children: backup.children.length, sessions: backup.children.reduce((sum, child) => sum + child.sessionCount, 0), createdAt: backup.createdAt };
 }
 
 export async function pickFamilyBackup(): Promise<FamilyFile | null> {
@@ -269,7 +269,10 @@ export async function restoreFamilyBackup(backup: FamilyBackupFile, defaultName:
 async function addFamilyContents({ familyQuiz, familyStories, homeVoices }: FamilyBackupFile): Promise<void> {
   if (familyQuiz) await familyQuizRecord.change((current) => joinFamilyQuiz(current, familyQuiz));
   if (familyStories) await familyStoriesRecord.change((current) => joinFamilyStories(current, familyStories));
-  if (homeVoices) await addReadings(homeVoices);
+  if (!homeVoices) return;
+  // A story there was no room for: its recordings would have nothing to be read from.
+  const { stories } = await familyStoriesRecord.load();
+  await addReadings(homeVoices.filter(({ story }) => !isFamilyStoryKey(story) || stories.some(({ id }) => familyStoryKey(id) === story)));
 }
 
 /** What the merge did for one child; `added`: null for a child who was not on this phone. */
@@ -404,9 +407,8 @@ export async function openAutoBackup(uri: string): Promise<FamilyFile> {
   return readFamilyFile(await new File(uri).text());
 }
 
-export async function shareAutoBackup({ uri, day }: AutoBackupFile, dialogTitle: string): Promise<void> {
+export async function shareAutoBackup({ uri }: AutoBackupFile, dialogTitle: string): Promise<void> {
   await Sharing.shareAsync(uri, { mimeType: "application/json", UTI: "public.json", dialogTitle });
-  await noteShared(new Date(`${day}T12:00:00`).getTime()).catch(() => undefined);
 }
 
 /** With «delete all data»: the automatic files and whatever a share left in the cache. */

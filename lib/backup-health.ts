@@ -1,8 +1,8 @@
 import { createFamilyRecord } from "@/lib/family-record";
 
 /**
- * Is there a recent family file outside this phone? The app cannot see where a shared file ends
- * up, so it remembers when one was handed over and when one was tried and opened.
+ * Is there a recent family file outside this phone? The app cannot see whether a file was really
+ * shared or where it ended up: the parent says so, and can try to open one.
  */
 export const BACKUP_OLD_AFTER_MS = 30 * 86_400_000;
 /** Before this many brushings there is little to lose, and nothing is said. */
@@ -17,7 +17,7 @@ export const backupHealthRecord = createFamilyRecord<BackupHealth>("brushlings.b
   return { version: 1, sharedAt: time(value?.sharedAt), checkedAt: time(value?.checkedAt), snoozedAt: time(value?.snoozedAt) };
 });
 
-/** A file made at `madeAt` was handed to another app; an older one does not count more. */
+/** The parent says a file made at `madeAt` is outside the phone; an older one does not count more. */
 export const noteShared = (madeAt: number) => backupHealthRecord.change((previous) => ({ ...previous, sharedAt: Math.max(previous.sharedAt ?? 0, madeAt) }));
 
 /** `copiedAt`: the automatic copy in a folder of the parent's, when it works. */

@@ -37,15 +37,20 @@ export function HomeVoicesEditor() {
   const stories = useLibraryStories();
   const voices = useFamilyRecord(homeVoicesRecord);
   const [reader, setReader] = useState("");
-  // `?story=`: opened from a story just written; the screen stays mounted, so a new link moves it.
-  const params = useLocalSearchParams<{ story?: string }>();
-  const [linked, setLinked] = useState(params.story);
+  // `?story=`: opened from a story just written; the screen stays mounted, so every tap on a link
+  // (`at`: when) moves it there, also from a recording of another story left open.
+  const params = useLocalSearchParams<{ story?: string; at?: string }>();
+  const link = params.story ? `${params.story} ${params.at}` : null;
+  const [linked, setLinked] = useState(link);
   const [chosen, setStory] = useState<string>(params.story ?? STORIES[0].id);
-  if (params.story !== linked) {
-    setLinked(params.story);
-    if (params.story) setStory(params.story);
-  }
   const [open, setOpen] = useState<Open | null>(null);
+  if (link !== linked) {
+    setLinked(link);
+    if (params.story) {
+      setStory(params.story);
+      setOpen(null);
+    }
+  }
   useFocusEffect(useCallback(() => () => stopVoiceMessage(), []));
 
   const small = [villageStyles.small, { color: colors.muted }];
