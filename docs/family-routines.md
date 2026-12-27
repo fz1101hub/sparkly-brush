@@ -14,6 +14,9 @@ Arrivati con la PR #10 e portati su questo ramo (Expo 57) il 25 ottobre 2026; le
 - Dal 26 dicembre 2026 il sabato e la domenica possono avere orari propri. La notifica ha due pulsanti, che aprono l'app: «Tra 10 minuti» programma un nuovo avviso, «Già fatto» segna la spazzolata fatta senza telefono e toglie gli avvisi rimasti; con il blocco genitori attivo chiede prima l'adulto.
 - «I grandi di casa» sono al massimo quattro, della famiglia e non di un bambino (`brushlings.grown-ups.v1`): solo nome e spazzolate, nel backup di famiglia e in «Cancella tutto».
 - «Il quiz di casa» (`brushlings.family-quiz.v1`) e le storie registrate (`brushlings.home-voices.v1`, audio in `documents/storie`) sono della famiglia: entrano nel file di famiglia e in «Cancella tutto».
+- Le storie scritte in casa (`brushlings.family-stories.v1`) sono della famiglia, come il quiz: file di famiglia e «Cancella tutto». Spese, numeri utili, intervallo dei controlli, calendario del ciuccio e compleanno sono del bambino, negli extra; se a un bambino manca un numero, il pronto soccorso usa quello scritto per un fratello.
+- `brushlings.backup-health.v1` ricorda solo quando un file di famiglia è uscito e quando è stato provato: è di questo telefono e non entra nel file.
+- L’«Amico ospite» del timer di «Tutti insieme» non ha profilo: a fine timer non si scrive niente su di lui.
 - Lo schermo resta acceso solo durante una sessione.
 
 ## Password del file e telefono in più

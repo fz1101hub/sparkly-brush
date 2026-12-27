@@ -205,7 +205,7 @@ export function FamilyBackupCard({ only }: { only?: "export" | "restore" }) {
                 label={t("familyBackup.autoShare")}
                 accessibilityLabel={`${t("familyBackup.autoShare")}: ${t("familyBackup.autoFile", { date: day(file.day) })}`}
                 disabled={busy}
-                onPress={() => void run(() => shareAutoBackup(file.uri, t("familyBackup.title")))}
+                onPress={() => void run(() => shareAutoBackup(file, t("familyBackup.title")))}
               />
             </View>
           ))}

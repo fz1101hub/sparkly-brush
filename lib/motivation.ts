@@ -24,7 +24,7 @@ export type MotivationInputs = {
 export function motivationUpdates(extras: Extras, inputs: MotivationInputs): Partial<Extras> {
   const { history, familyHistories, completedSessions, now } = inputs;
   const updates: Partial<Extras> = {};
-  const album = awardStickers(extras.album, history);
+  const album = awardStickers(extras.album, history, extras.birthday);
   if (album) updates.album = album;
   const start = weekStart(now);
   for (const week of [previousWeekStart(start), start]) {

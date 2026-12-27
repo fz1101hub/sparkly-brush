@@ -1,4 +1,5 @@
 import MaterialIcons from "@/components/app-icon";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -98,6 +99,7 @@ export function DentistQuestions() {
 
 /** Toothache, ulcers, bleeding gums with their day: a note for the dentist, never a diagnosis. */
 export function DiscomfortDiary() {
+  const router = useRouter();
   const runAction = useAsyncAction();
   const colors = useColors();
   const { t, formatDate } = useI18n();
@@ -123,6 +125,7 @@ export function DiscomfortDiary() {
         <MaterialIcons accessible={false} name="info-outline" size={20} color="#6F5100" />
         <Text style={[villageStyles.small, styles.copy, { color: "#17213A" }]}>{t("discomfort.note")}</Text>
       </View>
+      <VillageButton testID="discomfort-first-aid" secondary icon="medical-services" label={t("firstAid.title")} onPress={() => router.push("/(tabs)/first-aid")} />
       <ChoiceChips<DiscomfortKind>
         label={t("discomfort.kindLabel")}
         testIDPrefix="discomfort-kind"

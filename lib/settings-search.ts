@@ -5,7 +5,7 @@ import type { SettingsGroup } from "@/lib/settings-groups";
 
 /** The parts of the settings screen that can be reached one by one. */
 export type SettingsSection =
-  | "profiles" | "theme" | "visible" | "inclusion" | "village"
+  | "profiles" | "birthday" | "theme" | "visible" | "inclusion" | "village"
   | "length" | "companion" | "media" | "bedtime" | "manualBrush" | "holiday"
   | "reminders"
   | "language" | "general" | "parentLock" | "privacy" | "guide" | "wipe";
@@ -23,6 +23,7 @@ export type SettingsEntry = {
 
 export const SETTINGS_INDEX: readonly SettingsEntry[] = [
   { id: "profiles", title: "familyPicker.title", words: "find.words.profiles", group: "child", section: "profiles" },
+  { id: "birthday", title: "birthday.title", words: "find.words.birthday", group: "child", section: "birthday" },
   { id: "theme", title: "themePicker.title", words: "find.words.theme", group: "child", section: "theme" },
   { id: "visible", title: "visible.title", words: "find.words.visible", group: "child", section: "visible" },
   { id: "inclusion", title: "inclusion.title", words: "find.words.inclusion", group: "child", section: "inclusion" },
@@ -46,6 +47,7 @@ export const SETTINGS_INDEX: readonly SettingsEntry[] = [
   { id: "wipe", title: "wipe.title", words: "find.words.wipe", group: "app", section: "wipe" },
   { id: "backup", title: "family.nav.backup", words: "find.words.backup", route: "/(tabs)/backup" },
   { id: "backupLock", title: "lock.title", words: "find.words.lock", route: "/(tabs)/backup" },
+  { id: "backupCheck", title: "backupCheck.title", words: "find.words.backupCheck", route: "/(tabs)/backup" },
   { id: "mergePhones", title: "find.mergePhones", words: "find.words.mergePhones", route: "/(tabs)/backup" },
   { id: "device", title: "tabs.toothbrush", words: "find.words.device", route: "/(tabs)/device" },
   { id: "history", title: "tabs.history", words: "find.words.history", route: "/(tabs)/history" },
@@ -53,6 +55,10 @@ export const SETTINGS_INDEX: readonly SettingsEntry[] = [
   { id: "booklet", title: "booklet.title", words: "find.words.booklet", route: "/(tabs)/dental-booklet" },
   { id: "questions", title: "questions.title", words: null, route: "/(tabs)/dental-booklet" },
   { id: "discomfort", title: "discomfort.title", words: "find.words.discomfort", route: "/(tabs)/dental-booklet" },
+  { id: "firstAid", title: "firstAid.title", words: "find.words.firstAid", route: "/(tabs)/first-aid" },
+  { id: "numbers", title: "numbers.title", words: "find.words.numbers", route: "/(tabs)/parent" },
+  { id: "expenses", title: "expenses.title", words: "find.words.expenses", route: "/(tabs)/dental-booklet" },
+  { id: "checkup", title: "checkup.open", words: "find.words.checkup", route: "/(tabs)/parent" },
   { id: "dentistVisit", title: "dentist.title", words: "find.words.dentistVisit", route: "/(tabs)/parent" },
   { id: "streakDays", title: "streakDays.title", words: "find.words.streakDays", route: "/(tabs)/parent" },
   { id: "rewards", title: "family.parent.rewardsTitle", words: "find.words.rewards", route: "/(tabs)/parent" },
@@ -60,6 +66,9 @@ export const SETTINGS_INDEX: readonly SettingsEntry[] = [
   { id: "grownUps", title: "grownUps.title", words: "find.words.grownUps", route: "/(tabs)/grown-ups" },
   { id: "familyQuiz", title: "familyQuiz.title", words: "find.words.familyQuiz", route: "/(tabs)/family-quiz" },
   { id: "homeVoices", title: "homeVoices.title", words: "find.words.homeVoices", route: "/(tabs)/home-voices" },
+  { id: "familyStories", title: "familyStories.title", words: "find.words.familyStories", route: "/(tabs)/family-stories" },
+  { id: "habit", title: "habit.title", words: "find.words.habit", route: "/(tabs)/habit" },
+  { id: "guest", title: "guest.name", words: "find.words.guest", route: "/(tabs)/siblings?guest=1" },
   { id: "newPhone", title: "newPhone.title", words: "find.words.newPhone", route: "/(tabs)/new-phone" },
   { id: "babysitter", title: "babysitter.open", words: "find.words.babysitter", route: "/(tabs)/babysitter" },
 ];

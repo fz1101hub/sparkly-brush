@@ -24,6 +24,10 @@ Niente di questo è stato rivisto da un dentista o da un madrelingua: i dubbi gi
 nativi) e i testi su fastidi, domande per il dentista e spazzolino manuale: sezione 12. Controllati solo struttura,
 plurali, alfabeto e nomi dei pulsanti; **da validare tutti**.
 
+**27 dicembre 2026, quarta serie:** aggiunti il pronto soccorso dei denti, il calendario per ciuccio e pollice e i testi
+su controlli e spese, in undici lingue: sezione 13. **Il pronto soccorso va approvato da un dentista prima di pubblicare
+l’app**: qui un errore può fare danno.
+
 Legenda della revisione: ☐ da rivedere · ☑ approvato · ✎ da correggere (annotare accanto).
 
 ## 1. Quiz del sorriso
@@ -1081,3 +1085,105 @@ L’elenco delle cose da segnare e, soprattutto, l’avviso su quando chiamare s
 In arabo va anche guardata l’app intera su un telefono: righe, frecce e fogli stampati sono specchiati, mentre la mappa
 dei denti, gli orari, i codici e i disegni restano da sinistra a destra. Le cifre sono 0-9 e il calendario è gregoriano.
 Il fine settimana dei promemoria resta sabato e domenica.
+
+## 13. Quarta serie di funzioni (27 dicembre 2026)
+
+### Pronto soccorso dei denti (dentista pediatrico, obbligatorio prima della pubblicazione)
+
+Fonti lette: linee guida IADT 2020 sui [denti definitivi usciti](https://doi.org/10.1111/edt.12573) e sui
+[denti da latte](https://eprints.whiterose.ac.uk/161686/1/IADT%20guidelines%20-%20Injuries%20in%20the%20primary%20dentition.pdf);
+[NHS](https://www.nhs.uk/conditions/knocked-out-tooth/);
+[Sydney Children’s Hospitals](https://www.schn.health.nsw.gov.au/factsheets/tooth-injuries-older-children);
+American Academy of Pediatrics su [dente uscito](https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/First-Aid-for-a-Knocked-Out-Permanent-Tooth.aspx)
+e su [labbro e lingua](https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/First-Aid-for-Bites-or-Cuts-to-a-Childs-Tongue-or-Lip.aspx);
+[Seattle Children’s](https://www.seattlechildrens.org/conditions/a-z/mouth-injury).
+
+**Senza una fonte diretta, scelte per prudenza:** «Non forzarlo» per il dente spostato (`firstAid.moved.1`); «Nel dubbio
+non rimetterlo: tienilo nel latte» (`firstAid.unsure`). Sono le prime da guardare.
+
+- ☐ `firstAid.emergencyTitle`: Prima il bambino, poi il dente
+- ☐ `firstAid.emergencyText`: Chiama subito il numero di emergenza se il bambino:
+- ☐ `firstAid.sign.asleep`: non si sveglia o si comporta in modo strano
+- ☐ `firstAid.sign.breath`: respira o inghiotte a fatica
+- ☐ `firstAid.sign.blood`: perde molto sangue
+- ☐ `firstAid.sign.jaw`: fa fatica ad aprire o chiudere la bocca
+- ☐ `firstAid.sign.neck`: ha un forte dolore al collo
+
+**È uscito un dente definitivo**
+
+- ☐ `firstAid.permanentOut.1`: Trova il dente e prendilo dalla parte bianca, senza toccare la radice.
+- ☐ `firstAid.permanentOut.2`: Se è sporco, sciacqualo piano con latte, soluzione fisiologica o la saliva del bambino. Non strofinarlo.
+- ☐ `firstAid.permanentOut.3`: Se riesci, rimettilo subito al suo posto e fai mordere piano un fazzoletto pulito per tenerlo fermo.
+- ☐ `firstAid.permanentOut.4`: Se non riesci, mettilo nel latte, o nella saliva in un bicchierino. Non lasciarlo asciugare.
+- ☐ `firstAid.permanentOut.5`: Vai subito dal dentista o al pronto soccorso, con il dente: contano i minuti.
+
+**È uscito un dente da latte**
+
+- ☐ `firstAid.babyOut.1`: Non rimettere il dente da latte: potresti rovinare quello che cresce sotto.
+- ☐ `firstAid.babyOut.2`: Fai mordere piano un fazzoletto pulito per 10 minuti: di solito il sangue si ferma.
+- ☐ `firstAid.babyOut.3`: Chiama il dentista in giornata: deve controllare il dente che sta sotto. Se sanguina ancora, vai subito.
+
+**Un dente si è rotto**
+
+- ☐ `firstAid.broken.1`: Cerca il pezzo e mettilo nel latte: a volte il dentista può riattaccarlo.
+- ☐ `firstAid.broken.2`: Se il bordo taglia, fai mordere un fazzoletto umido per proteggere la lingua.
+- ☐ `firstAid.broken.3`: Chiama il dentista in giornata; subito se fa molto male o al centro del dente c’è un punto rosso.
+- ☐ `firstAid.broken.4`: Se non trovi il pezzo, dillo al dentista: potrebbe essere stato inghiottito.
+
+**Un dente si muove o si è spostato**
+
+- ☐ `firstAid.moved.1`: Non forzarlo: lascia che sia il dentista a rimetterlo a posto.
+- ☐ `firstAid.moved.2`: Dai solo cibi morbidi.
+- ☐ `firstAid.moved.3`: Chiama il dentista in giornata; subito se il dente è molto spostato o impedisce di chiudere la bocca.
+
+**Sanguina il labbro o la lingua**
+
+- ☐ `firstAid.lip.1`: Premi un panno pulito sul taglio per 10 minuti, senza alzarlo per guardare.
+- ☐ `firstAid.lip.2`: Da fuori, appoggia del ghiaccio avvolto in un panno.
+- ☐ `firstAid.lip.3`: Vai dal medico se dopo 15 minuti sanguina ancora, se il taglio è profondo o più lungo di 2 cm, o se attraversa il bordo del labbro o della lingua.
+
+- ☐ `firstAid.unsure`: Non sai se è da latte? I denti davanti di solito cambiano dai 6 anni. Nel dubbio non rimetterlo: tienilo nel latte e vai subito dal dentista.
+- ☐ `firstAid.note`: Sono indicazioni di primo soccorso: non sostituiscono il dentista e il medico.
+
+Il pulsante di emergenza mostra 112 nei Paesi dell’Unione europea, Regno Unito, Svizzera, Norvegia, Islanda e
+Liechtenstein, 911 negli Stati Uniti e in Canada; altrove c’è solo la frase, senza numero.
+
+### Addio al ciuccio o al pollice (dentista o pediatra)
+
+Fonti: [AAPD, politica sui ciucci](https://www.aapd.org/media/Policies_Guidelines/P_Pacifiers.pdf) (smettere entro i 36 mesi,
+rinforzo positivo) e [AAP](https://www.healthychildren.org/English/ages-stages/baby/crying-colic/Pages/Pacifiers-and-Thumb-Sucking.aspx).
+I passi e il numero di stelle (7, 7 e 14) sono una scelta dell’app, non di una linea guida.
+
+- ☐ `habit.intro`: Un passo alla volta, senza fretta e senza rimproveri: le stelle guadagnate restano sempre.
+- ☐ `habit.advice`: Per i grandi: lodi e piccoli premi aiutano più dei rimproveri. Se dopo i 3 anni non riesce a smettere, parlane con il dentista o il pediatra.
+- ☐ `habit.stage.sleep`: Solo per dormire
+- ☐ `habit.stage.night`: Solo di notte
+- ☐ `habit.stage.goodbye`: Addio del tutto
+- ☐ `habit.hardReply`: Capita a tutti. Domani si riprova, e le tue stelle restano tutte qui.
+- ☐ `habit.nextStep`: Sta andando bene! Se siete pronti, il prossimo passo è: {stage}.
+- ☐ `habit.party`: Tante stelle: il saluto è riuscito! Volete festeggiare?
+
+### Controlli, spese, ospite
+
+L’intervallo dei controlli lo dà il dentista: l’app non ne consiglia uno.
+
+- ☐ `checkup.every`: Ogni quanto tornare, come vi ha detto il dentista
+- ☐ `checkup.needVisit`: Scrivi l’ultima visita nel libretto dentale: i mesi si contano da lì.
+- ☐ `checkup.next`: Prossimo controllo: verso il {date}.
+- ☐ `checkup.overdue`: Il controllo era previsto verso il {date}: è ora di prenotarlo.
+- ☐ `expenses.text`: Quanto avete pagato e quando, con il totale per anno di pagamento. Conserva fatture e ricevute: le regole per le tasse cambiano da Paese a Paese.
+- ☐ `guest.text`: Un amico dorme da voi? Scegli «Amico ospite»: il timer guida anche lui, e di lui non si salva niente. Ognuno usa il suo spazzolino o la sua testina.
+
+`guest.text` dice che ognuno usa il suo spazzolino o la sua testina: è una regola d’igiene comune, senza una fonte citata.
+
+### Dubbi di traduzione già noti
+
+| Lingua | Da controllare |
+| --- | --- |
+| Tutte | «Pollice»: in portoghese e rumeno è tradotto con «dito» («dedo», «deget»), come si dice di solito a un bambino |
+| Français | «tétine» per ciuccio (in Belgio e Québec «suce», «tutute»); «Copain invité» |
+| Nederlands | «huisartsenpost» vale per i Paesi Bassi, in Belgio si dice «huisarts van wacht» |
+| Polski | «nocna pomoc» per la guardia medica; «pogotowie» per il pronto soccorso |
+| Română | «medic de gardă»; «sigilări» |
+| Українська | «черговий лікар»; «відділення невідкладної допомоги» |
+| العربية | «المصاصة» per il ciuccio (in alcuni Paesi «اللهاية»); «سن» al maschile nel pronto soccorso |

@@ -5,6 +5,8 @@ import { StyleSheet, View } from "react-native";
 import { TextInput } from "@/components/app-text-input";
 import { DateField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
+import { NextCheckup } from "@/components/next-checkup";
+import { UsefulNumbers } from "@/components/useful-numbers";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
@@ -18,8 +20,8 @@ import { MAX_NOTE_LENGTH } from "@/lib/extras";
 import { requestNotifications } from "@/lib/reminder-platform";
 
 /**
- * Family area: the next dentist visit with its reminder (voce 32) and the note shown in the
- * babysitter guide (voce 34). Both belong to the active child and are in the backup.
+ * Family area: the next dentist visit with its reminder (voce 32) and the one after it, the useful
+ * numbers and the note shown in the babysitter guide (voce 34). All belong to the active child and are in the backup.
  */
 export function ParentCareSettings() {
   // The form starts from the saved values: it waits for them.
@@ -57,6 +59,12 @@ function ParentCareForm() {
       <View testID="dentist-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("dentist.title")}</Text>
         <Text style={[styles.text, { color: colors.muted }]}>{t("dentist.text")}</Text>
+        <NextCheckup
+          onDay={(proposed) => {
+            setDay(proposed);
+            setMessage(null);
+          }}
+        />
         <Text style={[styles.label, { color: colors.foreground }]}>{t("dentist.dateLabel")}</Text>
         <DateField testID="dentist-date" label={t("dentist.dateLabel")} value={day} min={today} onChange={setDay} />
         <Text style={[styles.label, { color: colors.foreground }]}>{t("dentist.noticeLabel")}</Text>
@@ -90,6 +98,8 @@ function ParentCareForm() {
           onPress={() => router.push("/(tabs)/dental-booklet")}
         />
       </View>
+
+      <UsefulNumbers />
 
       <View testID="babysitter-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("babysitter.screenTitle")}</Text>

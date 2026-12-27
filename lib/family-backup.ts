@@ -32,6 +32,10 @@ export async function restoreFamilyBackup(_backup: FamilyBackupFile, _defaultNam
   throw new Error(unavailable);
 }
 
+export async function checkFamilyBackup(_backup: FamilyBackupFile): Promise<{ children: number; sessions: number }> {
+  throw new Error(unavailable);
+}
+
 export class FamilyRestoreInterrupted extends Error {}
 
 export type AutoBackupSettings = { enabled: boolean; lastAt: number | null; directoryUri: string | null; copyFailed: boolean };
@@ -56,7 +60,7 @@ export async function listAutoBackups(): Promise<AutoBackupFile[]> {
 export async function openAutoBackup(_uri: string): Promise<FamilyFile> {
   throw new Error(unavailable);
 }
-export async function shareAutoBackup(_uri: string, _dialogTitle: string): Promise<void> {
+export async function shareAutoBackup(_file: AutoBackupFile, _dialogTitle: string): Promise<void> {
   throw new Error(unavailable);
 }
 export async function deleteFamilyFiles(): Promise<void> {}

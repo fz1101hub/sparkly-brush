@@ -55,6 +55,23 @@ describe("che cosa si unisce", () => {
     expect(mergeExtras(merged, theirs)).toEqual(merged);
   });
 
+  it("spese, numeri, controllo, calendario e compleanno: niente va perso e niente raddoppia", () => {
+    const spent = (id: string, cents: number) => ({ id, day: "2026-05-01", cents, currency: "EUR", note: "" });
+    const mine: Extras = { ...DEFAULT_EXTRAS, dentalExpenses: [spent("a", 4500)], doctorPhone: "", checkupMonths: 6, album: { ...DEFAULT_EXTRAS.album, birthdays: ["2025"] } };
+    const theirs: Extras = {
+      ...DEFAULT_EXTRAS, dentalExpenses: [spent("a", 4500), spent("b", 9000)], doctorPhone: "116117", checkupMonths: 12, birthday: "12-27",
+      habit: { kind: "thumb", stage: "night", startedOn: "2026-12-01", days: [], doneOn: null }, album: { ...DEFAULT_EXTRAS.album, birthdays: ["2025", "2026"] },
+    };
+    const merged = mergeExtras(mine, theirs);
+    expect(merged.dentalExpenses.map((item) => item.id)).toEqual(["a", "b"]);
+    expect(merged.doctorPhone).toBe("116117");
+    expect(merged.checkupMonths).toBe(6);
+    expect(merged.birthday).toBe("12-27");
+    expect(merged.habit?.stage).toBe("night");
+    expect(merged.album.birthdays).toEqual(["2025", "2026"]);
+    expect(mergeExtras(merged, theirs)).toEqual(merged);
+  });
+
   it("la domanda già fatta al dentista su un telefono è fatta anche sull'altro", () => {
     const question = { id: "q1", text: "Quando il primo controllo?", createdAt: 1, asked: false } as unknown as Extras["dentistQuestions"][number];
     const merged = mergeExtras({ ...DEFAULT_EXTRAS, dentistQuestions: [question] }, { ...DEFAULT_EXTRAS, dentistQuestions: [{ ...question, asked: true }] });

@@ -11,6 +11,7 @@ import {
 import { DesignText as Text } from "@/components/design-text";
 
 import { AppHeader } from "@/components/app-header";
+import { BirthdaySettings } from "@/components/birthday-settings";
 import { FamilyPicker } from "@/components/family-picker";
 import { ManualBrushSettings } from "@/components/dental-notes";
 import { ParentGuard } from "@/components/parent-guard";
@@ -201,6 +202,7 @@ export default function SettingsScreen() {
         {group === "child" ? (
           <>
             <Section id="profiles" target={target} onPlace={place}><FamilyPicker /></Section>
+            <Section id="birthday" target={target} onPlace={place}><BirthdaySettings /></Section>
             <Section id="theme" target={target} onPlace={place}><ThemePicker /></Section>
             <Section id="visible" target={target} onPlace={place}><VisibleFeaturesSettings /></Section>
             <Section id="inclusion" target={target} onPlace={place}><InclusionSettings /></Section>

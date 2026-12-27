@@ -10,6 +10,8 @@ async function completeFirstRun(page: Page) {
 }
 
 test("il quiz di casa: la domanda scritta dai genitori si gioca nel quiz e si può correggere", async ({ page }) => {
+  // By night the village sleeps and no game can be played.
+  await page.clock.setFixedTime(new Date(2026, 11, 26, 10, 0));
   await completeFirstRun(page);
   await page.goto("/settings");
   await page.getByTestId("settings-search").fill("indovinelli");

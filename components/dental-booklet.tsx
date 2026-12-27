@@ -59,6 +59,7 @@ export function DentalBooklet() {
             visit: extras.dentistVisit ? formatDate(new Date(`${extras.dentistVisit.day}T12:00:00`).getTime(), { day: "numeric", month: "long" }) : "—",
           })}
         </Text>
+        <VillageButton testID="booklet-checkup" secondary icon="event" label={t("checkup.open")} onPress={() => router.push("/(tabs)/parent")} />
         <VillageButton testID="booklet-teeth" secondary icon="grid-view" label={t("booklet.teeth")} onPress={() => router.push("/(tabs)/tooth-mouse")} />
       </View>
       <View testID="booklet-form" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>

@@ -1,14 +1,19 @@
 import MaterialIcons from "@/components/app-icon";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
+import type { ComponentProps } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
 import { HomeMotivation } from "@/components/home-motivation";
 import { useExtras } from "@/contexts/extras-context";
+import { useOptionalFamily } from "@/contexts/family-context-value";
 import { useI18n } from "@/contexts/locale-context";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
+import { isBirthday } from "@/lib/birthday";
 import { localDateKey } from "@/lib/day-progress";
 import { daysToVisit, headDaysLeft } from "@/lib/dental-care";
+import { checkupSoon, nextCheckup } from "@/lib/dental-plan";
+import { habitStars } from "@/lib/habit";
 import type { TranslationKey } from "@/lib/i18n";
 import { extraStepOf } from "@/lib/session-tips";
 
@@ -16,20 +21,34 @@ const DENTIST_SHOWN_DAYS = 14;
 
 /**
  * Under the start button on Today: the surprise extra step of the day (voce 56) and, in the two
- * weeks before it, the countdown to the dentist visit with a link to get ready (voce 32); a manual
- * toothbrush three months old is also said here.
+ * weeks before it, the countdown to the dentist visit with a link to get ready (voce 32). Also the
+ * birthday, the stars of the pacifier calendar, a check-up to book and a manual toothbrush three
+ * months old.
  */
 export function HomeExtras({ ink }: { ink: string }) {
   const { t } = useI18n();
   const router = useRouter();
   const { extras } = useExtras();
+  const family = useOptionalFamily();
   const today = useCurrentDayTimestamp();
+  const todayKey = localDateKey(today);
   const step = extraStepOf(today);
-  const done = extras.extraStepDays.includes(localDateKey(today));
+  const done = extras.extraStepDays.includes(todayKey);
   const visitIn = extras.dentistVisit ? daysToVisit(extras.dentistVisit.day, today) : null;
   const newBrush = extras.manualBrushOn !== null && headDaysLeft(extras.manualBrushOn, today) <= 0;
+  const checkup = checkupSoon(nextCheckup(extras, todayKey), todayKey);
+  const { habit } = extras;
+  const name = family?.active.name ?? "";
+  const named = name !== "" && name !== t("family.profile.defaultName");
+  const link = (testID: string, icon: ComponentProps<typeof MaterialIcons>["name"], text: string, route: Href) => (
+    <Pressable testID={testID} accessibilityRole="button" onPress={() => router.push(route)} style={[styles.row, styles.button]}>
+      <MaterialIcons accessible={false} name={icon} size={20} color={ink} />
+      <Text style={[styles.text, { color: ink, fontWeight: "800" }]}>{text}</Text>
+    </Pressable>
+  );
   return (
     <View style={styles.stack}>
+      {isBirthday(extras.birthday, todayKey) ? link("home-birthday", "cake", named ? t("birthday.home", { name }) : t("birthday.doneShort"), "/(tabs)/birthday") : null}
       <View testID="home-extra-step" style={styles.row}>
         <MaterialIcons accessible={false} name={done ? "check-circle" : "auto-awesome"} size={20} color={ink} />
         <Text style={[styles.text, { color: ink }]}>
@@ -50,17 +69,9 @@ export function HomeExtras({ ink }: { ink: string }) {
           </Text>
         </Pressable>
       ) : null}
-      {newBrush ? (
-        <Pressable
-          testID="home-manual-brush"
-          accessibilityRole="button"
-          onPress={() => router.push("/(tabs)/settings?group=brushing")}
-          style={[styles.row, styles.button]}
-        >
-          <MaterialIcons accessible={false} name="brush" size={20} color={ink} />
-          <Text style={[styles.text, { color: ink, fontWeight: "800" }]}>{t("manualBrush.home")}</Text>
-        </Pressable>
-      ) : null}
+      {checkup ? link("home-checkup", "event", t("checkup.home"), "/(tabs)/parent") : null}
+      {newBrush ? link("home-manual-brush", "brush", t("manualBrush.home"), "/(tabs)/settings?group=brushing") : null}
+      {habit && !habit.doneOn ? link("home-habit", "star", t("habit.home", { count: habitStars(habit) }), "/(tabs)/habit") : null}
       <HomeMotivation ink={ink} />
     </View>
   );

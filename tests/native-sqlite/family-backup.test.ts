@@ -89,4 +89,53 @@ describe("backup di famiglia su SQLite reale", () => {
     expect(files).toHaveLength(4);
     expect(files[0]).toBe("famiglia-2026-10-15.brushlings-family");
   });
+
+  it("storie di casa, spese, calendario e compleanno tornano con il file; provarlo non cambia niente", async () => {
+    const app = await loadStorage();
+    await app.storage.getBrushStorage("primary").initializeHistoryStorage();
+    await app.storage.getBrushStorage("primary").saveSessionWithLifetime(manual("emma-1", morning));
+    const { getExtrasStorage, DEFAULT_EXTRAS } = await import("@/lib/extras");
+    const { newHabit, markHabitDay } = await import("@/lib/habit");
+    const { familyStoriesRecord } = await import("@/lib/family-stories");
+    const mine = {
+      ...DEFAULT_EXTRAS, checkupMonths: 6 as const, doctorPhone: "116117", birthday: "12-27",
+      dentalExpenses: [{ id: "e1", day: "2026-05-01", cents: 4550, currency: "EUR", note: "visita" }],
+      habit: markHabitDay(newHabit("pacifier", "sleep", "2026-12-01"), "2026-12-02", true),
+    };
+    await getExtrasStorage("primary").save(mine);
+    await familyStoriesRecord.change((current) => ({ ...current, stories: [{ id: "s1", title: "Il drago", hero: "bloopi", locale: "it", pages: ["C’era una volta."] }] }));
+    const { parseFamilyBackup } = await import("@/lib/family-backup-format");
+    const text = JSON.stringify(await (await import("@/lib/family-backup.native")).buildFamilyBackup("Emma"));
+
+    const phone = await freshInstall();
+    const family = await import("@/lib/family-backup.native");
+    const stories = (await import("@/lib/family-stories")).familyStoriesRecord;
+    const extras = await import("@/lib/extras");
+    // «Prova un file»: read and counted, and this phone stays empty.
+    expect(await family.checkFamilyBackup(parseFamilyBackup(text))).toEqual({ children: 1, sessions: 1 });
+    expect((await stories.load()).stories).toEqual([]);
+    expect((await extras.getExtrasStorage("primary").load()).dentalExpenses).toEqual([]);
+    await phone.storage.getBrushStorage("primary").initializeHistoryStorage();
+    expect((await phone.storage.getBrushStorage("primary").loadHistoryBundle()).lifetimeProgress.completedSessions).toBe(0);
+    const broken = parseFamilyBackup(text);
+    await expect(family.checkFamilyBackup({ ...broken, children: [{ ...broken.children[0], database: Buffer.from("non è un database").toString("base64") }] })).rejects.toThrow();
+
+    await family.restoreFamilyBackup(parseFamilyBackup(text), "Emma");
+    const back = await extras.getExtrasStorage("primary").load();
+    expect(back).toMatchObject({ checkupMonths: 6, doctorPhone: "116117", birthday: "12-27", dentalExpenses: mine.dentalExpenses, habit: mine.habit });
+    expect((await stories.load()).stories.map((story) => story.title)).toEqual(["Il drago"]);
+    await family.mergeFamilyBackup(parseFamilyBackup(text), { primary: { kind: "merge", into: "primary" } }, "Emma");
+    expect((await stories.load()).stories).toHaveLength(1);
+    expect((await extras.getExtrasStorage("primary").load()).dentalExpenses).toHaveLength(1);
+  });
+
+  it("ricorda quando un file è uscito dal telefono", async () => {
+    const app = await loadStorage();
+    await app.storage.getBrushStorage("primary").initializeHistoryStorage();
+    const { backupHealthRecord } = await import("@/lib/backup-health");
+    expect((await backupHealthRecord.load()).sharedAt).toBeNull();
+    const before = Date.now();
+    await (await import("@/lib/family-backup.native")).exportFamilyBackup("File di famiglia", "Emma");
+    expect((await backupHealthRecord.load()).sharedAt).toBeGreaterThanOrEqual(before);
+  });
 });

@@ -47,9 +47,9 @@ describe("storie con la voce di casa", () => {
   it("i bambini vedono solo le storie complete", () => {
     const voices = normalizeHomeVoices({ readings: [reading, { ...reading, id: "r2", pages: [page, null, page, page] }] });
     expect(voices.readings.map((item) => item.reader)).toEqual(["nonna Rosa", "nonna Rosa"]);
-    expect(readingsOf(voices, "water").map((item) => item.id)).toEqual(["r1"]);
-    expect(readingsOf(voices, "plaque")).toEqual([]);
-    expect(readingsOf(null, "water")).toEqual([]);
+    expect(readingsOf(voices, "water", 4).map((item) => item.id)).toEqual(["r1"]);
+    expect(readingsOf(voices, "plaque", 4)).toEqual([]);
+    expect(readingsOf(null, "water", 4)).toEqual([]);
   });
 
   it("nomi di file e storie inventati restano fuori", () => {

@@ -6,6 +6,7 @@ import { TextInput } from "@/components/app-text-input";
 import { DesignText as Text } from "@/components/design-text";
 
 import { AppHeader } from "@/components/app-header";
+import { BackupReminder } from "@/components/backup-health";
 import { FamilyNavigation } from "@/components/family-navigation";
 import { GoalApproval } from "@/components/goal-approval";
 import { StreakDays } from "@/components/streak-days";
@@ -154,6 +155,7 @@ export default function ParentDashboardScreen() {
         </View>
 
         {demoMode ? <DemoModeNotice onExit={() => runAction(setDemoMode(false))} /> : null}
+        <BackupReminder />
         <SessionGrowthCard />
 
         <View

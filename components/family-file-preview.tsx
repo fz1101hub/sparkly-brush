@@ -69,6 +69,7 @@ export function FamilyFilePreview({ backup, lock, disabled, replaceOnly = false,
         </Text>
       ))}
       {backup.familyQuiz?.questions.length ? <Text style={text}>• {t("familyQuiz.inBackup", { count: backup.familyQuiz.questions.length })}</Text> : null}
+      {backup.familyStories?.stories.length ? <Text style={text}>• {t("familyStories.inBackup", { count: backup.familyStories.stories.length })}</Text> : null}
       {backup.homeVoices?.length ? <Text style={text}>• {t("homeVoices.inBackup", { count: backup.homeVoices.length })}</Text> : null}
       {replaceOnly ? null : (
         <>

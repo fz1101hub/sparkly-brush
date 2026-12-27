@@ -1,6 +1,7 @@
 import type { Extras } from "@/lib/extras";
 import type { FamilyBackupFile } from "@/lib/family-backup-format";
 import { MAX_FAMILY_PROFILES, type ChildProfile } from "@/lib/family-profiles";
+import { mergeHabits } from "@/lib/habit";
 import { normalizeGrownUps, type GrownUps } from "@/lib/grown-ups";
 import { mergeMonthStatLists } from "@/lib/reports";
 import type { VillageState } from "@/lib/village";
@@ -92,12 +93,18 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
     album: {
       rare: union(mine.album.rare, theirs.album.rare),
       season: union(mine.album.season, theirs.album.season),
+      birthdays: union(mine.album.birthdays, theirs.album.birthdays),
       countedIds: union(theirs.album.countedIds, mine.album.countedIds),
     },
     dentalRecords: unionBy(mine.dentalRecords, theirs.dentalRecords, (item) => item.id),
     discomforts: unionBy(mine.discomforts, theirs.discomforts, (item) => item.id),
     dentistQuestions: unionBy(mine.dentistQuestions, theirs.dentistQuestions, (item) => item.id)
       .map((question) => (asked.has(question.id) ? { ...question, asked: true } : question)),
+    checkupMonths: mine.checkupMonths ?? theirs.checkupMonths,
+    dentalExpenses: unionBy(mine.dentalExpenses, theirs.dentalExpenses, (item) => item.id),
+    doctorPhone: mine.doctorPhone || theirs.doctorPhone,
+    habit: mergeHabits(mine.habit, theirs.habit),
+    birthday: mine.birthday ?? theirs.birthday,
     creatureNames: { ...theirs.creatureNames, ...mine.creatureNames },
     ageGroup: mine.ageGroup ?? theirs.ageGroup,
     babysitterNote: mine.babysitterNote || theirs.babysitterNote,

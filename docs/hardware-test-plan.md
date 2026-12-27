@@ -77,6 +77,12 @@ Da eseguire con lo stesso report, una riga per piattaforma. Le funzioni marcate 
 | Spazzolino manuale | Da eseguire | Da eseguire | Con la data di 3 mesi prima l’avviso compare nelle impostazioni e sulla Home |
 | Arabo da destra a sinistra | Da eseguire | Da eseguire | Con il telefono in arabo e con il telefono in italiano e l’app in arabo: righe, frecce, barra e finestre (calendario, orologio, premio) sono specchiate, la mappa dei denti no; tornando all’italiano tutto torna a sinistra senza riavviare; lettere unite e leggibili |
 | Rumeno e ucraino | Da eseguire | Da eseguire | Nessuna lettera di carattere diverso nei titoli; la voce del telefono legge storie e nomi dei denti, oppure tace se non è installata |
+| Pronto soccorso: chiamata | Da eseguire | Da eseguire | Con il telefono in modalità aereo la pagina si apre e si legge; «Chiama il dentista» apre il telefono con il numero giusto, anche scritto con spazi e +39; su un tablet senza telefono compare il numero. **Non provare il pulsante 112: fermarsi prima di chiamare** |
+| Pronto soccorso: numero di emergenza | Da eseguire | Da eseguire | Con la regione del telefono in Italia compare 112; con una regione senza numero certo resta solo la frase |
+| Controllo dei backup | Da eseguire | Da eseguire | Dopo aver mandato il file su un cloud o per posta la data cambia; «Prova un file» apre quello scaricato, anche con la password, e i dati del telefono non cambiano; un file tagliato a metà viene segnalato |
+| Spese: file | Da eseguire | Da eseguire | Il file esportato si apre in Fogli, Numbers o Excel con importi e accenti giusti |
+| Storia scritta in casa | Da eseguire | Da eseguire | La voce del telefono la legge nella lingua in cui è stata scritta; registrata con la voce, il bambino la sente nella biblioteca; dopo il ripristino su un altro telefono ci sono testo e voce |
+| Compleanno | Da eseguire | Da eseguire | Mettendo la data di oggi la Home porta alla festa; una spazzolata completa, anche con il manico, dà la figurina, una sola |
 
 ## Procedura dettagliata
 

@@ -102,6 +102,21 @@ Dieci proposte, sviluppate tutte su richiesta della famiglia, con una condizione
 | 9 | Cerca nelle impostazioni | ☑ Trova la voce anche con un sinonimo o senza accenti e porta al punto giusto. |
 | 10 | Altre lingue | ☑ Rumeno, ucraino e arabo, con i plurali di ciascuna; l'arabo si legge da destra a sinistra. Traduzioni da far rileggere a un madrelingua. |
 
+## Quarta serie di proposte (27 dicembre 2026)
+
+Otto proposte, sviluppate tutte su richiesta della famiglia, nelle undici lingue.
+
+| # | Proposta | Stato |
+|---:|---|---|
+| 1 | Pronto soccorso dei denti | ☑ Cinque casi (dente definitivo o da latte uscito, rotto, spostato, labbro o lingua), i segnali per chiamare l’emergenza e i pulsanti per chiamare dentista e pediatra. Funziona senza internet, si apre anche dal blocco genitori e dalla scheda babysitter. Il numero di emergenza compare solo nei Paesi in cui è certo (112 e 911). **Testi da far approvare a un dentista prima di pubblicare.** |
+| 2 | Controllo dei backup | ☑ Backup → «Il backup è al sicuro?»: quando un file è uscito l’ultima volta e «Prova un file», che lo apre e conta bambini e spazzolate senza cambiare niente. Avviso nell’area genitori se manca un file recente (un mese) e ci sono almeno 14 spazzolate; si può rimandare di un mese. Limite: l’app sa che il file è stato consegnato al foglio di condivisione, non dove è finito. |
+| 3 | Prossimo controllo | ☑ Il genitore sceglie 3, 4, 6 o 12 mesi, come ha detto il dentista. Il giorno dopo la visita l’app chiede se è stata fatta, la scrive nel libretto e propone la data nuova; un mese prima lo ricorda sulla Home. |
+| 4 | Addio al ciuccio o al pollice | ☑ Tre passi (solo per dormire, solo di notte, addio). Una stella per ogni giorno riuscito; un giorno difficile non toglie niente e i giorni non si contano di fila. Il passo successivo lo decide la famiglia. |
+| 5 | Spese del dentista | ☑ Importo, giorno e nota, con il totale per anno di pagamento e per valuta; esportazione per il foglio di calcolo con le spese di tutti i bambini. Nessuna regola fiscale nell’app: cambiano da Paese a Paese. |
+| 6 | Compleanno | ☑ Giorno e mese, senza anno: festa con le candeline e una figurina speciale all’anno con una spazzolata completa. Senza la data l’album si completa lo stesso. |
+| 7 | Storie inventate da voi | ☑ Fino a 20 storie di quattro pagine, nella biblioteca accanto alle altre, lette dal telefono o con la voce registrata. Entrano nel file di famiglia. |
+| 8 | Amico ospite | ☑ In «Tutti insieme» il timer guida anche un ospite, da solo o con i bambini di casa. Non si crea un profilo e di lui non si salva niente. |
+
 Il backup di un solo bambino, i rapporti e i file fatti prima di mettere la password restano leggibili da chi li riceve: l'app lo dice.
 
 ## Durante i due minuti

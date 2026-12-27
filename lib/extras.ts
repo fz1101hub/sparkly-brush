@@ -2,10 +2,14 @@ import { isBrushlingId, type BrushlingId } from "@/lib/brushlings";
 import { EMPTY_AWARDS, normalizeAwards, type AlbumAwards } from "@/lib/album";
 import { DEFAULT_AVATAR, normalizeAvatar, type Avatar } from "@/lib/avatar";
 import { ZONE_COUNT, type ZoneSeconds } from "@/lib/handle-zones";
+import { normalizeBirthday } from "@/lib/birthday";
 import { BEDTIME_ITEMS, type BedtimeDone, type BedtimeItem } from "@/lib/bedtime";
 import { EPISODES } from "@/lib/learning/serial-story";
 import { AGE_GROUPS, DENTIST_NOTICE_DAYS, type AgeGroup, type DentistNoticeDays } from "@/lib/dental-care";
-import { normalizeDiscomforts, normalizeQuestions, type DentistQuestion, type Discomfort } from "@/lib/dental-notes";
+import { cleanLine, normalizeDiscomforts, normalizeQuestions, type DentistQuestion, type Discomfort } from "@/lib/dental-notes";
+import { CHECKUP_MONTHS, normalizeExpenses, type CheckupMonths, type DentalExpense } from "@/lib/dental-plan";
+import { MAX_PHONE_LENGTH } from "@/lib/first-aid";
+import { normalizeHabit, type Habit } from "@/lib/habit";
 import { GOAL_IDS, GOAL_TARGETS, type GoalId, type GoalProposal, type GoalTarget } from "@/lib/milestones";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
 import { normalizeVoiceMessage, type VoiceMessage } from "@/lib/voice-message";
@@ -75,6 +79,16 @@ export type Extras = {
   /** The diary of the discomforts and the questions for the next visit. */
   discomforts: Discomfort[];
   dentistQuestions: DentistQuestion[];
+  /** Months between two check-ups, as the dentist said; null until the parent chooses. */
+  checkupMonths: CheckupMonths | null;
+  /** What the family paid at the dentist's. */
+  dentalExpenses: DentalExpense[];
+  /** A second number of the first-aid page, next to the dentist's (`clinic.phone`). */
+  doctorPhone: string;
+  /** The calendar to leave the pacifier or the thumb; null when not in use. */
+  habit: Habit | null;
+  /** MM-DD; null until the parent says it. */
+  birthday: string | null;
   /** Monthly regularity kept for the long-term chart (voce 63). */
   monthStats: MonthStat[];
   /** Local days with a complete brushing: the smile streak is longer than the recent history. */
@@ -138,6 +152,11 @@ export const DEFAULT_EXTRAS: Extras = {
   dentalRecords: [],
   discomforts: [],
   dentistQuestions: [],
+  checkupMonths: null,
+  dentalExpenses: [],
+  doctorPhone: "",
+  habit: null,
+  birthday: null,
   monthStats: [],
   brushedDays: [],
   weeklySummary: false,
@@ -249,6 +268,11 @@ export function normalizeExtras(raw: unknown): Extras {
       : [],
     discomforts: normalizeDiscomforts(value.discomforts),
     dentistQuestions: normalizeQuestions(value.dentistQuestions),
+    checkupMonths: CHECKUP_MONTHS.includes(value.checkupMonths as CheckupMonths) ? (value.checkupMonths as CheckupMonths) : null,
+    dentalExpenses: normalizeExpenses(value.dentalExpenses),
+    doctorPhone: cleanLine(value.doctorPhone, MAX_PHONE_LENGTH),
+    habit: normalizeHabit(value.habit),
+    birthday: normalizeBirthday(value.birthday),
     monthStats: normalizeMonthStats(value.monthStats),
     brushedDays: dayKeys(value.brushedDays, MAX_BRUSHED_DAYS),
     weeklySummary: value.weeklySummary === true,

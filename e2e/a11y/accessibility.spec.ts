@@ -40,6 +40,11 @@ const ADDITIONAL_ROUTES = [
   { name: "grown-ups", path: "/grown-ups", title: "I grandi di casa" },
   { name: "family-quiz", path: "/family-quiz", title: "Il quiz di casa" },
   { name: "home-voices", path: "/home-voices", title: "Storie con la vostra voce" },
+  { name: "first-aid", path: "/first-aid", title: "Pronto soccorso dei denti" },
+  { name: "habit-start", path: "/habit", title: "Addio al ciuccio o al pollice" },
+  { name: "birthday", path: "/birthday", title: "Compleanno" },
+  { name: "family-stories", path: "/family-stories", title: "Le storie di casa" },
+  { name: "guest", path: "/siblings?guest=1", title: "Amico ospite" },
   { name: "new-phone", path: "/new-phone", title: "Passa al telefono nuovo" },
   { name: "not-found", path: "/collegamento-inesistente", title: "Pagina non trovata" },
 ] as const;
@@ -265,6 +270,17 @@ test.describe("WCAG automatic audit", () => {
     await page.getByTestId("library-open-plaque").click();
     await expect(page.getByTestId("library-page")).toBeVisible();
     await scan(page, testInfo, "library-story");
+    await page.goto("/habit");
+    await page.getByTestId("habit-start").click();
+    await page.getByTestId("habit-good").click();
+    await expect(page.getByTestId("habit-reply")).toBeVisible();
+    await page.getByTestId("habit-parents").click();
+    await scan(page, testInfo, "habit-calendar");
+    await page.goto("/dental-booklet");
+    await page.getByTestId("expense-amount").fill("45,50");
+    await page.getByTestId("expense-add").click();
+    await expect(page.getByTestId("expense-remove")).toBeVisible();
+    await scan(page, testInfo, "dental-expenses");
   });
 });
 

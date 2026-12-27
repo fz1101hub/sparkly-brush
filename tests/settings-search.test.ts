@@ -15,7 +15,9 @@ describe("cerca nelle impostazioni", () => {
     expect(found("papa")).toContain("grownUps");
     expect(found("notif")).toEqual(["reminders"]);
     expect(found("tre mesi")).toContain("manualBrush");
-    expect(found("sangue")).toEqual(["discomfort"]);
+    expect(found("sangue")).toEqual(["discomfort", "firstAid"]);
+    expect(found("ciuccio")[0]).toBe("habit");
+    expect(found("fattura")).toEqual(["expenses"]);
     expect(found("  ")).toEqual([]);
     expect(found("astronave")).toEqual([]);
   });

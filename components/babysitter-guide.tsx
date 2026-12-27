@@ -1,8 +1,10 @@
 import MaterialIcons from "@/components/app-icon";
+import { useRouter } from "expo-router";
 import type { ComponentProps } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
+import { VillageButton } from "@/components/village-ui";
 import { useBraces } from "@/contexts/braces-context";
 import { useExtras } from "@/contexts/extras-context";
 import { useFamily } from "@/contexts/family-context";
@@ -19,6 +21,7 @@ type Step = { icon: ComponentProps<typeof MaterialIcons>["name"]; text: string }
  */
 export function BabysitterGuide() {
   const colors = useColors();
+  const router = useRouter();
   const { t } = useI18n();
   const { active } = useFamily();
   const { extras } = useExtras();
@@ -53,6 +56,7 @@ export function BabysitterGuide() {
           </Text>
         </View>
       ) : null}
+      <VillageButton testID="babysitter-first-aid" secondary icon="medical-services" label={t("firstAid.title")} onPress={() => router.push("/(tabs)/first-aid")} />
     </View>
   );
 }

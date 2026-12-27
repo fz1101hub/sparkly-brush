@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { useIsRtl } from "@/contexts/locale-look-context";
 
 type IconProps = ComponentProps<typeof MaterialIcons>;
+export type IconName = IconProps["name"];
 
 /** Icons that point along the reading direction; clocks, media and check marks are never mirrored. */
 const DIRECTIONAL = /^(arrow-(back|forward)|chevron-(left|right)|keyboard-(double-)?arrow-(left|right)|undo|send|menu-book|trending-(up|down))/;

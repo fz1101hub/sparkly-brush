@@ -38,6 +38,7 @@ import {
   REPORT_PERIODS,
   weeklyBoardHtml,
   type CertificateId,
+  type ClinicHeader,
   type ReportPeriod,
 } from "@/lib/reports";
 import { requestNotifications } from "@/lib/reminder-platform";
@@ -74,7 +75,9 @@ export function ReportsCenter() {
   const [period, setPeriod] = useState<ReportPeriod>(30);
   const [code, setCode] = useState("");
   const [clinicMessage, setClinicMessage] = useState<string | null>(null);
-  const [clinic, setClinic] = useState(extras.clinic);
+  // The dentist's number is also written in the Family area: only the fields being changed are kept here.
+  const [draft, setDraft] = useState<Partial<ClinicHeader>>({});
+  const clinic = { ...extras.clinic, ...draft };
   const postcard = useRef<View>(null);
   const name = family?.active.name ?? "";
   const profileId = family?.active.id ?? PRIMARY_PROFILE_ID;
@@ -230,14 +233,17 @@ export function ReportsCenter() {
             placeholderTextColor={colors.muted}
             value={clinic[field]}
             maxLength={80}
-            onChangeText={(value) => setClinic((previous) => ({ ...previous, [field]: value }))}
+            onChangeText={(value) => setDraft((previous) => ({ ...previous, [field]: value }))}
             style={input}
           />
         ))}
         <VillageButton
           testID="clinic-save"
           label={t("clinic.save")}
-          onPress={() => void apply((previous) => ({ ...previous, clinic })).then(() => setClinicMessage(t("clinic.saved")), fail)}
+          onPress={() => void apply((previous) => ({ ...previous, clinic: { ...previous.clinic, ...draft } })).then(() => {
+            setDraft({});
+            setClinicMessage(t("clinic.saved"));
+          }, fail)}
         />
         <TextInput
           testID="clinic-code-input"
@@ -260,7 +266,7 @@ export function ReportsCenter() {
               setClinicMessage(t("clinic.codeInvalid"));
               return;
             }
-            setClinic(parsed);
+            setDraft({});
             void apply((previous) => ({ ...previous, clinic: parsed })).then(() => setClinicMessage(t("clinic.codeApplied", { name: parsed.name })), fail);
           }}
         />

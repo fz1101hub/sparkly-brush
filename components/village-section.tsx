@@ -55,6 +55,7 @@ export function VillageSection() {
       actions: [
         { label: t("village.dentist.visit"), route: "/(tabs)/dentist-visit", testID: "village-visit" },
         { label: t("village.dentist.braces"), route: "/(tabs)/braces", testID: "village-braces" },
+        { label: t("firstAid.title"), route: "/(tabs)/first-aid", testID: "village-first-aid" },
       ],
     },
     {

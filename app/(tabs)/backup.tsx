@@ -5,6 +5,7 @@ import { TextInput } from "@/components/app-text-input";
 import { DesignText as Text } from "@/components/design-text";
 
 import { AppHeader } from "@/components/app-header";
+import { BackupHealthCard } from "@/components/backup-health";
 import { BackupLockCard } from "@/components/backup-lock-card";
 import { FamilyBackupCard } from "@/components/family-backup-card";
 import { ParentGuard } from "@/components/parent-guard";
@@ -837,6 +838,7 @@ export default function BackupScreen() {
           </Text>
         </View>
         <FamilyBackupCard />
+        <BackupHealthCard />
         <BackupLockCard />
       </ScrollView>
       </ParentGuard>

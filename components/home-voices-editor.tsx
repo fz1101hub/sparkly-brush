@@ -1,4 +1,4 @@
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -10,6 +10,7 @@ import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useFamilyRecord } from "@/hooks/use-family-record";
+import { useLibraryStories, type LibraryStory } from "@/hooks/use-library-stories";
 import { newNoteId } from "@/lib/dental-notes";
 import { confirmDestructive } from "@/lib/dialogs";
 import { MAX_PROFILE_NAME_LENGTH } from "@/lib/family-profiles";
@@ -17,7 +18,6 @@ import { homeVoicesAvailable, homeVoiceUri, removeHomeReading, saveHomeVoicePage
 import {
   cleanReader,
   HOME_VOICE_MAX_SECONDS,
-  HOME_VOICE_PAGES,
   homeVoicesRecord,
   MAX_HOME_READINGS,
   MAX_HOME_VOICE_BASE64,
@@ -29,14 +29,22 @@ import { playVoiceFile, stopVoiceMessage } from "@/lib/voice-playback";
 
 type Open = Omit<HomeReading, "pages">;
 
-/** Someone of the family reads a story of the library, one page at a time. */
+/** Someone of the family reads a story of the library, or one written at home, a page at a time. */
 export function HomeVoicesEditor() {
   const runAction = useAsyncAction();
   const colors = useColors();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
+  const stories = useLibraryStories();
   const voices = useFamilyRecord(homeVoicesRecord);
   const [reader, setReader] = useState("");
-  const [story, setStory] = useState<string>(STORIES[0].id);
+  // `?story=`: opened from a story just written; the screen stays mounted, so a new link moves it.
+  const params = useLocalSearchParams<{ story?: string }>();
+  const [linked, setLinked] = useState(params.story);
+  const [chosen, setStory] = useState<string>(params.story ?? STORIES[0].id);
+  if (params.story !== linked) {
+    setLinked(params.story);
+    if (params.story) setStory(params.story);
+  }
   const [open, setOpen] = useState<Open | null>(null);
   useFocusEffect(useCallback(() => () => stopVoiceMessage(), []));
 
@@ -45,8 +53,12 @@ export function HomeVoicesEditor() {
     return <VillageCard><Text testID="home-voices-app-only" style={[villageStyles.body, { color: colors.foreground }]}>{t("homeVoices.appOnly")}</Text></VillageCard>;
   }
   if (!voices) return null;
-  const titleOf = (id: string) => STORIES.find((item) => item.id === id)?.text[locale].title ?? "";
-  if (open) return <PageRecorder reading={open} saved={voices.readings.find((item) => item.id === open.id)} onClose={() => setOpen(null)} />;
+  const storyOf = (key: string) => stories.find((item) => item.key === key);
+  // A story deleted meanwhile is no longer a choice.
+  const story = storyOf(chosen) ? chosen : STORIES[0].id;
+  const titleOf = (key: string) => storyOf(key)?.title ?? "—";
+  const opened = open ? storyOf(open.story) : undefined;
+  if (open && opened) return <PageRecorder reading={open} story={opened} saved={voices.readings.find((item) => item.id === open.id)} onClose={() => setOpen(null)} />;
 
   const full = voices.readings.length >= MAX_HOME_READINGS;
   const name = cleanReader(reader);
@@ -81,7 +93,7 @@ export function HomeVoicesEditor() {
               testIDPrefix="home-voices-story"
               value={story}
               onChange={setStory}
-              options={STORIES.map((item) => ({ value: item.id, label: item.text[locale].title }))}
+              options={stories.map((item) => ({ value: item.key, label: item.title }))}
             />
             <VillageButton
               testID="home-voices-start"
@@ -96,13 +108,14 @@ export function HomeVoicesEditor() {
       <Text accessibilityRole="header" style={[villageStyles.title, { color: colors.foreground }]}>{t("homeVoices.list")}</Text>
       {voices.readings.length ? voices.readings.map((reading) => {
         const label = t("homeVoices.item", { story: titleOf(reading.story), reader: reading.reader });
-        const missing = missingPages(reading);
+        const text = storyOf(reading.story);
+        const missing = missingPages(reading, text?.pages.length ?? 0);
         return (
           <VillageCard key={reading.id}>
             <Text style={[villageStyles.body, { color: colors.foreground, fontWeight: "800" }]}>{label}</Text>
             <Text testID={`home-reading-${reading.id}`} style={[villageStyles.small, { color: colors.foreground }]}>{missing ? t("homeVoices.missing", { count: missing }) : t("homeVoices.ready")}</Text>
             <View style={villageStyles.row}>
-              <VillageButton secondary icon="mic" label={t("homeVoices.open")} accessibilityLabel={`${t("homeVoices.open")}: ${label}`} onPress={() => setOpen(reading)} />
+              {text ? <VillageButton secondary icon="mic" label={t("homeVoices.open")} accessibilityLabel={`${t("homeVoices.open")}: ${label}`} onPress={() => setOpen(reading)} /> : null}
               <VillageButton secondary icon="delete-outline" label={t("homeVoices.remove")} accessibilityLabel={`${t("homeVoices.remove")}: ${label}`} onPress={() => remove(reading)} />
             </View>
           </VillageCard>
@@ -113,25 +126,24 @@ export function HomeVoicesEditor() {
 }
 
 /** Each page is saved as soon as it is recorded: closing half-way loses nothing. */
-function PageRecorder({ reading, saved, onClose }: { reading: Open; saved: HomeReading | undefined; onClose: () => void }) {
+function PageRecorder({ reading, story: { key: story, title, pages }, saved, onClose }: { reading: Open; story: LibraryStory; saved: HomeReading | undefined; onClose: () => void }) {
   const runAction = useAsyncAction();
   const colors = useColors();
-  const { t, locale } = useI18n();
-  const [page, setPage] = useState(() => Math.max(0, saved?.pages.findIndex((item) => !item) ?? 0));
+  const { t } = useI18n();
+  const [page, setPage] = useState(() => Math.max(0, saved?.pages.slice(0, pages.length).findIndex((item) => !item) ?? 0));
   const [failed, setFailed] = useState(false);
-  const { title, pages } = STORIES.find((item) => item.id === reading.story)!.text[locale];
   const recorded = saved?.pages[page];
   const go = (next: number) => {
     stopVoiceMessage();
     setFailed(false);
     setPage(next);
   };
-  const { id, story, reader, createdAt } = reading;
+  const { id, reader, createdAt } = reading;
   return (
     <>
       <VillageCard>
         <Text accessibilityRole="header" style={[villageStyles.title, { color: colors.foreground }]}>{t("homeVoices.item", { story: title, reader })}</Text>
-        <Text style={[villageStyles.small, { color: colors.muted }]}>{t("library.page", { current: page + 1, total: HOME_VOICE_PAGES })}</Text>
+        <Text style={[villageStyles.small, { color: colors.muted }]}>{t("library.page", { current: page + 1, total: pages.length })}</Text>
         <Text testID="home-voices-page" style={[styles.page, { color: colors.foreground }]}>{pages[page]}</Text>
         <Text style={[villageStyles.small, { color: colors.muted }]}>{t("homeVoices.hint", { seconds: HOME_VOICE_MAX_SECONDS })}</Text>
         {/* A new recorder for each page: turning the page stops the microphone. */}
@@ -155,10 +167,10 @@ function PageRecorder({ reading, saved, onClose }: { reading: Open; saved: HomeR
       </VillageCard>
       <View style={villageStyles.row}>
         {page > 0 ? <VillageButton testID="home-voices-previous" secondary icon="arrow-back" label={t("visit.previous")} onPress={() => go(page - 1)} /> : null}
-        {page + 1 < HOME_VOICE_PAGES ? <VillageButton testID="home-voices-next" icon="arrow-forward" label={t("quiz.next")} onPress={() => go(page + 1)} /> : null}
+        {page + 1 < pages.length ? <VillageButton testID="home-voices-next" icon="arrow-forward" label={t("quiz.next")} onPress={() => go(page + 1)} /> : null}
         <VillageButton
           testID="home-voices-close"
-          secondary={page + 1 < HOME_VOICE_PAGES}
+          secondary={page + 1 < pages.length}
           icon="check"
           label={t("homeVoices.finish")}
           onPress={() => {

@@ -16,6 +16,7 @@ import {
   type LockedFamilyFile,
   type Progress,
 } from "@/lib/backup-lock";
+import { noteShared } from "@/lib/backup-health";
 import { createBackupManifest, parseBackupManifest, type BrushlingsBackupManifest } from "@/lib/backup";
 import { getBracesStorage } from "@/lib/braces";
 import { getBrushStorage } from "./brush-storage.native";
@@ -38,6 +39,7 @@ import { localDateKey } from "@/lib/day-progress";
 import { joinGrownUps, mergeExtras, mergePlanProblem, mergeVillage, type MergePlan } from "@/lib/family-merge";
 import { loadFamilyProfiles, saveFamilyProfiles } from "@/lib/family-profiles";
 import { familyQuizRecord, joinFamilyQuiz } from "@/lib/family-quiz";
+import { familyStoriesRecord, joinFamilyStories } from "@/lib/family-stories";
 import { changeGrownUps, loadGrownUps, mergeGrownUps } from "@/lib/grown-ups";
 import { runRestoreOperation } from "@/lib/history-operation";
 import { getParentRewardsStorage } from "@/lib/parent-rewards";
@@ -104,6 +106,7 @@ export async function buildFamilyBackup(defaultName: string): Promise<FamilyBack
     children,
     grownUps: await loadGrownUps(),
     familyQuiz: await familyQuizRecord.load(),
+    familyStories: await familyStoriesRecord.load(),
     homeVoices: await saveReadings(),
   };
 }
@@ -152,6 +155,7 @@ export async function exportFamilyBackup(dialogTitle: string, defaultName: strin
     if (!(await Sharing.isAvailableAsync())) throw new Error("La condivisione file non è disponibile su questo dispositivo");
     await Sharing.shareAsync(file.uri, { mimeType: "application/json", UTI: "public.json", dialogTitle });
     handed = true;
+    await noteShared(backup.createdAt).catch(() => undefined);
   } finally {
     if (!handed && file.exists) file.delete();
   }
@@ -190,6 +194,22 @@ async function prepareChild(child: FamilyBackupChild): Promise<PreparedChild> {
   } finally {
     if (temporary.exists) temporary.delete();
   }
+}
+
+/**
+ * «Funziona davvero?»: every child's database in the file is opened and checked as before a
+ * restore, and nothing on the phone changes.
+ */
+export async function checkFamilyBackup(backup: FamilyBackupFile): Promise<{ children: number; sessions: number }> {
+  clearLeftoverFiles();
+  let sessions = 0;
+  for (const child of backup.children) {
+    const { uri, manifest } = await prepareChild(child);
+    sessions += manifest.archivedSessionCount;
+    const copy = new File(uri);
+    if (copy.exists) copy.delete();
+  }
+  return { children: backup.children.length, sessions };
 }
 
 async function restoreChild({ profileId, uri, manifest }: PreparedChild): Promise<void> {
@@ -246,8 +266,9 @@ export async function restoreFamilyBackup(backup: FamilyBackupFile, defaultName:
 }
 
 /** What the parents made for everyone; adding it twice changes nothing. */
-async function addFamilyContents({ familyQuiz, homeVoices }: FamilyBackupFile): Promise<void> {
+async function addFamilyContents({ familyQuiz, familyStories, homeVoices }: FamilyBackupFile): Promise<void> {
   if (familyQuiz) await familyQuizRecord.change((current) => joinFamilyQuiz(current, familyQuiz));
+  if (familyStories) await familyStoriesRecord.change((current) => joinFamilyStories(current, familyStories));
   if (homeVoices) await addReadings(homeVoices);
 }
 
@@ -383,8 +404,9 @@ export async function openAutoBackup(uri: string): Promise<FamilyFile> {
   return readFamilyFile(await new File(uri).text());
 }
 
-export async function shareAutoBackup(uri: string, dialogTitle: string): Promise<void> {
+export async function shareAutoBackup({ uri, day }: AutoBackupFile, dialogTitle: string): Promise<void> {
   await Sharing.shareAsync(uri, { mimeType: "application/json", UTI: "public.json", dialogTitle });
+  await noteShared(new Date(`${day}T12:00:00`).getTime()).catch(() => undefined);
 }
 
 /** With «delete all data»: the automatic files and whatever a share left in the cache. */

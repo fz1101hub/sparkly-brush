@@ -24,6 +24,9 @@ export type HomeVoices = { version: 1; readings: HomeReading[] };
 export type SavedReading = Omit<HomeReading, "pages"> & { pages: ({ audio: string; seconds: number } | null)[] };
 
 const ID = /^[a-z0-9-]{1,40}$/;
+/** A story written at home (family-stories.ts) is told apart from the library's by this name. */
+export const familyStoryKey = (id: string) => `casa-${id}`;
+const isStory = (key: unknown): key is string => typeof key === "string" && (/^casa-[a-z0-9-]{1,30}$/.test(key) || STORIES.some((story) => story.id === key));
 const FILE = /^[a-z0-9-]{1,80}\.m4a$/;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 const cleanSeconds = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? Math.min(HOME_VOICE_MAX_SECONDS, Math.max(1, Math.round(value))) : 1);
@@ -32,7 +35,7 @@ export const cleanReader = (name: unknown) => cleanLine(name, MAX_PROFILE_NAME_L
 function normalizeReading<Page>(raw: unknown, page: (value: Record<string, unknown>) => Page | null): (Omit<HomeReading, "pages"> & { pages: (Page | null)[] }) | null {
   const value = raw as Partial<HomeReading> | null;
   const reader = cleanReader(value?.reader);
-  if (!value || typeof value.id !== "string" || !ID.test(value.id) || !STORIES.some((story) => story.id === value.story) || !reader || !Array.isArray(value.pages)) return null;
+  if (!value || typeof value.id !== "string" || !ID.test(value.id) || !isStory(value.story) || !reader || !Array.isArray(value.pages)) return null;
   const pages = Array.from({ length: HOME_VOICE_PAGES }, (_, index) => {
     const item = value.pages![index] as unknown;
     return item && typeof item === "object" ? page(item as Record<string, unknown>) : null;
@@ -59,8 +62,9 @@ export const normalizeSavedReadings = (raw: unknown): SavedReading[] =>
 
 export const homeVoicesRecord = createFamilyRecord("brushlings.home-voices.v1", normalizeHomeVoices);
 
-export const missingPages = (reading: HomeReading) => reading.pages.filter((page) => !page).length;
+/** `pages`: how many the story has; one written at home can be shorter. */
+export const missingPages = (reading: HomeReading, pages: number) => reading.pages.slice(0, pages).filter((page) => !page).length;
 
 /** What a child can listen to: with a page missing the story would stop half-way. */
-export const readingsOf = (voices: HomeVoices | null, story: string) =>
-  (voices?.readings ?? []).filter((reading) => reading.story === story && missingPages(reading) === 0);
+export const readingsOf = (voices: HomeVoices | null, story: string, pages: number) =>
+  (voices?.readings ?? []).filter((reading) => reading.story === story && missingPages(reading, pages) === 0);

@@ -43,7 +43,7 @@ describe("storie con la voce di casa", () => {
     const { homeVoicesRecord, readingsOf } = await import("@/lib/home-voices");
     const { homeVoiceUri } = await import("@/lib/home-voice-files.native");
     const { File } = await import("expo-file-system");
-    const [reading, ...others] = readingsOf(await homeVoicesRecord.load(), "water");
+    const [reading, ...others] = readingsOf(await homeVoicesRecord.load(), "water", 4);
     expect(others).toEqual([]);
     expect(await new File(homeVoiceUri(reading.pages[2]!)).text()).toBe("r1-2");
     expect(recordings()).toHaveLength(4);
