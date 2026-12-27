@@ -32,6 +32,11 @@ l’app**: qui un errore può fare danno.
 punti della bocca del diario dei fastidi e i testi su medaglie, anno, libretto e canzone, in undici lingue: sezione 14.
 **Guida e cure vanno approvate da un dentista prima di pubblicare l’app.**
 
+**27 dicembre 2026, rilettura delle due serie:** confrontati con l’italiano tutti i 332 testi nuovi nelle undici lingue.
+Corretti 81 testi: «è uscito un dente» (in italiano, francese, rumeno e arabo sembrava un dente che spunta), «subito»
+troppo debole in portoghese, «dopo i 3 anni» che poteva sembrare una durata, il genere di «dente» in arabo e il nome del
+file spagnolo dell’anno. È una rilettura automatica: **non sostituisce quella di un madrelingua**.
+
 Legenda della revisione: ☐ da rivedere · ☑ approvato · ✎ da correggere (annotare accanto).
 
 ## 1. Quiz del sorriso
@@ -1113,7 +1118,7 @@ non rimetterlo: tienilo nel latte» (`firstAid.unsure`). Sono le prime da guarda
 - ☐ `firstAid.sign.jaw`: fa fatica ad aprire o chiudere la bocca
 - ☐ `firstAid.sign.neck`: ha un forte dolore al collo
 
-**È uscito un dente definitivo**
+**È saltato via un dente definitivo**
 
 - ☐ `firstAid.permanentOut.1`: Trova il dente e prendilo dalla parte bianca, senza toccare la radice.
 - ☐ `firstAid.permanentOut.2`: Se è sporco, sciacqualo piano con latte, soluzione fisiologica o la saliva del bambino. Non strofinarlo.
@@ -1121,7 +1126,7 @@ non rimetterlo: tienilo nel latte» (`firstAid.unsure`). Sono le prime da guarda
 - ☐ `firstAid.permanentOut.4`: Se non riesci, mettilo nel latte, o nella saliva in un bicchierino. Non lasciarlo asciugare.
 - ☐ `firstAid.permanentOut.5`: Vai subito dal dentista o al pronto soccorso, con il dente: contano i minuti.
 
-**È uscito un dente da latte**
+**È saltato via un dente da latte**
 
 - ☐ `firstAid.babyOut.1`: Non rimettere il dente da latte: potresti rovinare quello che cresce sotto.
 - ☐ `firstAid.babyOut.2`: Fai mordere piano un fazzoletto pulito per 10 minuti: di solito il sangue si ferma.
@@ -1185,12 +1190,13 @@ L’intervallo dei controlli lo dà il dentista: l’app non ne consiglia uno.
 | Lingua | Da controllare |
 | --- | --- |
 | Tutte | «Pollice»: in portoghese e rumeno è tradotto con «dito» («dedo», «deget»), come si dice di solito a un bambino |
+| English | «pacifier» in un testo per il resto britannico: nel Regno Unito si dice «dummy», che negli Stati Uniti non si capisce |
 | Français | «tétine» per ciuccio (in Belgio e Québec «suce», «tutute»); «Copain invité» |
 | Nederlands | «huisartsenpost» vale per i Paesi Bassi, in Belgio si dice «huisarts van wacht» |
 | Polski | «nocna pomoc» per la guardia medica; «pogotowie» per il pronto soccorso |
-| Română | «medic de gardă»; «sigilări» |
+| Română | «medic de gardă»; «sigilări»; «ceafă» per il collo che fa male («gât» è anche la gola) |
 | Українська | «черговий лікар»; «відділення невідкладної допомоги» |
-| العربية | «المصاصة» per il ciuccio (in alcuni Paesi «اللهاية»); «سن» al maschile nel pronto soccorso |
+| العربية | «اللهاية» per il ciuccio (in alcuni Paesi «المصاصة», che vuol dire anche lecca-lecca); «سن» sempre al femminile |
 
 ## 14. Quinta serie di funzioni (27 dicembre 2026)
 

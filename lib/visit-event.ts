@@ -10,7 +10,7 @@ export type VisitEvent = { title: string; start: Date; end: Date; allDay: boolea
 
 const HOUR = 3_600_000;
 
-/** Without a time it takes the whole day: at noon, the same day whatever zone the calendar counts in. */
+/** Without a time it takes the whole day: at noon, far from the days before and after. */
 export function visitEvent(visit: DentistVisit, clinic: ClinicHeader, title: string): VisitEvent {
   const day = parseLocalDateKey(visit.day);
   const [hour, minute] = (visit.time ?? "12:00").split(":").map(Number);
@@ -23,6 +23,12 @@ export function visitEvent(visit: DentistVisit, clinic: ClinicHeader, title: str
     location: [clinic.name, clinic.address].filter(Boolean).join(", "),
     phone: clinic.phone,
   };
+}
+
+/** Android counts a whole day in universal time: noon in New Zealand is still the day before there. */
+export function wholeDayInUtc({ start }: VisitEvent): { start: Date; end: Date } {
+  const noon = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate(), 12);
+  return { start: new Date(noon), end: new Date(noon + HOUR) };
 }
 
 const escapeText = (text: string) => text.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");

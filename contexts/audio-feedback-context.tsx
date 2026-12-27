@@ -38,10 +38,11 @@ function setVolume(player: AudioPlayer, volume: number): void {
 function playOwnSong(player: AudioPlayer, uri: string, elapsed: number): () => void {
   player.replace(uri);
   player.loop = true;
-  const loaded = player.addListener("playbackStatusUpdate", (status) => {
-    if (!status.isLoaded || !(status.duration > 0)) return;
+  const loaded = player.addListener("playbackStatusUpdate", () => {
+    // Asked to the player: on Android the last news of the tune before can still arrive here.
+    if (!player.isLoaded || !(player.duration > 0)) return;
     loaded.remove();
-    const position = songPosition(elapsed, status.duration);
+    const position = songPosition(elapsed, player.duration);
     if (position > 0) void player.seekTo(position).catch(() => undefined);
   });
   player.play();

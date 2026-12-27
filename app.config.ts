@@ -131,6 +131,8 @@ const config: ExpoConfig = {
     "./plugins/with-android-orientation-compat",
     // Long-press shortcut «Start brushing» (voce 43), opening sparklybrush://start.
     "./plugins/with-android-shortcuts",
+    // What Google's backup of the phone leaves out, to stay under its limit for each app.
+    "./plugins/with-android-backup-rules",
     [
       // Home-screen widget with the streak and the next brushing (voce 42), Android only.
       "react-native-android-widget",

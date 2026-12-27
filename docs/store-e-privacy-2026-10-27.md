@@ -12,14 +12,14 @@ Limiti degli store: titolo App Store 30 caratteri, sottotitolo 30; titolo Play 3
 - Notifiche: solo locali (promemoria, visita dal dentista, riepilogo settimanale); nessun token push.
 - Backup: file creati solo quando il genitore lo chiede o, se lo attiva, ogni settimana nella memoria dell’app e in una cartella che sceglie; escono dal telefono solo tramite il foglio di condivisione o la cartella scelta. Il genitore può mettere una password al file di famiglia (cifrato sul telefono, AES-GCM); il backup di un solo bambino, i rapporti e i file precedenti restano leggibili da chi li riceve.
 - Password dimenticata: la recuperano solo il codice di recupero o un telefono che ha già aperto il file. Non esiste una chiave nostra: non va promesso il recupero nei testi degli store.
-- Copia automatica del telefono (iCloud, Google): se è attiva nel telefono, comprende anche i dati dell’app; la gestisce il sistema, non l’app.
+- Copia automatica del telefono (iCloud, Google): se è attiva nel telefono, comprende anche i dati dell’app; la gestisce il sistema, non l’app. Google salva al massimo 25 MB per app e oltre non salva niente: per questo su Android restano fuori le canzoni scelte dalla famiglia e i file del backup settimanale (`plugins/with-android-backup-rules.js`); passando i dati da telefono a telefono va tutto.
 - Foto (solo iOS): permesso di sola aggiunta, usato quando si sceglie «Salva immagine» per la cartolina.
 - L’informativa in breve è anche nell’app, nelle undici lingue.
 - Face ID / impronta: solo per aprire l’area genitori; l’app riceve solo «riuscito» o «non riuscito».
 - Microfono: solo quando il genitore registra il messaggio vocale per il bambino (al massimo 20 secondi); l’audio resta negli extra di quel bambino sul telefono e nei backup che il genitore fa. Anche quando un adulto registra una storia (al massimo 40 secondi per pagina): i file restano sul telefono e nel file di famiglia.
 - Telefonate: i pulsanti del pronto soccorso aprono il telefono con il numero già scritto (`tel:`); nessun permesso, la chiamata la fa partire la persona e l’app non sa se è stata fatta.
 - Calendario: l’app apre il modulo del telefono già compilato (nome, giorno, ora, studio e telefono della visita) e non chiede né usa il permesso di leggerlo; lo salva la persona. Il file .ics esce solo con il foglio di condivisione. Le voci di Apple su calendario e promemoria in `Info.plist` ci sono perché la libreria li comprende, non perché l’app li legga. Se il calendario è di Google o di iCloud, l’evento segue le loro regole.
-- Canzone scelta dalla famiglia: il file audio viene copiato nella cartella dell’app su quel telefono, non esce e non entra nei backup dell’app (solo il titolo).
+- Canzone scelta dalla famiglia: il file audio viene copiato nella cartella dell’app su quel telefono, non esce e non entra nei backup dell’app (solo il titolo) né nella copia di Google; può entrare in quella di iCloud.
 - Compleanno: solo giorno e mese, senza anno; facoltativo.
 - Amico ospite: non si chiede il nome e non si salva niente.
 - Fotocamera: solo lo «Specchio» durante la spazzolata, se il genitore lo attiva; mostra l’immagine e basta, non scatta foto, non registra e non salva nulla.

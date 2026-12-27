@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import config from "../app.config";
 import nativeEnglish from "../locales/native/en.json";
+import { addBackupRules, EXTRACTION_XML, FULL_BACKUP_XML, LEFT_OUT } from "../plugins/with-android-backup-rules";
 
 import { SUPPORTED_LOCALES } from "@/lib/locale-types";
 
@@ -55,6 +56,25 @@ describe("native permission configuration", () => {
     expect(config.ios?.requireFullScreen).toBe(true);
     expect(config.plugins).toContain("./plugins/with-android-orientation-compat");
     expect(pluginOptions("expo-router")).toMatchObject({ sitemap: false });
+  });
+
+  it("keeps songs and weekly files out of Google's backup, which over 25 MB saves nothing", () => {
+    expect(config.plugins).toContain("./plugins/with-android-backup-rules");
+    const manifest = { manifest: { application: [{ $: { "android:name": ".MainApplication", "android:allowBackup": "true" } }] } } as unknown as Parameters<typeof addBackupRules>[0];
+    expect((addBackupRules(manifest) as unknown as { manifest: { application: { $: Record<string, string> }[] } }).manifest.application[0].$).toEqual({
+      "android:name": ".MainApplication",
+      "android:allowBackup": "true",
+      "android:fullBackupContent": "@xml/backup_rules",
+      "android:dataExtractionRules": "@xml/data_extraction_rules",
+    });
+    // The folders are the ones the app writes in; from phone to phone everything still goes.
+    const folders = [
+      /const FOLDER = "(\w+)"/.exec(readFileSync("lib/own-song-files.native.ts", "utf8"))![1],
+      /new Directory\(Paths\.document, "(\w+)"\)/.exec(readFileSync("lib/family-backup.native.ts", "utf8"))![1],
+    ];
+    expect(LEFT_OUT).toEqual(folders);
+    for (const folder of folders) for (const xml of [FULL_BACKUP_XML, EXTRACTION_XML]) expect(xml).toContain(`<exclude domain="file" path="${folder}" />`);
+    expect(EXTRACTION_XML).not.toContain("device-transfer");
   });
 
   it("lets the backup picker reach iCloud Drive and ships EAS profiles with remote build numbers", async () => {

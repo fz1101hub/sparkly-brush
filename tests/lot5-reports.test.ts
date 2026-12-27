@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { BrushSession } from "@/lib/brush-types";
+import { mergeClinics } from "@/lib/family-merge";
 import {
   certificateHtml,
   clinicCode,
@@ -102,6 +103,13 @@ describe("codice dello studio (voce 30)", () => {
     expect(parseClinicCode(code.slice(0, -1) + (code.endsWith("a") ? "b" : "a"))).toBeNull();
     expect(parseClinicCode("ciao")).toBeNull();
     expect(parseClinicCode(clinicCode({ name: "", address: "x", phone: "" }))).toBeNull();
+  });
+
+  it("senza telefono nel codice resta il numero scritto a casa, ma non quello di un altro studio", () => {
+    const fromCode = { name: "Studio Verdi", address: "", phone: "" };
+    expect(mergeClinics(fromCode, { name: "", address: "", phone: "02 123456" }).phone).toBe("02 123456");
+    expect(mergeClinics(fromCode, { name: "studio verdi", address: "", phone: "02 123456" }).phone).toBe("02 123456");
+    expect(mergeClinics(fromCode, { name: "Studio Rossi", address: "", phone: "02 123456" }).phone).toBe("");
   });
 });
 

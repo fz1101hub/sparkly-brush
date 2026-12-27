@@ -1,6 +1,7 @@
 import { createEventInCalendarAsync } from "expo-calendar/legacy";
+import { Platform } from "react-native";
 
-import type { VisitEvent } from "@/lib/visit-event";
+import { wholeDayInUtc, type VisitEvent } from "@/lib/visit-event";
 
 /**
  * The calendar's own form, already filled in: the parent saves it there. The app asks no permission
@@ -9,11 +10,12 @@ import type { VisitEvent } from "@/lib/visit-event";
 export const canOpenCalendar = true;
 
 export async function openInCalendar(event: VisitEvent): Promise<boolean> {
+  const { start, end } = event.allDay && Platform.OS === "android" ? wholeDayInUtc(event) : event;
   try {
     await createEventInCalendarAsync({
       title: event.title,
-      startDate: event.start,
-      endDate: event.end,
+      startDate: start,
+      endDate: end,
       allDay: event.allDay,
       location: event.location || undefined,
       notes: event.phone || undefined,

@@ -81,7 +81,7 @@ function unionBy<T>(mine: readonly T[], theirs: readonly T[], key: (item: T) => 
 }
 
 /** By field, unless they are two different clinics: this phone can have only the number to call. */
-function mergeClinics(mine: ClinicHeader, theirs: ClinicHeader): ClinicHeader {
+export function mergeClinics(mine: ClinicHeader, theirs: ClinicHeader): ClinicHeader {
   if (mine.name && theirs.name && !sameName(mine.name, theirs.name)) return mine;
   return { name: mine.name || theirs.name, address: mine.address || theirs.address, phone: mine.phone || theirs.phone };
 }
@@ -100,6 +100,8 @@ function mergeRecords(mine: readonly DentalRecord[], theirs: readonly DentalReco
 
 /** The later visit, as the earlier one may already have been; not one that is in the booklet. */
 function mergeVisits(mine: Extras["dentistVisit"], theirs: Extras["dentistVisit"], records: readonly DentalRecord[]): Extras["dentistVisit"] {
+  // The same visit, with the time written on the other phone only.
+  if (mine && !mine.time && theirs?.time && theirs.day === mine.day) return mergeVisits({ ...mine, time: theirs.time }, null, records);
   const open = [mine, theirs].filter((visit) => visit !== null && !records.some((record) => record.kind === "visit" && record.day === visit.day));
   return open.reduce((latest, visit) => (!latest || visit!.day > latest.day ? visit : latest), null);
 }

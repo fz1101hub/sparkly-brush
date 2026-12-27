@@ -81,6 +81,13 @@ describe("che cosa si unisce", () => {
     expect(join(clinic("Studio Rossi", ""), clinic("Studio Verdi", "333 123456"))).toEqual(clinic("Studio Rossi", ""));
   });
 
+  it("l'orario scritto solo sull'altro telefono arriva alla stessa visita, con il preavviso di qui", () => {
+    const visit = (day: string, noticeDays: 1 | 3, time?: string) => ({ ...DEFAULT_EXTRAS, dentistVisit: { day, noticeDays, ...(time ? { time } : {}) } });
+    expect(mergeExtras(visit("2027-01-10", 1), visit("2027-01-10", 3, "16:30")).dentistVisit).toEqual({ day: "2027-01-10", noticeDays: 1, time: "16:30" });
+    expect(mergeExtras(visit("2027-01-10", 1, "09:00"), visit("2027-01-10", 3, "16:30")).dentistVisit).toEqual({ day: "2027-01-10", noticeDays: 1, time: "09:00" });
+    expect(mergeExtras(visit("2027-01-10", 1), visit("2027-01-09", 3, "16:30")).dentistVisit).toEqual({ day: "2027-01-10", noticeDays: 1 });
+  });
+
   it("la visita già confermata non torna da confermare e nel libretto resta una sola", () => {
     const visit = (id: string, note = "", day = "2026-01-10") => ({ id, kind: "visit" as const, day, note });
     const planned = { day: "2026-01-10", noticeDays: 1 } as Extras["dentistVisit"];

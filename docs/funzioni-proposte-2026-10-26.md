@@ -134,6 +134,12 @@ Otto proposte, sviluppate tutte su richiesta della famiglia, nelle undici lingue
 | 7 | Il libro delle vostre storie | ☑ Una storia scritta in casa diventa un libretto di otto pagine su un solo foglio A4 da piegare e tagliare, con il bambino come autore e spazi per disegnare. In arabo si apre dall’altra parte. |
 | 8 | La vostra canzone | ☑ Un file audio del telefono (fino a 25 MB) accompagna la spazzolata al posto della canzone dell’app, si abbassa sotto le voci e negli ultimi secondi. Solo nell’app sul telefono; i brani di Spotify e simili non si possono usare. Nel backup entra il titolo, non l’audio: sull’altro telefono si sceglie di nuovo. |
 
+Revisione del 27 dicembre, con due lettori indipendenti: corretti il libretto che su iPhone sarebbe uscito più piccolo del
+foglio, i titoli lunghi tagliati in copertina, la canzone che su Android poteva ripartire dall’inizio dopo una pausa, il
+giorno della visita nel calendario in Nuova Zelanda, l’orario perso unendo due telefoni, il numero di un altro studio
+tenuto leggendo il codice di quello nuovo e 81 testi. Su Android le canzoni e i file settimanali restano fuori dalla copia
+di Google, che oltre 25 MB non salva più niente.
+
 ## Durante i due minuti
 
 | # | Funzione | Descrizione | Impegno | Note |

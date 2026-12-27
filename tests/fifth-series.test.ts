@@ -13,10 +13,10 @@ import { translate, type TranslationKey, type TranslationParams } from "@/lib/i1
 import { SUPPORTED_LOCALES } from "@/lib/locale-types";
 import { normalizeOwnSong, SONG_FADE_SECONDS, songExtension, songFilePrefix, songPosition, songTitle, songVolume, SONG_VOLUME, SONG_VOLUME_UNDER_VOICE } from "@/lib/own-song";
 import { dentistReport, dentistReportHtml } from "@/lib/reports";
-import { BOOKLET_ROWS, bookletFontSize, bookletPages, storyBookletHtml } from "@/lib/story-booklet";
+import { BOOKLET_ROWS, bookletFontSize, bookletPages, coverTitleSize, storyBookletHtml } from "@/lib/story-booklet";
 import { placeLabel } from "@/lib/tooth-label";
 import { TREATMENTS } from "@/lib/treatments";
-import { visitEvent, visitIcs } from "@/lib/visit-event";
+import { visitEvent, visitIcs, wholeDayInUtc } from "@/lib/visit-event";
 import { recapLines, usualYear, yearRecap, yearRecapHtml, yearSeason, yearsToTell } from "@/lib/year-recap";
 
 const text = translate as (locale: string, key: string, params?: TranslationParams) => string;
@@ -104,8 +104,21 @@ describe("la visita nel calendario", () => {
     expect(timed).toMatchObject({ allDay: false, start: new Date(2027, 0, 15, 16, 30), end: new Date(2027, 0, 15, 17, 30) });
     const day = visitEvent({ day: "2027-01-15", noticeDays: 3 }, clinic, "Dentista: Emma");
     expect(day.allDay).toBe(true);
-    // Whatever zone the calendar reads it in, it is still that day.
-    expect([day.start, day.end].map((date) => date.toISOString().slice(0, 10))).toEqual(["2027-01-15", "2027-01-15"]);
+    expect([day.start, day.end].map((date) => date.getDate())).toEqual([15, 15]);
+  });
+
+  it("on Android a whole day is that day in universal time, from Hawaii to New Zealand", () => {
+    const zone = process.env.TZ;
+    try {
+      for (const TZ of ["Pacific/Auckland", "Pacific/Apia", "Europe/Rome", "Pacific/Honolulu"]) {
+        process.env.TZ = TZ;
+        const { start, end } = wholeDayInUtc(visitEvent({ day: "2027-01-10", noticeDays: 3 }, clinic, "x"));
+        expect([start, end].map((date) => date.toISOString()), TZ).toEqual(["2027-01-10T12:00:00.000Z", "2027-01-10T13:00:00.000Z"]);
+      }
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
   });
 
   it("writes a file calendars can read: lines, escapes, ends of day and of year", () => {
@@ -235,6 +248,25 @@ describe("il libro delle vostre storie", () => {
     expect(long).toBeLessThan(16);
     expect(long).toBeGreaterThan(9);
     expect(bookletFontSize("a\n".repeat(60))).toBe(7);
+    // Words are not broken: twelve of them need more lines than their letters alone would.
+    expect(bookletFontSize("elefante ".repeat(12).trim(), 24)).toBeLessThan(bookletFontSize("e".repeat(107), 24));
+    expect(bookletFontSize("PAROLA ".repeat(57))).toBeLessThan(long);
+  });
+
+  it("keeps on the cover the room for the creature and the author", () => {
+    const title = "Der kleine Drache Funkel und das Geheimnis der Zahnbürste";
+    expect(coverTitleSize("Il drago", "di Emma")).toBe(24);
+    expect(coverTitleSize(title, "von Anna")).toBeLessThan(bookletFontSize(title, 24) - 2);
+    expect(coverTitleSize(title, "von Anna")).toBeLessThanOrEqual(coverTitleSize(title, ""));
+    expect(coverTitleSize(title, "von Anna")).toBeGreaterThan(10);
+  });
+
+  it("on the phones the sheet is as wide as the page, also where the iPhone counts it smaller", () => {
+    expect(storyBookletHtml(story, "", "💧", texts, "page")).toContain("--u: max(1.248px, calc(100vw / 595))");
+    // The iPhone's print lays 595 points out on 743 px: the sheet must not be wider.
+    expect(1.248 * 595).toBeLessThan(743);
+    expect(1.248 * 595).toBeGreaterThan(742);
+    expect(storyBookletHtml(story, "", "💧", texts, "pt")).toContain("--u: 1pt");
   });
 
   it("escapes what the family wrote, and turns round for a story in Arabic", () => {

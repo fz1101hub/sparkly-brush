@@ -20,6 +20,7 @@ import { getBrushStorage } from "@/lib/brush-storage";
 import type { BrushSession } from "@/lib/brush-types";
 import { openQuestions } from "@/lib/dental-notes";
 import { localDateKey } from "@/lib/day-progress";
+import { mergeClinics } from "@/lib/family-merge";
 import { showMessage } from "@/lib/dialogs";
 import { fdiNumber, teethFor, type Dentition } from "@/lib/learning/tooth-names";
 import { canSharePostcard, sharePostcard } from "@/lib/postcard-capture";
@@ -262,7 +263,7 @@ export function ReportsCenter() {
               return;
             }
             setDraft({});
-            void apply((previous) => ({ ...previous, clinic: { ...parsed, phone: parsed.phone || previous.clinic.phone } })).then(() => setClinicMessage(t("clinic.codeApplied", { name: parsed.name })), fail);
+            void apply((previous) => ({ ...previous, clinic: mergeClinics(parsed, previous.clinic) })).then(() => setClinicMessage(t("clinic.codeApplied", { name: parsed.name })), fail);
           }}
         />
         {clinicMessage ? <Text testID="clinic-message" accessibilityLiveRegion="polite" style={[styles.text, { color: colors.foreground }]}>{clinicMessage}</Text> : null}

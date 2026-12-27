@@ -10,8 +10,11 @@ const mocks = vi.hoisted(() => {
     const listeners = new Set<(status: Status) => void>();
     const log: string[] = [];
     return {
-      log, listeners, loop: false, volume: 1,
-      replace: (uri: string) => void log.push(`replace ${uri}`),
+      log, listeners, loop: false, volume: 1, isLoaded: false, duration: 0,
+      replace(uri: string) {
+        log.push(`replace ${uri}`);
+        this.isLoaded = false;
+      },
       play: () => void log.push("play"),
       pause: () => void log.push("pause"),
       seekTo: async (seconds: number) => void log.push(`seek ${seconds}`),
@@ -49,7 +52,11 @@ const draw = (brush: Partial<typeof mocks.brush>) => act(async () => {
   mocks.brush = { ...mocks.brush, ...brush };
   root.render(<AudioFeedbackProvider>{null}</AudioFeedbackProvider>);
 });
-const loaded = (duration: number) => act(async () => { for (const listener of [...music.listeners]) listener({ isLoaded: true, duration }); });
+const news = (duration: number) => act(async () => { for (const listener of [...music.listeners]) listener({ isLoaded: true, duration }); });
+const loaded = (duration: number) => {
+  Object.assign(music, { isLoaded: true, duration });
+  return news(duration);
+};
 
 beforeEach(async () => {
   mocks.made = 0;
@@ -89,6 +96,13 @@ describe("la vostra canzone durante la spazzolata", () => {
     await loaded(40);
     await loaded(40);
     expect(music.log).toEqual(["replace file:///canzoni/primary--a.mp3", "play", "seek 10"]);
+  });
+
+  it("non prende per sua la durata della musica di prima, che su Android può arrivare in ritardo", async () => {
+    await draw({ isActive: true, activeElapsed: 50 });
+    await news(2.56);
+    await loaded(200);
+    expect(music.log).toEqual(["replace file:///canzoni/primary--a.mp3", "play", "seek 50"]);
   });
 
   it("sta sotto la voce che guida", async () => {
