@@ -1607,3 +1607,193 @@ ci sono forno, lavatrice, finestre né mensole.
 - ☐ `theatre.which`: Quale scenetta?
 - ☐ `theatre.listen`: Ascolta le voci
 - ☐ `theatre.printScene`: Stampa il copione
+
+## 17. Ottava serie di funzioni (28 dicembre 2026)
+
+### Da far approvare a un dentista
+
+I rimedi di «Stasera no»: ognuno compare solo se lo stesso motivo torna almeno tre volte in due settimane.
+
+- ☐ Troppo sonno (`skip.remedy.tired`): Anticipate: la sera subito dopo cena, prima che arrivi il sonno; la mattina appena finita la colazione. Anche il promemoria può suonare prima.
+- ☐ Il gusto del dentifricio (`skip.remedy.taste`): Provate un altro gusto, magari più delicato o senza menta, e fatelo scegliere a chi lo usa. Cambiate il gusto, non il fluoro: quale dentifricio va bene alla sua età ve lo dice il dentista.
+- ☐ Di fretta (`skip.remedy.rush`): Mettete lo spazzolino prima delle scarpe e dello zaino, non per ultimo. Un promemoria un po’ prima lascia il tempo ai due minuti.
+- ☐ Voleva giocare (`skip.remedy.play`): Portate il gioco in bagno: la banda, il telecronista o il cielo della sera fanno passare in fretta i due minuti.
+- ☐ Dava fastidio (`skip.remedy.hurts`): Guardate insieme dove dà fastidio e segnatelo nel diario dei fastidi. Se continua, o se le gengive sanguinano, sentite il dentista.
+- ☐ Fuori casa (`skip.remedy.away`): Tenete sempre in borsa uno spazzolino e un dentifricio piccolo. Se siete in viaggio, la modalità vacanza mette al sicuro la serie.
+
+Domande per chi valida: va bene dire «cambiate il gusto, non il fluoro» senza indicare quantità? Tre volte in due
+settimane sono abbastanza per parlare di abitudine?
+
+### Usanze sui denti caduti
+
+I testi dicono solo quello che dicono le fonti, e «c’è chi» dove la fonte parla di alcune famiglie. Le fonti sono due
+raccolte divulgative, non studi: prima della pubblicazione conviene farle rileggere a qualcuno di ogni paese.
+
+- Quasi tutte: [Ask the Dentist](https://askthedentist.com/tooth-fairy/), che riprende il libro *Throw Your Tooth on the Roof* di Selby Beeler.
+- Spagna, Mongolia e Giordania: [Mental Floss](https://www.mentalfloss.com/culture/7-tooth-fairy-traditions-around-world); la casa-museo di Madrid: [ufficio del turismo di Madrid](https://www.esmadrid.com/en/tourist-information/raton-perez-house-musuem).
+
+- ☐ Copenaghen: In Danimarca il dente va sotto il cuscino: di notte passa Tandfeen, la fata dei denti, e lascia una moneta.
+- ☐ Stoccolma: In Svezia il dente si mette in un bicchiere d’acqua. Al mattino non c’è più, e sul fondo brilla una moneta.
+- ☐ Vilnius: In Lituania c’è chi il dente non lo dà a nessuno: lo tiene per ricordo.
+- ☐ Parigi: In Francia il dente aspetta sotto il cuscino la Petite Souris, la topolina che lo porta via e lascia un regalo.
+- ☐ Madrid (Mental Floss): In Spagna passa il Ratoncito Pérez, un topolino che scambia il dente con un regalo. A Madrid c’è perfino la sua casa-museo.
+- ☐ Bamako: In Mali c’è chi lancia il dente nel pollaio. E il giorno dopo, chissà, potrebbe trovarci una gallina.
+- ☐ Lagos: In Nigeria c’è chi stringe in pugno il dente con otto sassolini, dice il proprio nome, conta e grida: «Rivoglio il mio dente!». Poi lancia tutto e scappa via.
+- ☐ Yaoundé: In Camerun c’è chi lancia il dente sopra il tetto e dice: «Prendi questo dente brutto e portamene uno nuovo». Poi saltella su un piede solo.
+- ☐ Città del Capo: In Sudafrica il dente si lascia in una pantofola: un topolino lo prende e al suo posto mette un regalo.
+- ☐ Il Cairo: In Egitto c’è chi avvolge il dente nel cotone e lo lancia in alto, verso il sole.
+- ☐ Amman (Mental Floss): In Giordania c’è chi lancia il dente verso il cielo, più in alto che può.
+- ☐ Istanbul: In Turchia i grandi sotterrano il dente in un posto scelto con cura: nel giardino di un’università, di un ospedale o vicino a un campo di calcio, secondo quello che sperano per il bambino.
+- ☐ Bishkek: In Kirghizistan c’è chi avvolge il dente nella mollica di pane e lo dà a un animale: meglio di tutti, un topo.
+- ☐ Almaty: In Kazakistan c’è chi fa cadere il dente sotto la vasca da bagno e dice: «Topo, topo, portami un dente nuovo, per favore».
+- ☐ Ulan Bator (Mental Floss): In Mongolia il dente si nasconde in un boccone di grasso e si dà a un cane. Se il cane non c’è, si sotterra vicino a un albero, così il dente nuovo avrà radici forti.
+- ☐ Pechino: In Cina un dente di sotto si lancia sul tetto e uno di sopra si mette ai piedi del letto: così quello nuovo cresce più in fretta.
+- ☐ Seul: In Corea c’è chi lancia il dente sul tetto se è di sotto, e lo mette sotto terra se è di sopra: il dente nuovo deve sapere da che parte crescere.
+- ☐ Tokyo: In Giappone un dente di sotto si lancia sul tetto, uno di sopra si butta in basso: così quello nuovo cresce nella direzione giusta.
+- ☐ Manila: Nelle Filippine il dente si nasconde in un posto speciale e si esprime un desiderio. Se dopo un anno è ancora lì, se ne può esprimere un altro.
+- ☐ Delhi: In India c’è chi lancia il dente sul tetto e chiede a un passerotto di portarne uno nuovo.
+- ☐ Colombo: In Sri Lanka si dice: «Scoiattolo, scoiattolo, prendi questo dente e dammene uno nuovo». Poi si lancia sul tetto e si corre in casa senza guardare.
+- ☐ Sydney: In Australia il dente va sotto il cuscino: la fata dei denti lo prende e lascia una moneta.
+- ☐ Santiago: In Cile c’è chi dà il dente alla mamma, che lo fa montare in oro o in argento come un ciondolo.
+- ☐ Buenos Aires: In Argentina il dente si mette in un bicchiere d’acqua: di notte un topolino beve l’acqua, prende il dente e lascia monete o dolcetti.
+- ☐ Rio de Janeiro: In Brasile c’è chi lancia il dente fuori di casa e recita una rima agli uccellini. Ma loro prendono solo i denti puliti!
+- ☐ Città del Messico: In Messico il dente si mette in una scatolina sul comodino: passa El Ratón, il topo, e lascia qualche moneta. Per un dente davanti, di più.
+- ☐ Londra: In Inghilterra il dente va sotto il cuscino e si aspetta la fata dei denti. Il viaggio finisce qui: bravissimi!
+
+### Saluti: da far rileggere a chi parla la lingua
+
+I saluti delle lingue più comuni sono quelli dei manuali; quelli di irlandese, maltese, wolof, bambara, twi, yoruba, amarico, xhosa, malgascio, kinyarwanda,
+dzongkha, samoano, tongano, figiano, māori, hawaiano, guaraní, aymara, quechua e groenlandese **non sono stati controllati su una fonte**
+e vanno guardati per primi. La lettura tra parentesi è semplificata e uguale per tutte le lingue dell’app.
+
+| Città | Lingua | Saluto | Lettura | Voce |
+|---|---|---|---|---|
+| ☐ Dublino | ga | Dia duit | — | — |
+| ☐ Reykjavík | is | Halló | — | is-IS |
+| ☐ Copenaghen | da | Hej | — | da-DK |
+| ☐ Oslo | no | Hei | — | nb-NO |
+| ☐ Stoccolma | sv | Hej | — | sv-SE |
+| ☐ Helsinki | fi | Moi | — | fi-FI |
+| ☐ Tallinn | et | Tere | — | et-EE |
+| ☐ Riga | lv | Sveiki | — | lv-LV |
+| ☐ Vilnius | lt | Labas | — | lt-LT |
+| ☐ Varsavia | pl | Cześć | — | pl-PL |
+| ☐ Berlino | de | Hallo | — | de-DE |
+| ☐ Amsterdam | nl | Hoi | — | nl-NL |
+| ☐ Lussemburgo | lb | Moien | — | — |
+| ☐ Parigi | fr | Salut | — | fr-FR |
+| ☐ Zurigo | gsw | Grüezi | — | — |
+| ☐ Vienna | de | Servus | — | de-DE |
+| ☐ Praga | cs | Ahoj | — | cs-CZ |
+| ☐ Budapest | hu | Szia | — | hu-HU |
+| ☐ Lubiana | sl | Živjo | — | sl-SI |
+| ☐ Zagabria | hr | Bok | — | hr-HR |
+| ☐ Roma | it | Ciao | — | it-IT |
+| ☐ La Valletta | mt | Merħba | — | — |
+| ☐ Madrid | es | ¡Hola! | — | es-ES |
+| ☐ Lisbona | pt | Olá | — | pt-PT |
+| ☐ Rabat | ar | سلام | Salam | ar-SA |
+| ☐ Dakar | wo | Na nga def | — | — |
+| ☐ Bamako | bm | I ni ce | — | — |
+| ☐ Accra | ak | Akwaaba | — | — |
+| ☐ Lagos | yo | Báwo ni | — | — |
+| ☐ Yaoundé | fr | Bonjour | — | fr-FR |
+| ☐ Città del Capo | xh | Molo | — | — |
+| ☐ Antananarivo | mg | Manao ahoana | — | — |
+| ☐ Nairobi | sw | Jambo | — | sw-KE |
+| ☐ Kigali | rw | Muraho | — | — |
+| ☐ Addis Abeba | am | ሰላም | Selam | — |
+| ☐ Il Cairo | ar | أهلًا | Ahlan | ar-SA |
+| ☐ Amman | ar | مرحبًا | Marhaban | ar-SA |
+| ☐ Atene | el | Γεια σου | Yia sou | el-GR |
+| ☐ Tirana | sq | Përshëndetje | — | — |
+| ☐ Sofia | bg | Здравей | Zdravey | bg-BG |
+| ☐ Belgrado | sr | Здраво | Zdravo | sr-RS |
+| ☐ Bucarest | ro | Bună | — | ro-RO |
+| ☐ Kyiv | uk | Привіт | Pryvit | uk-UA |
+| ☐ Istanbul | tr | Merhaba | — | tr-TR |
+| ☐ Tbilisi | ka | გამარჯობა | Gamarjoba | — |
+| ☐ Yerevan | hy | Բարև | Barev | — |
+| ☐ Baku | az | Salam | — | — |
+| ☐ Tashkent | uz | Salom | — | — |
+| ☐ Bishkek | ky | Салам | Salam | — |
+| ☐ Almaty | kk | Сәлем | Salem | — |
+| ☐ Ulan Bator | mn | Сайн уу | Sain uu | — |
+| ☐ Pechino | zh | 你好 | Nǐ hǎo | zh-CN |
+| ☐ Seul | ko | 안녕 | Annyeong | ko-KR |
+| ☐ Tokyo | ja | こんにちは | Konnichiwa | ja-JP |
+| ☐ Manila | fil | Kumusta | — | fil-PH |
+| ☐ Hanoi | vi | Xin chào | — | vi-VN |
+| ☐ Phnom Penh | km | សួស្តី | Suosdey | — |
+| ☐ Bangkok | th | สวัสดี | Sawatdi | th-TH |
+| ☐ Thimphu | dz | Kuzuzangpo la | — | — |
+| ☐ Delhi | hi | नमस्ते | Namaste | hi-IN |
+| ☐ Colombo | si | ආයුබෝවන් | Ayubowan | — |
+| ☐ Kuala Lumpur | ms | Hai | — | ms-MY |
+| ☐ Giacarta | id | Halo | — | id-ID |
+| ☐ Sydney | en | G’day | — | en-AU |
+| ☐ Auckland | mi | Kia ora | — | — |
+| ☐ Suva | fj | Bula | — | — |
+| ☐ Nukuʻalofa | to | Mālō e lelei | — | — |
+| ☐ Apia | sm | Talofa | — | — |
+| ☐ Honolulu | haw | Aloha | — | — |
+| ☐ Santiago | arn | Mari mari | — | — |
+| ☐ Buenos Aires | es | ¡Hola! | — | es-ES |
+| ☐ Asunción | gn | Mba’éichapa | — | — |
+| ☐ Rio de Janeiro | pt | Oi! | — | pt-BR |
+| ☐ La Paz | ay | Kamisaraki | — | — |
+| ☐ Cusco | qu | Allillanchu | — | — |
+| ☐ Città del Messico | es | ¡Hola! | — | es-MX |
+| ☐ New York | en | Hi! | — | en-US |
+| ☐ Montréal | fr | Bonjour | — | fr-CA |
+| ☐ Nuuk | kl | Aluu | — | — |
+| ☐ Londra | en | Hello | — | en-GB |
+
+### Nomi delle città, giornale e strumenti: da far rileggere a un madrelingua
+
+In `lib/learning/content/<lingua>.ts`, alle voci `cities`, `customs`, `paperWeather` e `paperAds`. I nomi dei paesi e
+delle lingue vengono dai dati Unicode (CLDR) e non sono scritti a mano (`lib/world-tour-names.ts`).
+
+| Lingua | Da guardare per prime |
+|---|---|
+| Tutte | I titoli del giornale: suonano come titoli veri? Gli annunci fanno sorridere? |
+| Tutte | «Stasera no» come titolo di un diario per genitori: gentile, non un rimprovero |
+| Română | «Kiev» o «Kîiv»; «Beijing» accanto a «Seul» e «Tokyo» |
+| Polski | «szczotkowań» nel titolo del viaggio, «mycie» nel resto dell’app |
+| Українська | «Окленд» per Auckland, «мишеня» per il topolino di Spagna e Argentina |
+| العربية | «سن» al femminile in tutte le usanze; il numero davanti al duale («2 لغزان محلولان») come nel resto dell’app |
+
+**Titoli del giornale (italiano).**
+
+- ☐ Auguri, {child}! — Torta, palloncini e denti puliti: tutto il villaggio ha fatto festa.
+- ☐ Grande festa di compleanno! — Torta, palloncini e denti puliti: c’era tutto il villaggio.
+- ☐ {count|Caduto un dente|Caduti dei denti}! — {collector} indaga: qualcuno ha sentito dei passettini vicino al cuscino.
+- ☐ {count|È spuntato un dente nuovo|Sono spuntati dei denti nuovi}! — Le gengive lo sapevano da un pezzo. Adesso si pulisce anche lì.
+- ☐ Visita dal dentista: che coraggio! — Bocca aperta, una poltrona che va su e giù e una medaglia guadagnata.
+- ☐ {creature} ha finito il giro del mondo! — Ottanta città e un passaporto pieno di timbri. In piazza c’era tutto il villaggio ad aspettare.
+- ☐ Trovato il tesoro! — Un indizio dopo l’altro, la caccia in casa è finita nel migliore dei modi.
+- ☐ Il mostro è stato battuto! — {monster} ha fatto le valigie davanti a tanti spazzolini.
+- ☐ {name} in visita al villaggio — Un giro in piazza, due risate e un regalo: {gift}.
+- ☐ {creature} in giro per il mondo — Questa settimana {count} {count|città nuova|città nuove}. L’ultima cartolina arriva da qui: {city}.
+- ☐ Sette sere su sette! — Nessuna sera senza spazzolino: anche la luna ha applaudito.
+- ☐ {count} {count|giorno perfetto|giorni perfetti}! — Mattina e sera, tutte e due le volte: i denti brillavano fin dalla piazza.
+- ☐ Vinta la sfida della settimana! — Applausi in piazza e una stella in più da raccontare.
+- ☐ {count} {count|indovinello risolto|indovinelli risolti} — Al villaggio c’è chi trova sempre la risposta.
+- ☐ {count} {count|spazzolata|spazzolate} in una settimana — Il bollettino dei denti dice: puliti, lucidi e pronti a ridere.
+- ☐ Settimana tranquilla al villaggio — Nessuna notizia da prima pagina. {creature} ha fatto un lungo pisolino e vi aspetta.
+
+**Il tempo al villaggio e i piccoli annunci (italiano).**
+
+- ☐ Sole splendente, con qualche nuvoletta di schiuma alla menta.
+- ☐ Pioggia di bollicine nel pomeriggio: portate l’accappatoio.
+- ☐ Vento leggero dal bagno, profumo di dentifricio su tutta la piazza.
+- ☐ Arcobaleno doppio sopra la fontana, visibile a bocca aperta.
+- ☐ Nebbia sullo specchio la sera: basta un disegno col dito e passa.
+- ☐ Notte serena, stelle lucide come denti appena lavati.
+- ☐ Cercasi calzino spaiato, a righe blu. Chi lo trova lo tenga: ormai si è abituato.
+- ☐ Vendesi nuvola quasi nuova, usata una volta sola per un sonnellino.
+- ☐ Il bruco del giardino offre lezioni di pazienza. Prima lezione gratis, dura tre settimane.
+- ☐ Regalo barzelletta sui dinosauri. È vecchia, ma fa ancora ridere.
+- ☐ Scambio due bolle piccole con una grande. Trattare con delicatezza.
+- ☐ Smarrito sbadiglio in biblioteca: chi lo vede stia attento, è contagioso.
+- ☐ La lumaca avvisa che la posta di ieri arriva domani.

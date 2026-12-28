@@ -104,6 +104,12 @@ Da eseguire con lo stesso report, una riga per piattaforma. Le funzioni marcate 
 | Voci del teatrino | Da eseguire | Da eseguire | Le otto battute si sentono una dopo l’altra con tre voci diverse e si fermano uscendo dalla schermata |
 | Creatura in visita | Da eseguire | Da eseguire | Il messaggio mandato con WhatsApp, Messaggi e posta si incolla sull’altro telefono, iPhone → Android e viceversa; la creatura si vede con il suo nome e il messaggio incollato di nuovo dice che è già arrivata |
 | Caccia e indovinello con il manico | Da eseguire | Da eseguire | Anche una spazzolata sincronizzata dal manico apre l’indizio; dopo le 18 apre la risposta |
+| Banda dello spazzolino | Da eseguire | Da eseguire | Con volume a metà si sentono **tutti e dieci** gli strumenti, anche il contrabbasso, dall’altoparlante del telefono e sopra il rumore del manico; nessuno gracchia, neanche tutti insieme alla fine |
+| Banda: tempi | Da eseguire | Da eseguire | Su un telefono di qualche anno fa la musica parte entro 2 secondi dall’inizio, l’ingresso di uno strumento non lascia più di un attimo di silenzio, il giro ricomincia senza scatti e il finale arriva con il premio; il timer non rallenta. Dopo dieci spazzolate su iPhone lo spazio usato dall’app non è cresciuto di molti MB |
+| Banda e voci | Da eseguire | Da eseguire | Con la telecronaca, la voce della creatura o la storia la banda si abbassa e le parole si capiscono; in modalità tranquilla tace |
+| Saluti del giro del mondo | Da eseguire | Da eseguire | Il tasto «Ascolta» compare solo per le lingue che il telefono sa leggere e pronuncia il saluto in quella lingua, non con la voce italiana; le bandiere si vedono tutte |
+| Passaporto e giornale da stampare | Da eseguire | Da eseguire | Stampa e PDF danno **una sola pagina** A4 ciascuno, anche con ottanta timbri e cinque notizie |
+| Giornale ai nonni | Da eseguire | Da eseguire | «Manda ai nonni» crea un’immagine intera e leggibile, non tagliata, che arriva con WhatsApp e con la posta; con il blocco genitori attivo chiede il codice |
 | Tante voci e foto insieme (Android) | Non serve | Da eseguire | Con due bambini, tre capsule a voce, un messaggio, un mostro e molte storie l’app salva ancora tutto: lo spazio è stato portato a 20 MB (`plugins/with-storage-size.js`) |
 | Compleanno | Da eseguire | Da eseguire | Mettendo la data di oggi la Home porta alla festa; una spazzolata completa, anche con il manico, dà la figurina, una sola |
 

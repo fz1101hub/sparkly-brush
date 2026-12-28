@@ -67,6 +67,9 @@ const ADDITIONAL_ROUTES = [
   { name: "puppet-theatre", path: "/puppet-theatre", title: "Il teatrino" },
   { name: "new-phone", path: "/new-phone", title: "Passa al telefono nuovo" },
   { name: "not-found", path: "/collegamento-inesistente", title: "Pagina non trovata" },
+  { name: "skip-diary", path: "/skip-diary", title: "Stasera no" },
+  { name: "world-tour", path: "/world-tour", title: "Il giro del mondo in 80 spazzolate" },
+  { name: "village-paper", path: "/village-paper", title: "Il giornale del villaggio" },
 ] as const;
 
 async function scan(page: Page, testInfo: TestInfo, name: string) {

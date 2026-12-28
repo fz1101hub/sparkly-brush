@@ -177,6 +177,23 @@ Otto proposte; la famiglia ne ha scelte quattro, sviluppate nelle undici lingue.
 | 7 | Il teatrino da ritagliare | ☑ Un foglio A4 con quattro marionette da dito: la creatura del bambino, il mostro (il suo, se l’ha disegnato), topolino o fatina e una da disegnare. Tre scenette da leggere, stampare o ascoltare con tre voci. |
 | 8 | Gli esperimenti in cucina | ☐ Non scelta. |
 
+## Ottava serie di proposte (28 dicembre 2026)
+
+Otto proposte utili e divertenti; la famiglia ne ha scelte tre, più «La banda» della serie precedente (là era «La banda
+del bagno»), sviluppate nelle undici lingue.
+
+| # | Proposta | Stato |
+|---:|---|---|
+| 1 | Il ripasso del grande | ☐ Non scelta. |
+| 2 | «Stasera no» | ☑ Un diario di due settimane per i grandi (Famiglia → «Stasera no»), spento finché non si inizia. Le spazzolate saltate compaiono da sole; un tocco dice il perché: sonno, gusto del dentifricio, fretta, gioco, fastidio, fuori casa. Alla fine, se un motivo torna almeno tre volte, l’app propone **una cosa sola** da provare e porta all’impostazione giusta. Malattia, vacanza e i giorni segnati «senza telefono» non contano; monete e serie non si toccano. |
+| 3 | Il sorriso che cambia | ☐ Non scelta. |
+| 4 | La valigia dei denti | ☐ Non scelta. |
+| 5 | Facce buffe allo specchio | ☐ Non scelta. |
+| 6 | Il giro del mondo in 80 spazzolate | ☑ Ottanta città da Dublino a Londra, una per ogni momento della giornata (mattina e sera, non per ogni spazzolata). A ogni tappa bandiera, saluto con la lettura dove l’alfabeto è un altro, voce se il telefono ce l’ha; in ventisette città un’usanza sui denti caduti, con la fonte. Passaporto da stampare in una pagina A4. Finito il giro si riparte. |
+| 7 | Il giornale del villaggio | ☑ Esce la domenica alle 18:30 e resta in Oggi fino a lunedì. Al massimo cinque notizie, tutte vere e tutte di cose fatte: di quello che è mancato non si parla mai. Tempo e piccoli annunci sono inventati e cambiano ogni settimana. Si legge ad alta voce, si manda come immagine (serve un grande), si stampa. Non salva niente: si riscrive ogni volta; si rileggono gli ultimi quattro numeri. |
+| 8 | Il dado della buonanotte | ☐ Non scelta. |
+| — | La banda dello spazzolino | ☑ In «Spazzolate speciali». Ogni zona fa entrare uno strumento e alla fine suona tutta la banda. Quattro strumenti da subito, altri sei dopo 3, 7, 12, 18, 25 e 33 spazzolate; si sceglie chi suona e in che ordine. La musica la fa l’app: dieci parti nella stessa tonalità e sugli stessi accordi, quindi stanno bene insieme in qualsiasi combinazione. Nessun file scaricato, nessun diritto d’autore da pagare. Prende il posto della canzone e tace in modalità tranquilla. |
+
 ## Durante i due minuti
 
 | # | Funzione | Descrizione | Impegno | Note |

@@ -85,6 +85,7 @@ export function VillageSection() {
         { label: t("village.square.open"), route: "/(tabs)/square", testID: "village-square" },
         { label: t("hunt.title"), route: "/(tabs)/treasure-hunt", testID: "village-hunt" },
         { label: t("visits.title"), route: "/(tabs)/creature-visits", testID: "village-visits" },
+        { label: t("tour.title"), route: "/(tabs)/world-tour", testID: "village-tour" },
       ],
     },
     {
@@ -95,6 +96,7 @@ export function VillageSection() {
       actions: [
         { label: t("village.library.open"), route: "/(tabs)/library", testID: "village-library" },
         { label: t("theatre.title"), route: "/(tabs)/puppet-theatre", testID: "village-theatre" },
+        { label: t("paper.title"), route: "/(tabs)/village-paper", testID: "village-paper" },
       ],
     },
     {

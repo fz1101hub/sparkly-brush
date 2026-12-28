@@ -16,6 +16,25 @@ export function speak(text: string, language: string, voice: { pitch?: number; r
   }
 }
 
+/** The languages this phone has a voice for, as it calls them. */
+export async function voiceLanguages(): Promise<string[]> {
+  try {
+    return [...new Set((await Speech.getAvailableVoicesAsync()).map((voice) => voice.language))];
+  } catch {
+    return [];
+  }
+}
+
+const primary = (tag: string) => tag.toLowerCase().split(/[-_]/)[0];
+/** Two names of the same language. */
+const SAME: Record<string, string> = { no: "nb", tl: "fil" };
+/** The phone's own name for that voice: the same country first, then the same language; null without one. */
+export function findVoice(available: readonly string[], wanted: string): string | null {
+  const language = (tag: string) => SAME[primary(tag)] ?? primary(tag);
+  return available.find((tag) => tag.toLowerCase().replace("_", "-") === wanted.toLowerCase())
+    ?? available.find((tag) => language(tag) === language(wanted)) ?? null;
+}
+
 /** Several lines one after the other, each with its own voice. */
 export function speakLines(lines: readonly { text: string; voice: { pitch: number; rate: number } }[], language: string): void {
   try {

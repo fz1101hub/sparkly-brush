@@ -1,3 +1,4 @@
+import { mergeBands } from "@/lib/brush-band";
 import { mergeCures } from "@/lib/cure";
 import type { Extras } from "@/lib/extras";
 import type { FamilyBackupFile } from "@/lib/family-backup-format";
@@ -9,10 +10,12 @@ import { newQuestions, MAX_FAMILY_QUESTIONS, type FamilyQuiz } from "@/lib/famil
 import { MAX_FAMILY_STORIES, newStories, type FamilyStories } from "@/lib/family-stories";
 import { MAX_HOME_READINGS, newReadings, type HomeVoices } from "@/lib/home-voices";
 import { mergeMonthStatLists, type ClinicHeader, type DentalRecord } from "@/lib/reports";
+import { mergeSkipDiaries } from "@/lib/skip-diary";
 import { mergeSnackDiaries } from "@/lib/snack-diary";
 import { mergeCapsules } from "@/lib/time-capsule";
 import { mergeHunts } from "@/lib/treasure-hunt";
 import type { VillageState } from "@/lib/village";
+import { mergeTours } from "@/lib/world-tour";
 
 /**
  * Two phones of the same family, made one without a server: the other phone's family file adds what
@@ -154,6 +157,9 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
     riddleWins: union(mine.riddleWins, theirs.riddleWins),
     visits: unionBy(mine.visits, theirs.visits, (item) => item.id),
     visitsSent: union(mine.visitsSent, theirs.visitsSent),
+    skipDiary: mergeSkipDiaries(mine.skipDiary, theirs.skipDiary),
+    tour: mergeTours(mine.tour, theirs.tour),
+    band: mergeBands(mine.band, theirs.band),
     birthday: mine.birthday ?? theirs.birthday,
     creatureNames: { ...theirs.creatureNames, ...mine.creatureNames },
     ageGroup: mine.ageGroup ?? theirs.ageGroup,

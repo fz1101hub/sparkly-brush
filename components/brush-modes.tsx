@@ -2,6 +2,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Switch, View } from "react-native";
 
+import { BrushBandCard } from "@/components/brush-band";
 import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
 import { useBrush } from "@/contexts/brush-context";
@@ -72,6 +73,7 @@ export function BrushModes() {
         />
         {extras.commentator && extras.serialStory && !extras.hiddenFeatures.includes("stories") ? <Text testID="modes-story-wins" style={small}>{t("modes.storyWins")}</Text> : null}
       </VillageCard>
+      <BrushBandCard />
       <VillageCard>
         <View style={styles.row}>
           <Text accessibilityRole="header" style={[title, styles.copy]}>{t("sky.title")}</Text>

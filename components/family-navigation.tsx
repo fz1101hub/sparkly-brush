@@ -33,6 +33,7 @@ export function FamilyNavigation() {
     { title: t("grownUps.title"), icon: "person", route: "/(tabs)/grown-ups", testID: "family-nav-grown-ups" },
     { title: t("familyQuiz.title"), icon: "quiz", route: "/(tabs)/family-quiz", testID: "family-nav-quiz" },
     { title: t("hunt.title"), icon: "map", route: "/(tabs)/treasure-hunt", testID: "family-nav-hunt" },
+    { title: t("skip.title"), icon: "nights-stay", route: "/(tabs)/skip-diary", testID: "family-nav-skip" },
     { title: t("habit.title"), icon: "child-care", route: "/(tabs)/habit", testID: "family-nav-habit" },
     { title: t("familyStories.title"), icon: "auto-stories", route: "/(tabs)/family-stories", testID: "family-nav-stories" },
     { title: t("homeVoices.title"), icon: "record-voice-over", route: "/(tabs)/home-voices", testID: "family-nav-voices" },

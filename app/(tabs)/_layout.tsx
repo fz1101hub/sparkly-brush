@@ -71,6 +71,9 @@ export default function TabLayout() {
       <Tabs.Screen name="day-riddle" options={{ href: null }} />
       <Tabs.Screen name="creature-visits" options={{ href: null }} />
       <Tabs.Screen name="puppet-theatre" options={{ href: null }} />
+      <Tabs.Screen name="skip-diary" options={{ href: null }} />
+      <Tabs.Screen name="world-tour" options={{ href: null }} />
+      <Tabs.Screen name="village-paper" options={{ href: null }} />
     </Tabs>
   );
 }

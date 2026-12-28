@@ -58,6 +58,8 @@ vi.mock("@/contexts/brushling-context", async () => {
   const { BRUSHLINGS } = await import("@/lib/brushlings");
   return { useBrushling: () => ({ selectedId: "bloopi", selected: BRUSHLINGS[0], stats: { completedSessions: 10, level: 1 } }) };
 });
+// The village paper has tests of its own.
+vi.mock("@/hooks/use-paper-facts", () => ({ usePaperFacts: () => ({ extras: mocks.extras, teeth: { lostTeeth: [], grownTeeth: [] }, moments: new Set(), bossDay: () => null }) }));
 vi.mock("@/contexts/parent-gate-context", () => ({ useParentGate: () => ({ requireParent: mocks.gate }) }));
 vi.mock("@/lib/speech", () => ({ speak: mocks.speak, speakLines: mocks.speakLines, stopSpeaking: () => undefined }));
 vi.mock("@/lib/dialogs", () => ({ showMessage: vi.fn(), confirmDestructive: mocks.confirm }));

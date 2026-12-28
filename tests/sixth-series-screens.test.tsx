@@ -72,6 +72,7 @@ vi.mock("@/contexts/extras-context", async () => {
 });
 vi.mock("@/contexts/family-context", () => ({ useFamily: () => ({ active: mocks.profile, profiles: [mocks.profile] }) }));
 vi.mock("@/contexts/family-context-value", () => ({ useOptionalFamily: () => ({ active: mocks.profile, profiles: [mocks.profile] }) }));
+vi.mock("@/contexts/audio-feedback-context", () => ({ useAudioFeedback: () => ({ playBand: () => undefined, bandPlaying: false }) }));
 vi.mock("@/contexts/brush-context", () => ({ useBrush: () => mocks.brush }));
 vi.mock("@/contexts/brushling-context", () => ({ useBrushling: () => ({ selectedId: "bloopi", selected: { id: "bloopi", name: "Bloopi" }, stats: { completedSessions: 10 } }) }));
 vi.mock("@/contexts/village-context", () => ({ useVillage: () => ({ ready: true, state: { dentition: "primary", lostTeeth: mocks.lostTeeth, grownTeeth: [] } }) }));

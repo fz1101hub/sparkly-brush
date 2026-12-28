@@ -4,6 +4,7 @@ import { DEFAULT_AVATAR, normalizeAvatar, type Avatar } from "@/lib/avatar";
 import { ZONE_COUNT, type ZoneSeconds } from "@/lib/handle-zones";
 import { normalizeBirthday } from "@/lib/birthday";
 import { cleanCreatureName } from "@/lib/creature-name";
+import { DEFAULT_BAND, normalizeBand, type BrushBand } from "@/lib/brush-band";
 import { normalizeSentVisits, normalizeVisits, type CreatureVisit } from "@/lib/creature-visits";
 import { BEDTIME_ITEMS, type BedtimeDone, type BedtimeItem } from "@/lib/bedtime";
 import { EPISODES } from "@/lib/learning/serial-story";
@@ -23,7 +24,9 @@ import { normalizePlaqueTests, type PlaqueTest } from "@/lib/plaque";
 import { normalizePlushVisits, type PlushVisit } from "@/lib/plush-dentist";
 import { normalizeSnackDiary, type SnackDiary } from "@/lib/snack-diary";
 import { normalizeCapsules, type Capsule } from "@/lib/time-capsule";
+import { normalizeSkipDiary, type SkipDiary } from "@/lib/skip-diary";
 import { normalizeHunt, type TreasureHunt } from "@/lib/treasure-hunt";
+import { normalizeTour, type WorldTour } from "@/lib/world-tour";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
 import { normalizeVoiceMessage, type VoiceMessage } from "@/lib/voice-message";
 import { normalizeHiddenFeatures, type HideableFeature } from "@/lib/visible-features";
@@ -165,6 +168,10 @@ export type Extras = {
   visits: CreatureVisit[];
   /** The codes of this child's own creature: pasted here by mistake, they are recognised. */
   visitsSent: string[];
+  /** Why the brushings of two weeks were skipped, the journey around the world, the band that plays. */
+  skipDiary: SkipDiary | null;
+  tour: WorldTour | null;
+  band: BrushBand;
   /** «Già fatto» on a reminder: today's brushings recorded by the parent without the phone. */
   offlineToday: { day: string; morning: boolean; evening: boolean } | null;
 };
@@ -239,6 +246,9 @@ export const DEFAULT_EXTRAS: Extras = {
   riddleWins: [],
   visits: [],
   visitsSent: [],
+  skipDiary: null,
+  tour: null,
+  band: DEFAULT_BAND,
   offlineToday: null,
 };
 
@@ -378,6 +388,9 @@ export function normalizeExtras(raw: unknown): Extras {
     riddleWins: dayKeys(value.riddleWins, 400),
     visits: normalizeVisits(value.visits),
     visitsSent: normalizeSentVisits(value.visitsSent),
+    skipDiary: normalizeSkipDiary(value.skipDiary),
+    tour: normalizeTour(value.tour),
+    band: normalizeBand(value.band),
     offlineToday:
       value.offlineToday && dayKeyOrNull(value.offlineToday.day)
         ? { day: value.offlineToday.day, morning: value.offlineToday.morning === true, evening: value.offlineToday.evening === true }

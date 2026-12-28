@@ -153,6 +153,17 @@ export function familyBossWeeks(histories: readonly (readonly BrushSession[])[],
   return weeks;
 }
 
+/** The day of the brushing that beat the boss of that week; null when these brushings are not enough. */
+export function bossDefeatDay(histories: readonly (readonly BrushSession[])[], start: number): string | null {
+  let left = bossHp(histories, start);
+  const sessions = histories.flatMap((history) => history.filter((session) => inWeek(session, start))).sort((first, second) => first.startedAt - second.startedAt);
+  for (const session of sessions) {
+    left -= Math.max(0, Math.round(session.durationSeconds));
+    if (left <= 0) return localDateKey(session.startedAt);
+  }
+  return null;
+}
+
 /** Sunday at 18:30, local time, when the weekly summary is ready (voce 31). */
 export const SUMMARY_HOUR = 18;
 export const SUMMARY_MINUTE = 30;

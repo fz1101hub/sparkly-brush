@@ -1,10 +1,12 @@
 import { awardStickers } from "@/lib/album";
+import { bandAfter } from "@/lib/brush-band";
 import type { BrushSession } from "@/lib/brush-types";
 import { localDateKey, sessionDateKey } from "@/lib/day-progress";
 import { getExtrasStorage, MAX_BRUSHED_DAYS, type Extras } from "@/lib/extras";
 import { isPerfectMonth, previousMonthKey } from "@/lib/milestones";
 import { mergeMonthStats } from "@/lib/reports";
 import { challengeOfWeek, challengeProgress, CHALLENGE_TARGETS, familyBossWeeks, previousWeekStart, weekStart } from "@/lib/weekly";
+import { tourAfter } from "@/lib/world-tour";
 
 const MAX_KEYS = 104;
 const add = (list: readonly string[], key: string) => (list.includes(key) ? [...list] : [...list, key].sort().slice(-MAX_KEYS));
@@ -19,7 +21,8 @@ export type MotivationInputs = {
 /**
  * The child's long-term records (lotto 4) to update for the sessions seen so far: Sunday and
  * seasonal stickers, won weekly challenges (this week and last), beaten family bosses, the
- * perfect month just ended and the start of the guided first week. Empty when nothing changes.
+ * perfect month just ended, the start of the guided first week, the journey around the world and
+ * the brushings with the band. Empty when nothing changes.
  */
 export function motivationUpdates(extras: Extras, inputs: MotivationInputs): Partial<Extras> {
   const { history, familyHistories, completedSessions, now } = inputs;
@@ -48,6 +51,10 @@ export function motivationUpdates(extras: Extras, inputs: MotivationInputs): Par
     if (completedSessions === 0) updates.discoveryStart = localDateKey(now);
     else updates.discoverySkipped = true;
   }
+  const tour = tourAfter(extras.tour, history, extras);
+  if (tour) updates.tour = tour;
+  const band = bandAfter(extras.band, history);
+  if (band) updates.band = band;
   Object.assign(updates, archiveUpdates(extras, history, now));
   return updates;
 }

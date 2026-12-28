@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { SessionBand } from "@/components/brush-band";
 import { DesignText as Text } from "@/components/design-text";
 import { SessionCompanion } from "@/components/session-companion";
 import { SessionMirror } from "@/components/session-mirror";
@@ -44,6 +45,7 @@ export function SessionExtras({ ink, paper, stains = true }: { ink: string; pape
     <View style={styles.stack}>
       {backwards ? <Text testID="session-backwards" accessibilityLabel={t("backwards.title")} style={[styles.chipText, { color: ink }]}>🔄 {reverseText(t("backwards.title"))}</Text> : null}
       {stains ? <SessionCompanion ink={ink} /> : null}
+      <SessionBand ink={ink} />
       <View
         testID="session-surface"
         accessible

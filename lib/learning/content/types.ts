@@ -9,6 +9,7 @@ import type { RiddleId, RiddleText } from "@/lib/riddles";
 import type { ExcuseId, TantrumLines } from "@/lib/tantrum";
 import type { HuntPlace, HuntPlaceText } from "@/lib/treasure-hunt";
 import type { BubbleId } from "@/lib/village-lab";
+import type { TourCustomId, TourStopId } from "@/lib/world-tour";
 
 /**
  * The educational texts of one language: tooth names, foods, bubbles, serial story, library and
@@ -28,4 +29,10 @@ export type ContentPack = {
   riddles: Record<RiddleId, RiddleText>;
   hunt: Record<HuntPlace, HuntPlaceText>;
   scenes: Record<SceneId, SceneText>;
+  /** The journey around the world: every city, and what happens to a baby tooth in some of them. */
+  cities: Record<TourStopId, string>;
+  customs: Record<TourCustomId, string>;
+  /** The invented corners of the village paper, one of each every week. */
+  paperWeather: readonly string[];
+  paperAds: readonly string[];
 };
