@@ -608,4 +608,108 @@ export const fr: ContentPack = {
       },
     },
   },
+  commentary: {
+    sport: {
+      start: "Amis sportifs, c’est parti ! {name} entre sur le terrain, brosse à dents à la main : tout le stade est debout !",
+      zones: [
+        "Changement de côté ! Ça se joue ici : {zone}.",
+        "Mi-temps ! La plaque est dans les cordes. Nouvelle zone : {zone}.",
+        "Dernières minutes ! Tous les regards ici : {zone}.",
+      ],
+      asides: [
+        "Quelle technique ! Petits mouvements et main légère : un modèle du genre !",
+        "La plaque file vers les dents du fond… mais la brosse la rattrape !",
+        "Attention au bord des gencives : voilà le geste que le public attendait !",
+        "Le public fait la ola. Même les molaires font la ola !",
+        "Dehors, dedans et dessus : c’est le triplé !",
+      ],
+      end: "Coup de sifflet final ! Victoire de {name} : la plaque rentre les mains vides !",
+    },
+    pirate: {
+      start: "Arrr ! Hisse les voiles, {name} ! On part à la chasse à la plaque sur la mer de Dentifrice !",
+      zones: [
+        "Terre en vue ! Cap par là, moussaillons : {zone}.",
+        "La moitié du voyage est faite ! On jette l’ancre ici : {zone}.",
+        "Dernière île avant le trésor : {zone}.",
+      ],
+      asides: [
+        "Frotte le pont tout doucement : un bon pirate ne raye jamais son bateau.",
+        "Une miette clandestine entre deux dents ! Par-dessus bord !",
+        "Mon perroquet dit que cette molaire brille comme un doublon d’or.",
+        "Quelqu’un a regardé dans la cale, tout au fond ? On y trouve toujours des surprises !",
+        "Quelles vagues de mousse aujourd’hui ! Tenez bon !",
+      ],
+      end: "Trésor trouvé : un sourire qui brille ! Arrr, beau travail, {name} !",
+    },
+    robot: {
+      start: "Bip. Lancement de la mission Dents Propres. Aux commandes : {name}. Tous les systèmes sont prêts. Bip bip.",
+      zones: [
+        "Bip. Nouvelles coordonnées : {zone}.",
+        "Mission à moitié faite. Batterie du sourire en charge. Nouvelles coordonnées : {zone}.",
+        "Dernier secteur : {zone}. Bip.",
+      ],
+      asides: [
+        "Analyse de la mousse en cours. Résultat : mousse excellente.",
+        "Miette non identifiée détectée. Conseil : brosser.",
+        "Pression conseillée : légère comme une plume. Question : qu’est-ce qu’une plume ? Bip.",
+        "Alerte chatouilles. Étrange. Les robots ne craignent pas les chatouilles. Hi hi. Bip.",
+        "Rappel : les dents du fond existent aussi. Elles sont timides. Bip.",
+      ],
+      end: "Mission accomplie. Éclat au maximum. Félicitations, {name}. Bip.",
+    },
+    nature: {
+      start: "Silence, s’il vous plaît. Nous sommes dans une salle de bains, juste à la bonne heure. Devant le miroir, voici {name}. Cela va commencer.",
+      zones: [
+        "Très calmement, on se déplace. Observez : {zone}.",
+        "Nous sommes à mi-chemin. Voici un nouveau territoire : {zone}.",
+        "Le dernier tronçon. La nature retient son souffle : {zone}.",
+      ],
+      asides: [
+        "Les molaires vivent tout au fond et sont très timides. Il faut aller les voir avec patience.",
+        "Regardez comme la brosse avance : de petits pas, aucune hâte.",
+        "La plaque se croyait à l’abri, le long des gencives. Elle se trompait.",
+        "Une bulle de mousse s’élève, regarde autour d’elle… et s’envole.",
+        "Dehors, dedans et dessus : chaque dent est un petit monde.",
+      ],
+      end: "Et voilà que, dans une salle de bains comme les autres, la merveille se produit : des dents propres. Merci, {name}.",
+    },
+  },
+  tantrum: {
+    tired: {
+      excuse: "J’ai trop sommeil… mes yeux se ferment !",
+      good: ["On les brosse ensemble, et après, au lit.", "Installe-toi bien, je t’aide."],
+      weak: "Tant pis, dors alors.",
+      thanks: "Si tu m’aides, j’y arrive. Allons-y !",
+    },
+    boring: {
+      excuse: "Pff, c’est ennuyeux ! Ça ne finit jamais !",
+      good: ["On met une chanson : quand elle s’arrête, nous aussi.", "On donne un nom rigolo à chaque dent !"],
+      weak: "C’est comme ça, un point c’est tout.",
+      thanks: "Un jeu ? Alors c’est moi qui commence !",
+    },
+    taste: {
+      excuse: "Le dentifrice pique ! Je n’en veux pas !",
+      good: ["On en met juste un tout petit peu.", "Demandons à un adulte un goût plus doux."],
+      weak: "C’est faux, ça ne pique pas.",
+      thanks: "Comme ça, ça pique beaucoup moins. D’accord !",
+    },
+    yesterday: {
+      excuse: "Mais je les ai brossées hier !",
+      good: ["La plaque revient tous les jours, aujourd’hui aussi.", "Moi aussi, je les brosse tous les jours. On y va ensemble ?"],
+      weak: "Alors ça suffit pour aujourd’hui.",
+      thanks: "Tous les jours ? Quelle têtue, cette plaque ! Allons la chasser.",
+    },
+    playing: {
+      excuse: "Pas maintenant, je joue !",
+      good: ["Finis cette partie, et après, les dents.", "Prends un jouet : il nous regardera brosser."],
+      weak: "Alors je jette le jeu !",
+      thanks: "D’accord : un dernier tour et j’arrive !",
+    },
+    nobody: {
+      excuse: "De toute façon, personne ne voit les dents du fond !",
+      good: ["Ce sont elles qui mâchent le goûter : on en a besoin !", "La plaque se cache justement là : allons la chercher."],
+      weak: "Tu as raison, laissons-les.",
+      thanks: "Elle se cache là ? Alors je vais la trouver !",
+    },
+  },
 };

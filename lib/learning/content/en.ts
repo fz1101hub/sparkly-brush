@@ -608,4 +608,108 @@ export const en: ContentPack = {
       },
     },
   },
+  commentary: {
+    sport: {
+      start: "Sports fans, we’re off! {name} walks onto the pitch, toothbrush in hand: the whole stadium is on its feet!",
+      zones: [
+        "They’ve switched sides! The action is here now: {zone}.",
+        "Half-time! Plaque is on the ropes. New zone: {zone}.",
+        "Final minutes! All eyes here: {zone}.",
+      ],
+      asides: [
+        "What technique! Tiny movements and a light touch: straight from the textbook!",
+        "Plaque makes a run for the back teeth… but the toothbrush catches it!",
+        "Watch the edge of the gums: there’s the move the crowd came to see!",
+        "The crowd is doing the wave. Even the molars are doing the wave!",
+        "Outside, inside and on top: it’s a hat-trick!",
+      ],
+      end: "And there’s the final whistle! {name} wins, and plaque goes home empty-handed!",
+    },
+    pirate: {
+      start: "Arrr! Hoist the sails, {name}! We’re off to hunt plaque on the Toothpaste Sea!",
+      zones: [
+        "Land ahoy! Set a course, crew: {zone}.",
+        "Halfway there! Drop anchor here: {zone}.",
+        "The last island before the treasure: {zone}.",
+      ],
+      asides: [
+        "Scrub the deck nice and gently: a good pirate never scratches the ship.",
+        "A stowaway crumb between two teeth! Throw it overboard!",
+        "My parrot says that molar shines like a gold doubloon.",
+        "Has anyone checked the hold, right at the back? Trouble loves a hold!",
+        "What foamy waves today! Hold on tight!",
+      ],
+      end: "Treasure found: a smile that shines! Arrr, fine work, {name}!",
+    },
+    robot: {
+      start: "Beep. Starting mission Clean Teeth. Pilot: {name}. All systems ready. Beep beep.",
+      zones: [
+        "Beep. New coordinates: {zone}.",
+        "Mission half complete. Smile battery charging. New coordinates: {zone}.",
+        "Final sector: {zone}. Beep.",
+      ],
+      asides: [
+        "Analysing foam. Result: excellent foam.",
+        "Unidentified crumb detected. Advice: brush.",
+        "Recommended pressure: light as a feather. Question: what is a feather? Beep.",
+        "Tickle alarm. Strange. Robots are not ticklish. Hee hee. Beep.",
+        "Reminder: back teeth exist too. They are shy. Beep.",
+      ],
+      end: "Mission accomplished. Sparkle at maximum. Congratulations, {name}. Beep.",
+    },
+    nature: {
+      start: "Quiet, please. We are in a bathroom, at just the right hour. In front of the mirror stands {name}. It is about to begin.",
+      zones: [
+        "Very calmly, we move on. Observe: {zone}.",
+        "We are halfway along the trail. Here is new territory: {zone}.",
+        "The last stretch. Nature holds its breath: {zone}.",
+      ],
+      asides: [
+        "The molars live at the very back and are extremely shy. One must visit them with patience.",
+        "See how the toothbrush moves: small steps, no hurry at all.",
+        "Plaque thought it was safe, there along the edge of the gums. It was wrong.",
+        "A bubble of foam rises, looks around… and drifts away.",
+        "Outside, inside and on top: every tooth is a little world.",
+      ],
+      end: "And so, in a bathroom like any other, the wonder happens: clean teeth. Thank you, {name}.",
+    },
+  },
+  tantrum: {
+    tired: {
+      excuse: "I’m too sleepy… my eyes are closing!",
+      good: ["We’ll brush together, then straight to bed.", "Get comfy, I’ll help you."],
+      weak: "Never mind, go to sleep then.",
+      thanks: "If you help me, I can do it. Let’s go!",
+    },
+    boring: {
+      excuse: "Ugh, so boring! It never ends!",
+      good: ["Let’s put a song on: when it ends, so do we.", "Let’s give every tooth a silly name!"],
+      weak: "You just have to.",
+      thanks: "A game? Then I go first!",
+    },
+    taste: {
+      excuse: "The toothpaste stings! I don’t want it!",
+      good: ["We’ll use just a little bit.", "Let’s ask a grown-up for a milder flavour."],
+      weak: "That’s not true, it doesn’t sting.",
+      thanks: "Like this it stings much less. All right!",
+    },
+    yesterday: {
+      excuse: "But I brushed them yesterday!",
+      good: ["Plaque comes back every day, today too.", "I brush mine every day too. Shall we go together?"],
+      weak: "Then that’s enough for today.",
+      thanks: "Every day? Plaque is so stubborn! Let’s chase it away.",
+    },
+    playing: {
+      excuse: "Not now, I’m playing!",
+      good: ["Finish this game, then teeth.", "Bring a toy: it can watch us brush."],
+      weak: "Then I’ll throw the game away!",
+      thanks: "Deal: one last go and I’m coming!",
+    },
+    nobody: {
+      excuse: "Nobody sees the back teeth anyway!",
+      good: ["They’re the ones that chew the snacks: we need them!", "That’s exactly where plaque hides: let’s go and look for it."],
+      weak: "You’re right, let’s leave them.",
+      thanks: "It hides there? Then I’ll find it!",
+    },
+  },
 };

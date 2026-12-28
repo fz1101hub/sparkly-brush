@@ -18,6 +18,10 @@ Arrivati con la PR #10 e portati su questo ramo (Expo 57) il 25 ottobre 2026; le
 - La canzone di casa è del bambino: il titolo sta negli extra (e nel backup), l'audio in `documents/canzoni` solo su quel telefono. Cambiare brano toglie quello di prima; «Cancella tutto» toglie la cartella. Se l'audio manca, suona la canzone dell'app.
 - Le medaglie del coraggio e «Il vostro anno di sorrisi» non salvano dati propri: si ricavano dal libretto, dai conti dei mesi e dalle date dei denti. Si ricorda solo quali medaglie sono già state festeggiate.
 - «Tutti i bambini» legge i dati di ogni profilo senza cambiarlo; se un profilo non si legge, gli altri si vedono lo stesso.
+- Cura, scheda salute, patente, prove delle pastiglie, diario delle merende, referti dei peluche, capsule e mostro sono di ogni bambino: stanno negli extra, quindi nel backup singolo e nel file di famiglia, e unendo due telefoni si sommano senza doppioni.
+- Le notifiche della cura si programmano per tutti i bambini, le più vicine prima. iPhone tiene 64 notifiche in attesa per tutta l’app: i promemoria di mattina e sera ne lasciano libere 20 per cure, visite e riepiloghi.
+- Il messaggio della giornata non è un backup: porta solo nome, orari e durate di un giorno, con un codice di controllo. Chi lo riceve aggiunge le spazzolate che mancano con le stesse regole della sincronizzazione, senza doppioni.
+- Telecronaca, cielo, giorno al contrario e capricci non cambiano premi, tempi né obiettivi: cambia solo che cosa si vede e si sente. In modalità calma il giorno al contrario non viene proposto.
 - `brushlings.backup-health.v1` ricorda solo quando un file di famiglia è uscito e quando è stato provato: è di questo telefono e non entra nel file.
 - L’«Amico ospite» del timer di «Tutti insieme» non ha profilo: a fine timer non si scrive niente su di lui.
 - Lo schermo resta acceso solo durante una sessione.

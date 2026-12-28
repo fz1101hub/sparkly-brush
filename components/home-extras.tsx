@@ -3,13 +3,16 @@ import { useRouter, type Href } from "expo-router";
 import type { ComponentProps } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { CureToday } from "@/components/cures";
 import { DesignText as Text } from "@/components/design-text";
 import { HomeMotivation } from "@/components/home-motivation";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useVillage } from "@/contexts/village-context";
 import { useChildName } from "@/hooks/use-child-name";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { isBirthday } from "@/lib/birthday";
+import { isBackwardsDay } from "@/lib/brush-modes";
 import { courageMedals, newMedals } from "@/lib/courage";
 import { localDateKey } from "@/lib/day-progress";
 import { daysToVisit, headDaysLeft } from "@/lib/dental-care";
@@ -17,6 +20,8 @@ import { checkupSoon, nextCheckup, visitToConfirm } from "@/lib/dental-plan";
 import { habitStars } from "@/lib/habit";
 import type { TranslationKey } from "@/lib/i18n";
 import { extraStepOf } from "@/lib/session-tips";
+import { waitingCapsule } from "@/lib/time-capsule";
+import { isEssential } from "@/lib/visible-features";
 import { usualYear, yearSeason, yearsToTell } from "@/lib/year-recap";
 
 const DENTIST_SHOWN_DAYS = 14;
@@ -27,8 +32,8 @@ const NO_TEETH = { lostTeeth: [], grownTeeth: [] };
  * Under the start button on Today: the surprise extra step of the day (voce 56) and, in the two
  * weeks before it, the countdown to the dentist visit with a link to get ready (voce 32). Also the
  * birthday, the stars of the pacifier calendar, a visit to confirm, a medal for going to the
- * dentist's, a check-up to book, a manual toothbrush three months old and, at the turn of the year,
- * the year gone by.
+ * dentist's, a check-up to book, a manual toothbrush three months old, the times of a cure, a time
+ * capsule to open, the special brushings and, at the turn of the year, the year gone by.
  */
 export function HomeExtras({ ink }: { ink: string }) {
   const { t, formatDate } = useI18n();
@@ -42,6 +47,9 @@ export function HomeExtras({ ink }: { ink: string }) {
   const newBrush = extras.manualBrushOn !== null && headDaysLeft(extras.manualBrushOn, today) <= 0;
   const checkup = checkupSoon(nextCheckup(extras, todayKey), todayKey);
   const { habit } = extras;
+  const { lostTeeth } = useVillage().state;
+  const capsule = waitingCapsule(extras.capsules, lostTeeth, extras.birthday, todayKey) !== null;
+  const surprise = isBackwardsDay(todayKey) && !extras.backwardsOff && !extras.calmMode;
   const medal = newMedals(courageMedals(extras.dentalRecords, todayKey), extras.courageSeen).length > 0;
   // «Oggi visita dal dentista! · 16:30»
   const visitText = visitIn === null ? "" : `${visitIn === 0 ? t("dentist.homeToday") : t("dentist.homeCard", { count: visitIn })}${visitIn <= 1 && extras.dentistVisit?.time ? ` · ${extras.dentistVisit.time}` : ""}`;
@@ -61,6 +69,9 @@ export function HomeExtras({ ink }: { ink: string }) {
           {t("extraStep.title")}: {t(`extraStep.step.${step}` as TranslationKey)}
         </Text>
       </View>
+      <CureToday ink={ink} />
+      {isEssential(extras.hiddenFeatures) ? null : link("home-brush-modes", surprise ? "celebration" : "record-voice-over", surprise ? t("backwards.home") : t("modes.title"), "/(tabs)/brush-modes")}
+      {capsule ? link("home-capsule", "mark-email-unread", t("capsule.home"), "/(tabs)/time-capsule") : null}
       {visitIn !== null && visitIn <= DENTIST_SHOWN_DAYS ? (
         <Pressable
           testID="home-dentist"

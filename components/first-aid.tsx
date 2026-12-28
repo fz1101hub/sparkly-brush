@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
+import { HealthCardNote } from "@/components/health-card";
 import { NumberedSteps } from "@/components/numbered-steps";
 import { ChoiceChips, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
@@ -74,6 +75,7 @@ export function FirstAid() {
         <VillageButton testID="first-aid-listen" secondary icon="volume-up" label={t("quiz.listen")} onPress={() => speak(steps.join(" "), SPEECH_LANGUAGE[locale])} />
       </VillageCard>
 
+      <HealthCardNote />
       {ready ? (
         <VillageCard>
           {numbers.map(({ id, number, label }) => (

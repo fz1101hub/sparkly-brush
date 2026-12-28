@@ -1,12 +1,16 @@
+import { mergeCures } from "@/lib/cure";
 import type { Extras } from "@/lib/extras";
 import type { FamilyBackupFile } from "@/lib/family-backup-format";
 import { MAX_FAMILY_PROFILES, type ChildProfile } from "@/lib/family-profiles";
 import { mergeHabits } from "@/lib/habit";
+import { mergeHealthCards } from "@/lib/health-card";
 import { normalizeGrownUps, type GrownUps } from "@/lib/grown-ups";
 import { newQuestions, MAX_FAMILY_QUESTIONS, type FamilyQuiz } from "@/lib/family-quiz";
 import { MAX_FAMILY_STORIES, newStories, type FamilyStories } from "@/lib/family-stories";
 import { MAX_HOME_READINGS, newReadings, type HomeVoices } from "@/lib/home-voices";
 import { mergeMonthStatLists, type ClinicHeader, type DentalRecord } from "@/lib/reports";
+import { mergeSnackDiaries } from "@/lib/snack-diary";
+import { mergeCapsules } from "@/lib/time-capsule";
 import type { VillageState } from "@/lib/village";
 
 /**
@@ -136,6 +140,15 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
     ownSong: mine.ownSong ?? theirs.ownSong,
     doctorPhone: mine.doctorPhone || theirs.doctorPhone,
     habit: mergeHabits(mine.habit, theirs.habit),
+    cures: mergeCures(mine.cures, theirs.cures),
+    healthCard: mergeHealthCards(mine.healthCard, theirs.healthCard),
+    plaqueTests: unionBy(mine.plaqueTests, theirs.plaqueTests, (item) => item.id),
+    snackDiary: mergeSnackDiaries(mine.snackDiary, theirs.snackDiary),
+    licence: { ...theirs.licence, ...mine.licence },
+    plushVisits: unionBy(mine.plushVisits, theirs.plushVisits, (item) => item.id),
+    backwardsDays: union(mine.backwardsDays, theirs.backwardsDays),
+    capsules: mergeCapsules(mine.capsules, theirs.capsules),
+    monster: mine.monster ?? theirs.monster,
     birthday: mine.birthday ?? theirs.birthday,
     creatureNames: { ...theirs.creatureNames, ...mine.creatureNames },
     ageGroup: mine.ageGroup ?? theirs.ageGroup,

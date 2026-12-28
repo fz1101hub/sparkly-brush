@@ -19,7 +19,7 @@ import { CREATURE_EMOJI } from "@/lib/avatar";
 import { getBrushStorage } from "@/lib/brush-storage";
 import type { BrushSession } from "@/lib/brush-types";
 import { openQuestions } from "@/lib/dental-notes";
-import { localDateKey } from "@/lib/day-progress";
+import { localDateKey, parseLocalDateKey } from "@/lib/day-progress";
 import { mergeClinics } from "@/lib/family-merge";
 import { showMessage } from "@/lib/dialogs";
 import { fdiNumber, teethFor, type Dentition } from "@/lib/learning/tooth-names";
@@ -42,6 +42,7 @@ import {
   type ReportPeriod,
 } from "@/lib/reports";
 import { requestNotifications } from "@/lib/reminder-platform";
+import { careSections, healthSection } from "@/lib/report-sections";
 import { placeLabel, toothLabel } from "@/lib/tooth-label";
 import { inWeek, weekStart } from "@/lib/weekly";
 
@@ -126,6 +127,8 @@ export function ReportsCenter() {
     placeName: (place) => placeLabel(place, locale, t, true),
     questions: openQuestions(extras.dentistQuestions),
     teeth: { lost: reportTeeth("primary", village.lostTeeth), grown: reportTeeth("permanent", village.grownTeeth) },
+    health: healthSection(extras.healthCard, t),
+    care: careSections(extras, t, (day) => longDate(parseLocalDateKey(day).getTime()), (numbers) => [...numbers].sort((first, second) => first - second).join(", ")),
     t,
     formatDate: longDate,
     formatMonth: (key) => {

@@ -1,9 +1,8 @@
-import { fromByteArray, toByteArray } from "base64-js";
-
 import type { BrushSession } from "@/lib/brush-types";
 import { isEvening, isMorning, localDateKey } from "@/lib/day-progress";
 import type { DentistQuestion, Discomfort, MouthPlace } from "@/lib/dental-notes";
 import type { TranslationKey, TranslationParams } from "@/lib/i18n";
+import { decodeCode, encodeCode } from "@/lib/share-code";
 
 /**
  * Printable sheets and reports (lotto 5), built on the phone with no server: the report for the
@@ -96,33 +95,19 @@ export function cleanClinic(raw: unknown): ClinicHeader {
   return { name: field(value.name), address: field(value.address), phone: field(value.phone) };
 }
 
-function checksum(text: string): string {
-  let hash = 0;
-  for (const char of text) hash = (hash * 31 + char.codePointAt(0)!) % 1_679_616;
-  return hash.toString(36).padStart(4, "0");
-}
-
-// Percent-encoding first keeps the bytes ASCII, so no TextEncoder is needed on older engines.
-const toBase64 = (text: string) => fromByteArray(Uint8Array.from(encodeURIComponent(text), (char) => char.charCodeAt(0)));
-const fromBase64 = (text: string) => decodeURIComponent(String.fromCharCode(...toByteArray(text)));
-
 /**
  * The clinic code (voce 30): the practice gives families a short code that fills its header on
  * the printed report. It travels by hand, so it carries a checksum against typing errors.
  */
 export function clinicCode(clinic: ClinicHeader): string {
-  const body = toBase64(JSON.stringify(cleanClinic(clinic))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  return `${CLINIC_CODE_PREFIX}${body}.${checksum(body)}`;
+  return encodeCode(CLINIC_CODE_PREFIX, encodeURIComponent(JSON.stringify(cleanClinic(clinic))));
 }
 
 export function parseClinicCode(code: string): ClinicHeader | null {
-  const trimmed = code.trim().replace(/\s+/g, "");
-  if (!trimmed.startsWith(CLINIC_CODE_PREFIX)) return null;
-  const [body, sum] = trimmed.slice(CLINIC_CODE_PREFIX.length).split(".");
-  if (!body || !sum || checksum(body) !== sum) return null;
+  const text = decodeCode(CLINIC_CODE_PREFIX, code.replace(/\s+/g, ""));
+  if (text === null) return null;
   try {
-    const padded = body.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (body.length % 4)) % 4);
-    const clinic = cleanClinic(JSON.parse(fromBase64(padded)));
+    const clinic = cleanClinic(JSON.parse(decodeURIComponent(text)));
     return clinic.name ? clinic : null;
   } catch {
     return null;
@@ -224,6 +209,9 @@ export function page(title: string, body: string, direction: string): string {
 export type DentalRecordKind = "visit" | "sealant" | "fluoride" | "ortho";
 export type DentalRecord = { id: string; kind: DentalRecordKind; day: string; note: string };
 
+/** A titled table of the report, one row per line. */
+export type ReportSection = { title: string; rows: readonly (readonly string[])[] };
+
 /** `label`: the dentists' FDI number and the name of the tooth. */
 export type ReportTooth = { day: string | null; label: string };
 
@@ -238,6 +226,9 @@ type ReportOptions = {
   questions?: readonly DentistQuestion[];
   /** Baby teeth lost and adult teeth come through, oldest first; no day when it is not known. */
   teeth?: { lost: readonly ReportTooth[]; grown: readonly ReportTooth[] };
+  /** The health card, before everything else, and the other tables at the end. */
+  health?: readonly ReportSection[];
+  care?: readonly ReportSection[];
   t: Translate;
   formatDate: (timestamp: number) => string;
   /** «2026-10» as the reader writes it. */
@@ -245,7 +236,7 @@ type ReportOptions = {
 };
 
 export function dentistReportHtml(report: DentistReport, options: ReportOptions): string {
-  const { childName, clinic, months, records, discomforts = [], placeName = String, questions = [], teeth, t, formatDate, formatMonth } = options;
+  const { childName, clinic, months, records, discomforts = [], placeName = String, questions = [], teeth, health = [], care = [], t, formatDate, formatMonth } = options;
   const day = (key: string) => formatDate(new Date(`${key}T12:00:00`).getTime());
   const percent = (value: number, total: number) => (total ? `${Math.round((value / total) * 100)}%` : "—");
   const clinicBlock = clinic.name
@@ -271,10 +262,12 @@ export function dentistReportHtml(report: DentistReport, options: ReportOptions)
   const teethTable = (title: string, list: readonly ReportTooth[] | undefined) => (list?.length
     ? `<h2>${escapeHtml(title)}</h2><table>${list.map((tooth) => `<tr><td>${escapeHtml(tooth.day ? day(tooth.day) : t("teeth.noDay"))}</td><td>${escapeHtml(tooth.label)}</td></tr>`).join("")}</table>`
     : "");
+  const sections = (list: readonly ReportSection[]) => list.map((section) => `<h2>${escapeHtml(section.title)}</h2><table>${section.rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
   return page(t("report.title", { name: childName }), `
     ${clinicBlock}
     <h1>${escapeHtml(t("report.title", { name: childName }))}</h1>
     <p class="muted">${escapeHtml(t("report.period", { from: formatDate(report.from), to: formatDate(report.to), days: report.days }))}</p>
+    ${sections(health)}
     <table>${rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</table>
     ${monthRows ? `<h2>${escapeHtml(t("report.months"))}</h2><table><tr><th>${escapeHtml(t("report.month"))}</th><th>${escapeHtml(t("report.row.mornings"))}</th><th>${escapeHtml(t("report.row.evenings"))}</th><th>${escapeHtml(t("report.row.sessions"))}</th></tr>${monthRows}</table>` : ""}
     ${questionItems ? `<h2>${escapeHtml(t("questions.title"))}</h2><ul>${questionItems}</ul>` : ""}
@@ -282,6 +275,7 @@ export function dentistReportHtml(report: DentistReport, options: ReportOptions)
     ${recordRows ? `<h2>${escapeHtml(t("booklet.title"))}</h2><table>${recordRows}</table>` : ""}
     ${teethTable(t("report.lostTeeth"), teeth?.lost)}
     ${teethTable(t("report.grownTeeth"), teeth?.grown)}
+    ${sections(care)}
     <p class="muted">${escapeHtml(t("report.footer"))}</p>`, t("print.direction"));
 }
 

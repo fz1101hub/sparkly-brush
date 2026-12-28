@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import config from "../app.config";
 import nativeEnglish from "../locales/native/en.json";
+import { withSize } from "../plugins/with-storage-size";
 import { addBackupRules, EXTRACTION_XML, FULL_BACKUP_XML, LEFT_OUT } from "../plugins/with-android-backup-rules";
 
 import { SUPPORTED_LOCALES } from "@/lib/locale-types";
@@ -103,7 +104,21 @@ describe("native permission configuration", () => {
     });
   });
 
-  it("uses the camera only as a mirror: no barcode scanner, no microphone of its own", () => {
+  it("reads the accelerometer without asking for anything: no step counter on either phone", () => {
+    expect(pluginOptions("expo-sensors")).toEqual({ motionPermission: false });
+    expect(config.android?.blockedPermissions).toContain("android.permission.ACTIVITY_RECOGNITION");
+    expect(config.ios?.infoPlist).not.toHaveProperty("NSMotionUsageDescription");
+  });
+
+  it("gives the family's voices and drawings room on Android, once", () => {
+    expect(config.plugins).toContain("./plugins/with-storage-size");
+    const other = { type: "property", key: "org.gradle.jvmargs", value: "-Xmx2048m" };
+    const size = { type: "property", key: "AsyncStorage_db_size_in_MB", value: "20" };
+    expect(withSize([other, { ...size, value: "6" }])).toEqual([other, size]);
+    expect(withSize(withSize([other]))).toEqual([other, size]);
+  });
+
+  it("uses the camera as a mirror and for a drawing: no barcode scanner, no microphone of its own", () => {
     const camera = pluginOptions("expo-camera");
     expect(camera).toMatchObject({
       cameraPermission: nativeEnglish.ios.NSCameraUsageDescription,
@@ -116,6 +131,8 @@ describe("native permission configuration", () => {
       const strings = JSON.parse(readFileSync(`locales/native/${locale}.json`, "utf8")) as { ios: Record<string, string> };
       expect(strings.ios.NSMicrophoneUsageDescription, locale).toBeTruthy();
       expect(strings.ios.NSCameraUsageDescription, locale).toBeTruthy();
+      // The picture of the drawing is said too, not only the mirror.
+      expect(strings.ios.NSCameraUsageDescription.length, locale).toBeGreaterThan(90);
     }
   });
 

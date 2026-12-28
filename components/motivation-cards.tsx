@@ -1,6 +1,7 @@
 import MaterialIcons from "@/components/app-icon";
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View, type DimensionValue } from "react-native";
+import { Image, Pressable, StyleSheet, View, type DimensionValue } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
@@ -14,6 +15,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useFamilyHistories } from "@/hooks/use-family-histories";
 import { isEvening, isMorning } from "@/lib/day-progress";
+import { monsterUri } from "@/lib/drawn-monster";
 import { bossHistories } from "@/lib/grown-ups";
 import { GOAL_IDS, GOAL_TARGETS, type GoalId, type GoalTarget, creatureStars, MAX_STARS, SESSION_MILESTONES } from "@/lib/milestones";
 import { speak } from "@/lib/speech";
@@ -81,6 +83,8 @@ export function FamilyBossCard() {
   const children = useFamilyHistories();
   const today = useCurrentDayTimestamp();
   const { data } = useGrownUps();
+  const router = useRouter();
+  const { monster } = useExtras().extras;
   // The grown-ups who brush with the timer fight next to the children.
   const team = [
     ...children.map((child) => ({ id: child.profileId, name: child.name, history: child.history })),
@@ -94,7 +98,9 @@ export function FamilyBossCard() {
   return (
     <View testID="family-boss" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.row}>
-        <Text accessible={false} style={styles.emoji}>{week.defeated ? "🏆" : "👾"}</Text>
+        {monster && !week.defeated ? (
+          <Image testID="family-boss-monster" accessibilityLabel={monster.name || t("monster.title")} source={{ uri: monsterUri(monster) }} style={[styles.monster, { borderColor: colors.border }]} />
+        ) : <Text accessible={false} style={styles.emoji}>{week.defeated ? "🏆" : "👾"}</Text>}
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground, flex: 1 }]}>{t("boss.title")}</Text>
       </View>
       <Text style={[styles.text, { color: colors.muted }]}>{t("boss.text")}</Text>
@@ -121,6 +127,7 @@ export function FamilyBossCard() {
           })}
         </View>
       ) : null}
+      <VillageButton testID="family-boss-draw" secondary icon="draw" label={t("monster.title")} onPress={() => router.push("/(tabs)/my-monster")} />
     </View>
   );
 }
@@ -263,6 +270,7 @@ export function ChildGoalCard() {
 }
 
 const styles = StyleSheet.create({
+  monster: { width: 72, height: 72, borderRadius: 16, borderWidth: 1 },
   card: { borderWidth: 1, borderRadius: 22, padding: 16, gap: 10 },
   title: { fontSize: 18, lineHeight: 24, fontWeight: "900" },
   text: { fontSize: 14, lineHeight: 21 },

@@ -1345,3 +1345,104 @@ destra del bambino è a sinistra dello schermo, come nelle tabelle dei dentisti.
 | Română | «Sigilare»; «furnică» per il formicolio |
 | Українська | «Герметизація»; «хоробрість» per il coraggio |
 | العربية | «سد الشقوق» per la sigillatura; istruzioni per piegare il libretto, che in arabo si apre dall’altra parte |
+
+## 15. Sesta serie di funzioni (28 dicembre 2026)
+
+### Da far approvare a un dentista (o a un pediatra)
+
+**La cura del dentista.** L’app ripete quello che scrive il genitore: non propone rimedi, quantità né che cosa fare se si
+salta un orario.
+
+- ☐ `cure.text`: Un collutorio, un gel o un altro rimedio dato dal dentista per qualche giorno: scrivi che cosa e a che ora, e l’app lo ricorda finché la cura non finisce.
+- ☐ `cure.what`: Che cosa ha dato il dentista
+- ☐ `cure.over`: La cura è finita. Se qualcosa non va, sentite il dentista.
+- ☐ `cure.dose`: {what}, ore {time}: fatto
+- ☐ `cure.note`: Scrivi solo quello che ha detto il dentista: l’app non sa quale rimedio serve né quanto darne. Se saltate un orario, chiedete al dentista o al farmacista che cosa fare.
+
+**Scheda salute.** Le quattro voci bastano per una prima visita o per un’urgenza?
+
+- ☐ `health.title`: Scheda salute
+- ☐ `health.text`: Quello che un dentista deve sapere subito. Scrivilo una volta: finisce in cima al rapporto per il dentista.
+- ☐ `health.allergies`: Allergie
+- ☐ `health.allergiesHint`: Per esempio: lattice, antibiotici, frutta secca
+- ☐ `health.medicines`: Medicine
+- ☐ `health.medicinesHint`: Quali prende e quando, anche per pochi giorni
+- ☐ `health.conditions`: Malattie e operazioni
+- ☐ `health.conditionsHint`: Per esempio: asma, cuore, interventi passati
+- ☐ `health.tell`: Da dire prima dell’anestesia
+- ☐ `health.tellHint`: Per esempio: paura degli aghi, reazioni passate
+- ☐ `health.inFirstAid`: Mostrala anche nel pronto soccorso dei denti
+- ☐ `health.note`: Il pronto soccorso si apre senza blocco genitori: chi è con i bambini vede la scheda. Resta su questo telefono, nei backup e nei rapporti che stampi; al medico ditelo sempre anche a voce.
+- ☐ `health.sayAtOnce`: Da dire subito a chi cura
+
+**Prova delle pastiglie colorate.** Da confermare: età, frequenza (l’app propone di rifarla dopo 30 giorni), allergie ai
+coloranti, chi non sa ancora sputare.
+
+- ☐ `plaque.title`: Prova delle pastiglie colorate
+- ☐ `plaque.text`: Una pastiglia della farmacia colora la placca rimasta sui denti: così si vede dove lo spazzolino non arriva. Chiedi prima al dentista se va bene per il tuo bambino.
+- ☐ `plaque.how`: Come si fa
+- ☐ `plaque.step.1`: Leggi il foglietto: età, ingredienti, allergie. Se hai un dubbio, chiedi al dentista o al farmacista.
+- ☐ `plaque.step.2`: Proteggi vestiti e lavandino: il colore macchia.
+- ☐ `plaque.step.3`: Dopo aver lavato i denti, usa la pastiglia come dice il foglietto, con un grande vicino.
+- ☐ `plaque.step.4`: Si sputa, non si ingoia.
+- ☐ `plaque.step.5`: Guardate i denti allo specchio: dove il colore è rimasto c’è ancora placca. Segnateli sulla mappa.
+- ☐ `plaque.step.6`: Lavate di nuovo i denti finché il colore se ne va. Su labbra e lingua può restare qualche ora.
+- ☐ `plaque.mark`: Segna i denti colorati
+- ☐ `plaque.markHint`: Tocca i denti colorati; tocca di nuovo per togliere il segno.
+- ☐ `plaque.count`: {count} {count|dente colorato|denti colorati}
+- ☐ `plaque.compare`: Denti colorati: prima {before}, adesso {now}.
+- ☐ `plaque.again`: Colorati tutte e due le volte: {teeth}. Lì serve un po’ più di attenzione.
+- ☐ `plaque.next`: Prossima prova: dal {date}
+- ☐ `plaque.note`: È un aiuto per imparare, non un esame. Non usarla con chi non sa ancora sputare.
+
+**Patente dello spazzolino.** Le cinque cose da saper fare e la frase sui 7 anni, uguale a quella della guida.
+
+- ☐ `licence.title`: Patente dello spazzolino
+- ☐ `licence.text`: Cinque cose da saper fare. Per ognuna, un grande guarda e poi conferma.
+- ☐ `licence.count`: Imparate: {count} su {total}
+- ☐ `licence.skill.paste`: Metto la giusta quantità di dentifricio
+- ☐ `licence.skill.surfaces`: Spazzolo fuori, dentro e sopra
+- ☐ `licence.skill.back`: Arrivo fino ai denti in fondo
+- ☐ `licence.skill.time`: Resisto fino alla fine dei 2 minuti
+- ☐ `licence.skill.spit`: Sputo e non risciacquo
+- ☐ `licence.confirm`: Tocca una voce per confermarla o per toglierla.
+- ☐ `licence.withYou`: Con questa patente si guida in due: un grande continua ad aiutare e a controllare.
+- ☐ `licence.note`: Almeno fino a 7 anni i denti li ripassa un grande: la patente è una festa, non un permesso per fare da soli.
+- ☐ `licence.canDo`: Chi ha questa patente sa dire:
+
+**Diario delle merende.** Quattro giorni, i momenti e gli alimenti proposti.
+
+- ☐ `snacks.text`: Per 4 giorni segnate che cosa si mangia e si beve, e quando. Al dentista interessa quante volte, più che quanto.
+- ☐ `snacks.note`: Niente voti e niente calorie: è solo un promemoria da guardare insieme al dentista.
+- ☐ `snacks.kind.sweets`: Caramelle, cioccolato
+- ☐ `snacks.kind.biscuits`: Biscotti, merendine
+- ☐ `snacks.kind.fruit`: Frutta
+- ☐ `snacks.kind.savoury`: Pane, salato
+- ☐ `snacks.kind.dairy`: Formaggio, yogurt
+- ☐ `snacks.kind.milk`: Latte
+- ☐ `snacks.kind.juice`: Succo di frutta
+- ☐ `snacks.kind.fizzy`: Bibita
+- ☐ `snacks.kind.water`: Acqua
+
+**Altre frasi con un consiglio.**
+
+- ☐ `mousePost.body`: Ho saputo del tuo dente: che bella notizia! Mettilo nella scatolina qui sotto e lasciala vicino al cuscino: io passo di notte, in punta di zampe. Al suo posto ne cresce uno nuovo, che deve durare tanti, tanti anni: spazzolalo bene mattina e sera, anche quando è ancora piccolino. A presto!
+- ☐ `backwards.text`: Una volta al mese si comincia dall’ultima zona e si tiene lo spazzolino con l’altra mano. Alla fine un grande ripassa tutto.
+- ☐ `sky.light`: Lasciate accesa una luce piccola: al buio si scivola.
+- ☐ `plush.advice.water`: Acqua dopo la merenda
+- ☐ `tantrum.note`: Nessuna risposta è sbagliata: alcune convincono di più.
+
+### Da far rileggere a un madrelingua
+
+La telecronaca (`commentary`) e i capricci (`tantrum`) sono in `lib/learning/content/<lingua>.ts`. Le battute sono state
+**riscritte** lingua per lingua, non tradotte: a chi rilegge va chiesto se fanno ridere un bambino di 4–8 anni e se
+suonano naturali lette ad alta voce, non se corrispondono all’italiano.
+
+| Lingua | Da controllare |
+| --- | --- |
+| Tutte | Le frasi con {zone} finiscono con due punti e il nome della zona: suonano bene dette dalla voce del telefono? |
+| Tutte | «Patente»: fa pensare alla patente di guida, come in italiano? |
+| Tutte | «Capricci»: la parola non deve sembrare un rimprovero |
+| Tutte | «Pastiglie colorate» (rivelatori di placca): il nome che si usa in farmacia |
+| Română, Українська, العربية | Il verso del pirata e quello del robot |
+| العربية | Verso di piegatura della patente e della scatolina |

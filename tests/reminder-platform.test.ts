@@ -27,6 +27,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 import {
   reminderAdapter,
+  scheduleCureReminders,
   subscribeReminderTap,
 } from "@/lib/reminder-platform.native";
 import { translateDynamic } from "@/lib/i18n";
@@ -46,6 +47,25 @@ beforeEach(() => {
   sdk.requestPermissionsAsync.mockResolvedValue({ granted: true });
 });
 describe("native notification boundary", () => {
+  it("plans the doses of a cure for one child and takes away only that child's old ones", async () => {
+    sdk.getAllScheduledNotificationsAsync.mockResolvedValue([{ identifier: "brushlings-cure-emma-0" }, { identifier: "brushlings-cure-luca-0" }, { identifier: "brushlings-weekly-emma" }]);
+    await scheduleCureReminders("emma", [{ at: NOW + 60_000, what: "Gel" }], { title: "Cura di Emma", channel: "Promemoria" });
+    expect(sdk.cancelScheduledNotificationAsync.mock.calls).toEqual([["brushlings-cure-emma-0"]]);
+    expect(sdk.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+    expect(sdk.scheduleNotificationAsync).toHaveBeenCalledWith(expect.objectContaining({
+      identifier: "brushlings-cure-emma-0",
+      content: expect.objectContaining({ title: "Cura di Emma", body: "Gel", data: { brushlingsProfile: "emma", quiet: false } }),
+      trigger: expect.objectContaining({ type: "date", date: new Date(NOW + 60_000) }),
+    }));
+    // Without the permission nothing is planned, and nobody is asked from here.
+    vi.clearAllMocks();
+    sdk.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
+    await scheduleCureReminders("emma", [{ at: NOW + 60_000, what: "Gel" }], { title: "Cura di Emma", channel: "Promemoria" });
+    expect(sdk.scheduleNotificationAsync).not.toHaveBeenCalled();
+    expect(sdk.requestPermissionsAsync).not.toHaveBeenCalled();
+    sdk.getAllScheduledNotificationsAsync.mockResolvedValue([]);
+  });
+
   it("schedules dated notifications for the next days, for this child only", async () => {
     const settings = { ...DEFAULT_REMINDERS, enabled: true, morning: "07:45", evening: "19:30" };
     sdk.getAllScheduledNotificationsAsync.mockResolvedValueOnce([

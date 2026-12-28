@@ -56,6 +56,17 @@ export default function TabLayout() {
       <Tabs.Screen name="courage" options={{ href: null }} />
       <Tabs.Screen name="overview" options={{ href: null }} />
       <Tabs.Screen name="year" options={{ href: null }} />
+      <Tabs.Screen name="cure" options={{ href: null }} />
+      <Tabs.Screen name="health-card" options={{ href: null }} />
+      <Tabs.Screen name="day-share" options={{ href: null }} />
+      <Tabs.Screen name="licence" options={{ href: null }} />
+      <Tabs.Screen name="plaque-test" options={{ href: null }} />
+      <Tabs.Screen name="snack-diary" options={{ href: null }} />
+      <Tabs.Screen name="brush-modes" options={{ href: null }} />
+      <Tabs.Screen name="tantrum" options={{ href: null }} />
+      <Tabs.Screen name="plush-dentist" options={{ href: null }} />
+      <Tabs.Screen name="time-capsule" options={{ href: null }} />
+      <Tabs.Screen name="my-monster" options={{ href: null }} />
     </Tabs>
   );
 }

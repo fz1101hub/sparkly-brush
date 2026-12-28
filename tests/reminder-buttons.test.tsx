@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   service: { reconcile: vi.fn(async () => undefined), snooze: vi.fn(async () => undefined), subscribe: () => () => undefined },
   sibling: { load: vi.fn(), save: vi.fn(async () => undefined) },
   switchProfile: vi.fn(async () => undefined),
+  cures: vi.fn(async (_id: string, _doses: { what: string }[], _text: { title: string }) => undefined),
 }));
 
 vi.mock("expo-router", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
@@ -37,8 +38,9 @@ vi.mock("@/lib/brush-storage", () => ({ getBrushStorage: () => ({ loadHistoryBun
 vi.mock("@/lib/extras", async (original) => ({ ...(await original<typeof import("@/lib/extras")>()), getExtrasStorage: () => mocks.sibling }));
 vi.mock("@/lib/reminders", async (original) => ({ ...(await original<typeof import("@/lib/reminders")>()), getReminderService: () => mocks.service }));
 vi.mock("@/lib/reminder-platform", () => ({
-  reminderAdapter: { available: true },
+  reminderAdapter: { available: true, pendingLimit: 64 },
   scheduleDentistReminder: async () => undefined,
+  scheduleCureReminders: mocks.cures,
   scheduleWeeklySummary: async () => undefined,
   subscribeReminderTap: (listener: (tap: unknown) => void) => {
     mocks.listeners.add(listener);
@@ -102,6 +104,32 @@ describe("pulsanti sotto il promemoria", () => {
     await send(tap({ action: "snooze" }));
     expect(mocks.service.snooze).toHaveBeenCalledTimes(1);
     expect(mocks.gate).not.toHaveBeenCalled();
+    await act(async () => renderer.unmount());
+  });
+});
+
+describe("orari della cura", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.listeners.clear();
+    mocks.ready = true;
+  });
+
+  it("si programmano anche per chi non è sullo schermo, con il suo nome", async () => {
+    mocks.sibling.load.mockResolvedValue({ ...DEFAULT_EXTRAS, cures: [{ id: "a", what: "Gel", times: ["08:00", "20:30"], start: today, days: 30, done: [] }] });
+    const { renderer } = await mount();
+    const [emma, luca] = ["primary", "child-luca"].map((id) => mocks.cures.mock.calls.filter(([child]) => child === id).at(-1)!);
+    expect(emma[1]).toEqual([]);
+    expect(luca[1]).toHaveLength(14);
+    expect(luca[2].title).toBe("Cura di Luca");
+    await act(async () => renderer.unmount());
+  });
+
+  it("se i dati di un bambino non si leggono, i suoi avvisi restano quelli di prima", async () => {
+    mocks.sibling.load.mockRejectedValue(new Error("occupato"));
+    const { renderer } = await mount();
+    expect(mocks.cures.mock.calls.map(([child]) => child)).not.toContain("child-luca");
+    expect(mocks.cures.mock.calls.map(([child]) => child)).toContain("primary");
     await act(async () => renderer.unmount());
   });
 });

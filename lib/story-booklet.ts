@@ -44,9 +44,9 @@ const LETTER = 0.57;
 const BOLD_LETTER = 0.66;
 
 /** The largest letters with which the text surely fits in `height`. */
-export function bookletFontSize(text: string, largest = 18, height = TEXT_HEIGHT, letter = LETTER): number {
+export function bookletFontSize(text: string, largest = 18, height = TEXT_HEIGHT, letter = LETTER, width = TEXT_WIDTH): number {
   for (let size = largest; size > 7; size -= 0.5) {
-    if (linesOf(text, Math.floor(TEXT_WIDTH / (size * letter))) * size * LINE <= height) return size;
+    if (linesOf(text, Math.floor(width / (size * letter))) * size * LINE <= height) return size;
   }
   return 7;
 }

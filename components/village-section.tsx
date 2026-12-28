@@ -45,6 +45,8 @@ export function VillageSection() {
       actions: [
         { label: t("village.school.quiz"), route: "/(tabs)/quiz", testID: "village-quiz" },
         { label: t("village.school.teeth"), route: "/(tabs)/tooth-names", testID: "village-tooth-names" },
+        { label: t("licence.title"), route: "/(tabs)/licence", testID: "village-licence" },
+        { label: t("tantrum.title"), route: "/(tabs)/tantrum", testID: "village-tantrum" },
       ],
     },
     {
@@ -54,6 +56,7 @@ export function VillageSection() {
       text: t(braces.active ? "village.dentist.textBraces" : "village.dentist.text"),
       actions: [
         { label: t("village.dentist.visit"), route: "/(tabs)/dentist-visit", testID: "village-visit" },
+        { label: t("plush.title"), route: "/(tabs)/plush-dentist", testID: "village-plush" },
         { label: t("village.dentist.braces"), route: "/(tabs)/braces", testID: "village-braces" },
         { label: t("firstAid.title"), route: "/(tabs)/first-aid", testID: "village-first-aid" },
       ],
@@ -91,7 +94,10 @@ export function VillageSection() {
       icon: "cottage",
       title: "village.mouse.title",
       text: t("village.mouse.text", { count: state.lostTeeth.length }),
-      actions: [{ label: t("village.mouse.open"), route: "/(tabs)/tooth-mouse", testID: "village-mouse" }],
+      actions: [
+        { label: t("village.mouse.open"), route: "/(tabs)/tooth-mouse", testID: "village-mouse" },
+        { label: t("capsule.title"), route: "/(tabs)/time-capsule", testID: "village-capsule" },
+      ],
     },
     {
       id: "museum",

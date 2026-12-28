@@ -11,6 +11,7 @@ import { SessionExtras } from "@/components/session-extras";
 import { DesignButton } from "@/components/design-controls";
 import { DesignText as Text } from "@/components/design-text";
 import { MouthZones } from "@/components/mouth-zones";
+import { SkySession } from "@/components/sky-session";
 import { ReferenceArtwork } from "@/components/reference-artwork";
 import { TimerRing } from "@/components/timer-ring";
 import { useBrush } from "@/contexts/brush-context";
@@ -20,14 +21,24 @@ import { useBrushling } from "@/contexts/brushling-context";
 import { useOptionalExtras } from "@/contexts/extras-context";
 import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useBackwards } from "@/hooks/use-backwards";
 import { announce } from "@/lib/announce";
 import { APPROVED_DESIGN, type ArtworkRegion } from "@/lib/approved-design";
 import { CREATURE_EMOJI } from "@/lib/avatar";
+import { zoneAt } from "@/lib/brush-modes";
+import { isEvening } from "@/lib/day-progress";
 import { getEvolution, getEvolutionIndex } from "@/lib/brushlings";
 import { useThemeContext } from "@/lib/theme-provider";
 
-/** The approved session screen (from PR #10): countdown, mouth zones and the companion. */
+/** The session screen: the dark sky in the evening, when the child chose it, or the theme's own. */
 export function ApprovedSession() {
+  const chosen = useOptionalExtras()?.extras.nightSky === true;
+  const [evening] = useState(() => isEvening(Date.now()));
+  return chosen && evening ? <SkySession /> : <ThemedSession />;
+}
+
+/** The approved session screen (from PR #10): countdown, mouth zones and the companion. */
+function ThemedSession() {
   const { theme } = useThemeContext();
   const { locale, t } = useI18n();
   const d = APPROVED_DESIGN[theme.id];
@@ -97,13 +108,14 @@ export function ApprovedSession() {
       )
       .join("");
   const name = getEvolution(selected, stats.level).name;
+  const backwards = useBackwards();
   const zoneNames = [
     t("timer.zone.upperRight"),
     t("timer.zone.upperLeft"),
     t("timer.zone.lowerLeft"),
     t("timer.zone.lowerRight"),
   ];
-  const activeZoneName = zoneNames[brush.activeZone] ?? zoneNames[0];
+  const activeZoneName = zoneNames[zoneAt(brush.activeZone, backwards)] ?? zoneNames[0];
 
   // Screen readers hear the zone to brush each time the guided timer moves on.
   useEffect(() => {
@@ -231,6 +243,7 @@ export function ApprovedSession() {
             size={mouthSize}
             showSteps={showSteps}
             targetSeconds={brush.activeTarget}
+            backwards={backwards}
           />
           <SessionExtras ink={d.ink} paper={background} />
         </View>

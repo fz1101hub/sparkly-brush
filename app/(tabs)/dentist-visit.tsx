@@ -65,6 +65,7 @@ export default function DentistVisitScreen() {
         {step > 0 ? <VillageButton secondary label={t("visit.previous")} onPress={() => setStep(step - 1)} /> : null}
       </VillageCard>
       <VillageButton testID="visit-treatments" secondary icon="help-outline" label={t("treatment.title")} onPress={() => router.push("/(tabs)/treatments")} />
+      <VillageButton testID="visit-plush" secondary icon="toys" label={t("plush.title")} onPress={() => router.push("/(tabs)/plush-dentist")} />
       <VillageButton testID="visit-courage" secondary icon="military-tech" label={t("courage.title")} onPress={() => router.push("/(tabs)/courage")} />
       {waiting ? (
         <VillageButton testID="visit-questions" secondary icon="help-outline" label={t("questions.toAsk", { count: waiting })} onPress={() => router.push("/(tabs)/dental-booklet")} />

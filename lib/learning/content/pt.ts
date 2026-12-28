@@ -608,4 +608,108 @@ export const pt: ContentPack = {
       },
     },
   },
+  commentary: {
+    sport: {
+      start: "Amigos do esporte, começou! {name} entra em campo com a escova na mão: o estádio inteiro está de pé!",
+      zones: [
+        "Mudança de lado! Agora o jogo é aqui: {zone}.",
+        "Intervalo! A placa está nas cordas. Nova área: {zone}.",
+        "Minutos finais! Todos os olhos aqui: {zone}.",
+      ],
+      asides: [
+        "Que técnica! Movimentos pequenos e mão leve: coisa de craque!",
+        "A placa corre para os dentes do fundo… mas a escova alcança!",
+        "Atenção à beirada da gengiva: olha aí a jogada que todo mundo esperava!",
+        "A torcida faz a ola. Até os molares fazem a ola!",
+        "Por fora, por dentro e por cima: é um hat-trick!",
+      ],
+      end: "Apito final! Vitória de {name}: a placa volta para casa de mãos vazias!",
+    },
+    pirate: {
+      start: "Arrr! Içar as velas, {name}! Vamos caçar placa no mar do Creme Dental!",
+      zones: [
+        "Terra à vista! Rumo para lá, tripulação: {zone}.",
+        "Metade da viagem já foi! Âncora ao mar: {zone}.",
+        "A última ilha antes do tesouro: {zone}.",
+      ],
+      asides: [
+        "Esfregue o convés bem de leve: um bom pirata nunca arranha o navio.",
+        "Uma migalha clandestina entre dois dentes! Joguem no mar!",
+        "Meu papagaio diz que esse molar brilha como uma moeda de ouro.",
+        "Alguém olhou o porão, lá no fundo? Sempre tem alguma coisa escondida!",
+        "Que ondas de espuma hoje! Segurem firme!",
+      ],
+      end: "Tesouro encontrado: um sorriso que brilha! Arrr, belo trabalho, {name}!",
+    },
+    robot: {
+      start: "Bip. Início da missão Dentes Limpos. No comando: {name}. Todos os sistemas prontos. Bip bip.",
+      zones: [
+        "Bip. Novas coordenadas: {zone}.",
+        "Metade da missão. Bateria do sorriso carregando. Novas coordenadas: {zone}.",
+        "Último setor: {zone}. Bip.",
+      ],
+      asides: [
+        "Analisando a espuma. Resultado: espuma excelente.",
+        "Migalha não identificada detectada. Conselho: escovar.",
+        "Pressão recomendada: leve como uma pena. Pergunta: o que é uma pena? Bip.",
+        "Alarme de cócegas. Estranho. Robôs não sentem cócegas. Hi hi. Bip.",
+        "Lembrete: os dentes do fundo também existem. Eles são tímidos. Bip.",
+      ],
+      end: "Missão cumprida. Brilho no máximo. Parabéns, {name}. Bip.",
+    },
+    nature: {
+      start: "Silêncio, por favor. Estamos em um banheiro, bem na hora certa. Diante do espelho está {name}. Vai começar.",
+      zones: [
+        "Com muita calma, mudamos de lugar. Observem: {zone}.",
+        "Estamos na metade do caminho. Eis um novo território: {zone}.",
+        "O último trecho. A natureza prende a respiração: {zone}.",
+      ],
+      asides: [
+        "Os molares vivem lá no fundo e são muito tímidos. É preciso visitá-los com paciência.",
+        "Vejam como a escova avança: passos pequenos, nenhuma pressa.",
+        "A placa achava que estava segura, na beirada da gengiva. Estava enganada.",
+        "Uma bolha de espuma sobe, olha em volta… e vai embora voando.",
+        "Por fora, por dentro e por cima: cada dente é um pequeno mundo.",
+      ],
+      end: "E assim, em um banheiro como tantos outros, acontece a maravilha: dentes limpos. Obrigado, {name}.",
+    },
+  },
+  tantrum: {
+    tired: {
+      excuse: "Estou com muito sono… meus olhos estão fechando!",
+      good: ["A gente escova junto e depois vai direto para a cama.", "Fique à vontade, eu ajudo você."],
+      weak: "Tudo bem, então durma.",
+      thanks: "Se você me ajudar, eu consigo. Vamos!",
+    },
+    boring: {
+      excuse: "Ai, que chato! Não acaba nunca!",
+      good: ["Vamos pôr uma música: quando ela acabar, a gente acaba também.", "Vamos dar um nome engraçado para cada dente!"],
+      weak: "Tem que fazer e pronto.",
+      thanks: "Uma brincadeira? Então eu começo!",
+    },
+    taste: {
+      excuse: "A pasta arde! Não quero!",
+      good: ["Vamos pôr só um pouquinho.", "Vamos pedir a um adulto um sabor mais suave."],
+      weak: "É mentira, não arde.",
+      thanks: "Assim arde bem menos. Está bem!",
+    },
+    yesterday: {
+      excuse: "Mas eu já escovei ontem!",
+      good: ["A placa volta todo dia, hoje também.", "Eu também escovo todo dia. Vamos juntos?"],
+      weak: "Então por hoje já chega.",
+      thanks: "Todo dia? Que teimosa, essa placa! Vamos mandar ela embora.",
+    },
+    playing: {
+      excuse: "Agora não, estou brincando!",
+      good: ["Termine esta partida e depois, dentes.", "Traga um brinquedo: ele olha a gente escovar."],
+      weak: "Então vou jogar o brinquedo fora!",
+      thanks: "Combinado: só mais uma rodada e eu vou!",
+    },
+    nobody: {
+      excuse: "Ninguém vê os dentes do fundo mesmo!",
+      good: ["São eles que mastigam o lanche: a gente precisa deles!", "É bem ali que a placa se esconde: vamos procurar."],
+      weak: "Você tem razão, deixa para lá.",
+      thanks: "Ela se esconde ali? Então eu vou achar!",
+    },
+  },
 };

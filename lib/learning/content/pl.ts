@@ -608,4 +608,108 @@ export const pl: ContentPack = {
       },
     },
   },
+  commentary: {
+    sport: {
+      start: "Drodzy kibice, zaczynamy! Na boisko wchodzi {name} ze szczoteczką w ręku: cały stadion stoi!",
+      zones: [
+        "Zmiana stron! Teraz gramy tutaj: {zone}.",
+        "Połowa meczu! Płytka ledwo się trzyma. Nowy obszar: {zone}.",
+        "Ostatnie minuty! Wszyscy patrzą tutaj: {zone}.",
+      ],
+      asides: [
+        "Co za technika! Małe ruchy i lekka ręka: jak z podręcznika!",
+        "Płytka ucieka do tylnych zębów… ale szczoteczka ją dogania!",
+        "Uwaga na brzeg dziąseł: oto zagranie, na które wszyscy czekali!",
+        "Kibice robią falę. Nawet trzonowce robią falę!",
+        "Z zewnątrz, od środka i z góry: hat-trick!",
+      ],
+      end: "Końcowy gwizdek! Wygrywa {name}, a płytka wraca do domu z niczym!",
+    },
+    pirate: {
+      start: "Arrr! Żagle w górę, {name}! Ruszamy polować na płytkę po Morzu Pasty!",
+      zones: [
+        "Ziemia na horyzoncie! Kurs w tamtą stronę, załogo: {zone}.",
+        "Połowa rejsu za nami! Rzucamy kotwicę: {zone}.",
+        "Ostatnia wyspa przed skarbem: {zone}.",
+      ],
+      asides: [
+        "Szoruj pokład delikatnie: dobry pirat nigdy nie rysuje swojego statku.",
+        "Okruszek na gapę między zębami! Za burtę z nim!",
+        "Moja papuga mówi, że ten trzonowiec lśni jak złoty dublon.",
+        "Czy ktoś zajrzał do ładowni, tam na samym końcu? Zawsze coś się tam chowa!",
+        "Ależ dziś fale z piany! Trzymajcie się mocno!",
+      ],
+      end: "Skarb znaleziony: lśniący uśmiech! Arrr, świetna robota, {name}!",
+    },
+    robot: {
+      start: "Bip. Start misji Czyste Zęby. Za sterami: {name}. Wszystkie systemy gotowe. Bip bip.",
+      zones: [
+        "Bip. Nowe współrzędne: {zone}.",
+        "Połowa misji. Bateria uśmiechu się ładuje. Nowe współrzędne: {zone}.",
+        "Ostatni sektor: {zone}. Bip.",
+      ],
+      asides: [
+        "Trwa analiza piany. Wynik: piana znakomita.",
+        "Wykryto nieznany okruszek. Zalecenie: szczotkować.",
+        "Zalecany nacisk: lekki jak piórko. Pytanie: co to jest piórko? Bip.",
+        "Alarm łaskotkowy. Dziwne. Roboty nie mają łaskotek. Hi hi. Bip.",
+        "Przypomnienie: tylne zęby też istnieją. Są nieśmiałe. Bip.",
+      ],
+      end: "Misja wykonana. Połysk na maksimum. Gratulacje, {name}. Bip.",
+    },
+    nature: {
+      start: "Proszę o ciszę. Jesteśmy w łazience, dokładnie o właściwej porze. Przed lustrem stoi {name}. Zaraz się zacznie.",
+      zones: [
+        "Bardzo spokojnie ruszamy dalej. Proszę spojrzeć: {zone}.",
+        "Jesteśmy w połowie drogi. Oto nowe terytorium: {zone}.",
+        "Ostatni odcinek. Przyroda wstrzymuje oddech: {zone}.",
+      ],
+      asides: [
+        "Trzonowce żyją na samym końcu i są bardzo płochliwe. Trzeba je odwiedzać cierpliwie.",
+        "Proszę zobaczyć, jak porusza się szczoteczka: małe kroki, żadnego pośpiechu.",
+        "Płytka myślała, że jest bezpieczna, tuż przy brzegu dziąseł. Myliła się.",
+        "Bańka piany unosi się, rozgląda dookoła… i odlatuje.",
+        "Z zewnątrz, od środka i z góry: każdy ząb to mały świat.",
+      ],
+      end: "I tak w zwyczajnej łazience dzieje się cud: czyste zęby. Dziękujemy, {name}.",
+    },
+  },
+  tantrum: {
+    tired: {
+      excuse: "Tak mi się chce spać… oczy same się zamykają!",
+      good: ["Umyjemy je razem, a potem prosto do łóżka.", "Usiądź wygodnie, pomogę ci."],
+      weak: "Trudno, to śpij.",
+      thanks: "Jeśli mi pomożesz, dam radę. Chodźmy!",
+    },
+    boring: {
+      excuse: "Ale nudy! To się nigdy nie kończy!",
+      good: ["Włączymy piosenkę: gdy się skończy, my też skończymy.", "Każdemu zębowi damy śmieszne imię!"],
+      weak: "Trzeba i już.",
+      thanks: "Zabawa? To ja zaczynam!",
+    },
+    taste: {
+      excuse: "Pasta szczypie! Nie chcę jej!",
+      good: ["Nałożymy tylko odrobinkę.", "Poprośmy kogoś dorosłego o łagodniejszy smak."],
+      weak: "Nieprawda, nie szczypie.",
+      thanks: "Tak szczypie dużo mniej. Zgoda!",
+    },
+    yesterday: {
+      excuse: "Ale zęby były myte wczoraj!",
+      good: ["Płytka wraca codziennie, dziś też.", "Ja też myję je codziennie. Idziemy razem?"],
+      weak: "To na dziś wystarczy.",
+      thanks: "Codziennie? Ależ uparta ta płytka! Chodźmy ją przegonić.",
+    },
+    playing: {
+      excuse: "Nie teraz, bawię się!",
+      good: ["Dokończ tę rundę, a potem zęby.", "Weź zabawkę: popatrzy, jak szczotkujemy."],
+      weak: "To wyrzucę tę zabawkę!",
+      thanks: "Umowa stoi: jeszcze jedna runda i idę!",
+    },
+    nobody: {
+      excuse: "I tak nikt nie widzi tylnych zębów!",
+      good: ["To one gryzą podwieczorek: są nam potrzebne!", "Właśnie tam chowa się płytka: chodźmy jej poszukać."],
+      weak: "Masz rację, zostawmy je.",
+      thanks: "Tam się chowa? To ja ją znajdę!",
+    },
+  },
 };

@@ -23,6 +23,13 @@ export async function scheduleDentistReminder(
   _text: { title: string; body: string; channel: string },
 ): Promise<void> {}
 
+/** Web: the times of a cure stay on the Today screen. */
+export async function scheduleCureReminders(
+  _profileId: string,
+  _doses: readonly { at: number; what: string }[],
+  _text: { title: string; channel: string },
+): Promise<void> {}
+
 /** Web: the weekly summary stays in the parent area and on Today on Sunday evening. */
 export async function scheduleWeeklySummary(
   _profileId: string,

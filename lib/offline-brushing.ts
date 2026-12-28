@@ -16,3 +16,9 @@ export function offlineBrushing(extras: Extras, day: string, moment: RoutineMome
     offlineToday: day === today ? { ...known, [moment]: true } : extras.offlineToday,
   };
 }
+
+/** Already recorded: for a day of the past only that something was, not which brushing. */
+export function offlineKnown(extras: Extras, day: string, moment: RoutineMoment, now = Date.now()): boolean {
+  if (day !== localDateKey(now)) return extras.protectedDays.some((item) => item.day === day && item.reason === "offline");
+  return extras.offlineToday?.day === day && extras.offlineToday[moment];
+}

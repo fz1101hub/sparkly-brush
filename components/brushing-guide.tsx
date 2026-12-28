@@ -1,4 +1,4 @@
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 
 import { DesignText as Text } from "@/components/design-text";
@@ -17,6 +17,7 @@ import { speak, stopSpeaking } from "@/lib/speech";
 export function BrushingGuide() {
   const colors = useColors();
   const { t, locale } = useI18n();
+  const router = useRouter();
   const { ageGroup } = useExtras().extras;
   const [chosen, setChosen] = useState<AgeGroup | null>(null);
   const age = chosen ?? ageGroup ?? "3to6";
@@ -49,6 +50,7 @@ export function BrushingGuide() {
       <VillageCard>
         <Text accessibilityRole="header" style={title}>{t("brushGuide.refusalTitle")}</Text>
         <NumberedSteps testID="brush-guide-refusal" steps={steps("refusal", REFUSAL_STEPS)} />
+        <VillageButton testID="brush-guide-tantrum" secondary icon="theater-comedy" label={t("tantrum.title")} onPress={() => router.push("/(tabs)/tantrum")} />
       </VillageCard>
       <Text style={[villageStyles.small, { color: colors.muted }]}>{t("brushGuide.note")}</Text>
     </>

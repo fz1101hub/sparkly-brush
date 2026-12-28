@@ -38,9 +38,9 @@ const SIZE: Record<ToothType, number> = {
 
 /**
  * "lost": a baby tooth that fell out (the mouse's house), drawn as a dashed gap; "grown": an adult
- * tooth that came through.
+ * tooth that came through; "stained": coloured by the disclosing tablet.
  */
-export type ToothMark = "selected" | "correct" | "wrong" | "lost" | "grown";
+export type ToothMark = "selected" | "correct" | "wrong" | "lost" | "grown" | "stained";
 
 /**
  * The mouth seen from the front, as when looking at a friend: the child's right side is on the
@@ -104,6 +104,7 @@ export function ToothMap({
           showFdi ? t("toothMap.fdi", { number: fdi }) : null,
           mark === "lost" ? t("toothMap.lost") : null,
           mark === "grown" ? t("toothMap.grown") : null,
+          mark === "stained" ? t("plaque.stained") : null,
         ]
           .filter(Boolean)
           .join(", ");
@@ -113,7 +114,7 @@ export function ToothMap({
             testID={`tooth-${tooth.id}`}
             accessibilityRole="button"
             accessibilityLabel={label}
-            accessibilityState={{ selected: mark === "selected", disabled }}
+            accessibilityState={{ selected: mark === "selected" || mark === "stained", disabled }}
             disabled={disabled}
             onPress={() => onPress(tooth)}
             hitSlop={4}
@@ -131,6 +132,8 @@ export function ToothMap({
                     ? "#FF9B9B"
                     : mark === "lost"
                       ? GUM
+                      : mark === "stained"
+                      ? "#C98BE8"
                       : colored
                         ? TOOTH_COLORS[tooth.type]
                         : "#FFFFFF",
@@ -145,6 +148,8 @@ export function ToothMap({
                       ? "#17633F"
                       : mark === "lost"
                         ? "#6B7280"
+                        : mark === "stained"
+                        ? "#5B1F7A"
                         : OUTLINE,
               alignItems: "center",
               justifyContent: "center",

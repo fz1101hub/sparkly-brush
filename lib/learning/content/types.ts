@@ -3,6 +3,8 @@ import type { QuizTexts } from "@/lib/learning/quiz-content";
 import type { SeasonTexts } from "@/lib/learning/serial-story";
 import type { StoryId, StoryText } from "@/lib/learning/stories";
 import type { ToothType } from "@/lib/learning/tooth-names";
+import type { CommentaryLines, CommentatorId } from "@/lib/brush-modes";
+import type { ExcuseId, TantrumLines } from "@/lib/tantrum";
 import type { BubbleId } from "@/lib/village-lab";
 
 /**
@@ -17,4 +19,7 @@ export type ContentPack = {
   seasons: readonly [SeasonTexts, SeasonTexts];
   stories: Record<StoryId, StoryText>;
   quiz: QuizTexts;
+  /** What the commentators say: {name} the child, {zone} the part of the mouth. */
+  commentary: Record<CommentatorId, CommentaryLines>;
+  tantrum: Record<ExcuseId, TantrumLines>;
 };

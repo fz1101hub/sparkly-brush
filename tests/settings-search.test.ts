@@ -18,6 +18,11 @@ describe("cerca nelle impostazioni", () => {
     expect(found("sangue")).toEqual(["discomfort", "firstAid"]);
     expect(found("ciuccio")[0]).toBe("habit");
     expect(found("fattura")).toEqual(["expenses"]);
+    expect(found("collutorio")).toContain("cure");
+    expect(found("allergia")[0]).toBe("health");
+    expect(found("whatsapp")).toEqual(["dayShare"]);
+    expect(found("pirata")).toEqual(["modes"]);
+    expect(found("peluche")).toEqual(["plush"]);
     expect(found("  ")).toEqual([]);
     expect(found("astronave")).toEqual([]);
   });

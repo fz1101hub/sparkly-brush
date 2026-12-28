@@ -608,4 +608,108 @@ export const it: ContentPack = {
       },
     },
   },
+  commentary: {
+    sport: {
+      start: "Amici sportivi, si parte! {name} entra in campo con lo spazzolino in mano: lo stadio è in piedi!",
+      zones: [
+        "Cambio di campo! Si gioca qui: {zone}.",
+        "Metà gara! La placca è alle corde. Nuova zona: {zone}.",
+        "Ultimo tempo! Tutti a guardare qui: {zone}.",
+      ],
+      asides: [
+        "Che tecnica! Piccoli movimenti e mano leggera: da manuale!",
+        "La placca scappa verso i denti in fondo… ma lo spazzolino la raggiunge!",
+        "Attenzione al bordo delle gengive: ecco la mossa che fa impazzire il pubblico!",
+        "Il pubblico fa la ola. Fanno la ola anche i molari!",
+        "Fuori, dentro e sopra: tripletta!",
+      ],
+      end: "Fischio finale! Vittoria di {name}: la placca torna a casa a mani vuote!",
+    },
+    pirate: {
+      start: "Arrr! Su le vele, {name}! Si parte a caccia di placca nel mare del Dentifricio!",
+      zones: [
+        "Terra in vista! Rotta di là, ciurma: {zone}.",
+        "Siamo a metà del viaggio! Si getta l’ancora qui: {zone}.",
+        "Ultima isola prima del tesoro: {zone}.",
+      ],
+      asides: [
+        "Strofina il ponte piano piano: un buon pirata non graffia mai la sua nave.",
+        "Una briciola clandestina tra due denti! Buttatela in mare!",
+        "Il mio pappagallo dice che quel molare luccica come un doblone.",
+        "Qualcuno ha guardato nella stiva, laggiù in fondo? I topi amano le stive!",
+        "Che onde di schiuma, oggi! Tenetevi forte!",
+      ],
+      end: "Tesoro trovato: un sorriso che brilla! Arrr, gran bel lavoro, {name}!",
+    },
+    robot: {
+      start: "Bip. Avvio missione Denti Puliti. Pilota: {name}. Tutti i sistemi pronti. Bip bip.",
+      zones: [
+        "Bip. Nuove coordinate: {zone}.",
+        "Metà missione. Batteria del sorriso in carica. Nuove coordinate: {zone}.",
+        "Ultimo settore: {zone}. Bip.",
+      ],
+      asides: [
+        "Analisi della schiuma in corso. Risultato: schiuma ottima.",
+        "Rilevata briciola non identificata. Consiglio: spazzolare.",
+        "Pressione consigliata: leggera come una piuma. Domanda: che cos’è una piuma? Bip.",
+        "Allarme solletico. Strano. I robot non hanno il solletico. Ih ih. Bip.",
+        "Promemoria: esistono anche i denti in fondo. Sono timidi. Bip.",
+      ],
+      end: "Missione compiuta. Luccichio al massimo. Complimenti, {name}. Bip.",
+    },
+    nature: {
+      start: "Silenzio, per favore. Siamo in un bagno, all’ora giusta. Davanti allo specchio c’è {name}. Sta per cominciare.",
+      zones: [
+        "Con molta calma ci si sposta. Osservate: {zone}.",
+        "Siamo a metà del cammino. Ecco un nuovo territorio: {zone}.",
+        "L’ultimo tratto. La natura trattiene il fiato: {zone}.",
+      ],
+      asides: [
+        "I molari vivono in fondo e sono molto timidi. Bisogna andare a trovarli con pazienza.",
+        "Guardate come avanza lo spazzolino: passi piccoli, nessuna fretta.",
+        "La placca credeva di essere al sicuro, lungo il bordo delle gengive. Si sbagliava.",
+        "Una bolla di schiuma si alza, si guarda intorno… e vola via.",
+        "Fuori, dentro e sopra: ogni dente è un piccolo mondo.",
+      ],
+      end: "E così, in un bagno come tanti, succede la meraviglia: denti puliti. Grazie, {name}.",
+    },
+  },
+  tantrum: {
+    tired: {
+      excuse: "Ho troppo sonno… mi si chiudono gli occhi!",
+      good: ["Li laviamo insieme, e poi subito a nanna.", "Mettiti comodo, ti aiuto io."],
+      weak: "Pazienza, allora dormi.",
+      thanks: "Se mi aiuti tu, ce la faccio. Andiamo!",
+    },
+    boring: {
+      excuse: "Uffa, che noia! Non finisce mai!",
+      good: ["Mettiamo una canzone: quando finisce, abbiamo finito anche noi.", "A ogni dente diamo un nome buffo!"],
+      weak: "Si fa e basta.",
+      thanks: "Un gioco? Allora comincio io!",
+    },
+    taste: {
+      excuse: "Il dentifricio pizzica! Non lo voglio!",
+      good: ["Ne mettiamo solo un pochino.", "Chiediamo a un grande un gusto più delicato."],
+      weak: "Non è vero, non pizzica.",
+      thanks: "Così pizzica molto meno. Va bene!",
+    },
+    yesterday: {
+      excuse: "Ma li ho già lavati ieri!",
+      good: ["La placca torna ogni giorno, anche oggi.", "Li lavo anch’io tutti i giorni. Ci andiamo insieme?"],
+      weak: "Allora per oggi basta così.",
+      thanks: "Tutti i giorni? Che testarda, questa placca! Andiamo a mandarla via.",
+    },
+    playing: {
+      excuse: "Adesso no, sto giocando!",
+      good: ["Finisci questa partita, e poi denti.", "Porta un giocattolo: ci guarda mentre spazzoliamo."],
+      weak: "Allora il gioco lo butto via!",
+      thanks: "D’accordo: un ultimo giro e arrivo!",
+    },
+    nobody: {
+      excuse: "Tanto i denti in fondo non li vede nessuno!",
+      good: ["Sono quelli che masticano la merenda: ci servono!", "La placca si nasconde proprio lì: andiamo a cercarla."],
+      weak: "Hai ragione, lasciamoli stare.",
+      thanks: "Si nasconde lì? Allora la trovo io!",
+    },
+  },
 };

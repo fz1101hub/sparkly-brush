@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { DateField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
+import { MousePost } from "@/components/mouse-post";
 import { ToothMap, type ToothMark } from "@/components/tooth-map";
 import { ChoiceChips, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
@@ -122,6 +123,7 @@ export function TeethDiary() {
               )}
             </>
           )}
+          {known && baby ? <MousePost tooth={toothLabel(selected, locale, t)} date={dayText(known.day ?? today)} /> : null}
           <Text style={[villageStyles.small, { color: colors.foreground }]}>{t("teeth.otherDay")}</Text>
           <DateField testID="teeth-day" label={t("teeth.otherDay")} value={known?.day ?? ""} max={today} onChange={record} />
         </VillageCard>

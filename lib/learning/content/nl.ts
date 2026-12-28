@@ -608,4 +608,108 @@ export const nl: ContentPack = {
       },
     },
   },
+  commentary: {
+    sport: {
+      start: "Sportvrienden, we gaan beginnen! {name} komt het veld op met de tandenborstel in de hand: het hele stadion staat!",
+      zones: [
+        "Er wordt van kant gewisseld! Nu wordt hier gespeeld: {zone}.",
+        "Rust! De tandplak hangt in de touwen. Nieuw gebied: {zone}.",
+        "De laatste minuten! Alle ogen hierheen: {zone}.",
+      ],
+      asides: [
+        "Wat een techniek! Kleine bewegingen en een lichte hand: precies volgens het boekje!",
+        "De tandplak vlucht naar de achterste kiezen… maar de borstel haalt hem in!",
+        "Let op de rand van het tandvlees: daar is de actie waar iedereen op wachtte!",
+        "Het publiek doet de wave. Zelfs de kiezen doen mee!",
+        "Buitenkant, binnenkant en bovenkant: een hattrick!",
+      ],
+      end: "Het eindsignaal! {name} wint, en de tandplak gaat met lege handen naar huis!",
+    },
+    pirate: {
+      start: "Arrr! Hijs de zeilen, {name}! We gaan op tandplakjacht op de Tandpastazee!",
+      zones: [
+        "Land in zicht! Die kant op, bemanning: {zone}.",
+        "We zijn halverwege de reis! Anker uit: {zone}.",
+        "Het laatste eiland voor de schat: {zone}.",
+      ],
+      asides: [
+        "Schrob het dek lekker zacht: een goede piraat maakt nooit krassen op zijn schip.",
+        "Een verstekeling: een kruimel tussen twee tanden! Overboord ermee!",
+        "Mijn papegaai zegt dat die kies glimt als een gouden munt.",
+        "Heeft iemand in het ruim gekeken, helemaal achterin? Daar verstopt zich altijd wel iets!",
+        "Wat een schuimgolven vandaag! Hou je vast!",
+      ],
+      end: "Schat gevonden: een lach die straalt! Arrr, goed werk, {name}!",
+    },
+    robot: {
+      start: "Biep. Missie Schone Tanden start. Aan het stuur: {name}. Alle systemen klaar. Biep biep.",
+      zones: [
+        "Biep. Nieuwe coördinaten: {zone}.",
+        "Missie half klaar. Lachbatterij laadt op. Nieuwe coördinaten: {zone}.",
+        "Laatste sector: {zone}. Biep.",
+      ],
+      asides: [
+        "Schuim wordt onderzocht. Resultaat: uitstekend schuim.",
+        "Onbekende kruimel gevonden. Advies: poetsen.",
+        "Aanbevolen druk: licht als een veertje. Vraag: wat is een veertje? Biep.",
+        "Kietelalarm. Vreemd. Robots kunnen goed tegen kietelen. Hihi. Biep.",
+        "Herinnering: achterste kiezen bestaan ook. Ze zijn verlegen. Biep.",
+      ],
+      end: "Missie geslaagd. Glans op het maximum. Gefeliciteerd, {name}. Biep.",
+    },
+    nature: {
+      start: "Stilte, alstublieft. We zijn in een badkamer, precies op het juiste moment. Voor de spiegel staat {name}. Het gaat zo beginnen.",
+      zones: [
+        "Heel rustig gaan we verder. Kijk goed: {zone}.",
+        "We zijn halverwege het pad. Hier begint nieuw gebied: {zone}.",
+        "Het laatste stukje. De natuur houdt de adem in: {zone}.",
+      ],
+      asides: [
+        "De kiezen leven helemaal achterin en zijn erg schuw. Je moet ze met geduld bezoeken.",
+        "Kijk hoe de tandenborstel vooruitgaat: kleine stapjes, geen haast.",
+        "De tandplak dacht veilig te zijn, langs de rand van het tandvlees. Hij had het mis.",
+        "Een schuimbel stijgt op, kijkt om zich heen… en zweeft weg.",
+        "Buitenkant, binnenkant en bovenkant: elke tand is een kleine wereld.",
+      ],
+      end: "En zo gebeurt in een heel gewone badkamer het wonder: schone tanden. Dank je wel, {name}.",
+    },
+  },
+  tantrum: {
+    tired: {
+      excuse: "Ik heb te veel slaap… mijn ogen vallen dicht!",
+      good: ["We poetsen samen, en dan meteen naar bed.", "Ga lekker zitten, ik help je."],
+      weak: "Ach, ga dan maar slapen.",
+      thanks: "Als jij helpt, lukt het me. Kom!",
+    },
+    boring: {
+      excuse: "Bah, wat saai! Het duurt eindeloos!",
+      good: ["We zetten een liedje op: is het uit, dan zijn wij ook klaar.", "We geven elke tand een gekke naam!"],
+      weak: "Het moet gewoon.",
+      thanks: "Een spelletje? Dan begin ik!",
+    },
+    taste: {
+      excuse: "De tandpasta prikt! Die wil ik niet!",
+      good: ["We nemen maar een klein beetje.", "We vragen een volwassene om een zachtere smaak."],
+      weak: "Niet waar, dat prikt niet.",
+      thanks: "Zo prikt het veel minder. Goed dan!",
+    },
+    yesterday: {
+      excuse: "Maar ik heb gisteren al gepoetst!",
+      good: ["Tandplak komt elke dag terug, vandaag ook.", "Ik poets ook elke dag. Gaan we samen?"],
+      weak: "Dan is het voor vandaag genoeg.",
+      thanks: "Elke dag? Wat is die tandplak koppig! Kom, we jagen hem weg.",
+    },
+    playing: {
+      excuse: "Nu niet, ik ben aan het spelen!",
+      good: ["Speel dit potje uit, en dan je tanden.", "Neem speelgoed mee: dat kijkt toe terwijl we poetsen."],
+      weak: "Dan gooi ik het spel weg!",
+      thanks: "Afgesproken: nog één rondje en ik kom!",
+    },
+    nobody: {
+      excuse: "De achterste kiezen ziet toch niemand!",
+      good: ["Die kauwen je tussendoortje: we hebben ze nodig!", "Juist daar verstopt de tandplak zich: we gaan hem zoeken."],
+      weak: "Je hebt gelijk, laat maar zitten.",
+      thanks: "Verstopt hij zich daar? Dan vind ik hem wel!",
+    },
+  },
 };

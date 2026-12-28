@@ -176,6 +176,34 @@ export async function scheduleDentistReminder(
   });
 }
 
+let cureWork: Promise<void> = Promise.resolve();
+
+/** The next times of the child's cures, in place of those planned before; none removes them all. */
+export function scheduleCureReminders(
+  profileId: string,
+  doses: readonly { at: number; what: string }[],
+  text: { title: string; channel: string },
+): Promise<void> {
+  // One at a time: a slower earlier plan must not come back after the newer one.
+  cureWork = cureWork.catch(() => undefined).then(async () => {
+    const prefix = `brushlings-cure-${profileId}-`;
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync().catch(() => []);
+    await Promise.all(scheduled
+      .filter((item) => item.identifier.startsWith(prefix))
+      .map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier)));
+    if (!doses.length || !(await allowed(false))) return;
+    await createChannel(text.channel);
+    for (const [index, dose] of doses.entries()) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `${prefix}${index}`,
+        content: { title: text.title, body: dose.what, data: { brushlingsProfile: profileId, quiet: false } },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(dose.at), channelId: NORMAL_CHANNEL },
+      });
+    }
+  });
+  return cureWork;
+}
+
 /** Sunday-evening notification with the weekly summary (voce 31); null cancels it. */
 export async function scheduleWeeklySummary(
   profileId: string,

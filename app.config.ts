@@ -74,6 +74,9 @@ const config: ExpoConfig = {
       // The dentist visit goes through the calendar's own form: nothing to read or write.
       "android.permission.READ_CALENDAR",
       "android.permission.WRITE_CALENDAR",
+      // expo-sensors declares it for the step counter: the app only asks the accelerometer whether
+      // the phone lies face down.
+      "android.permission.ACTIVITY_RECOGNITION",
       // react-native-ble-plx retains scoped sdk-23 location declarations for Android 11
       // and below; block unscoped declarations contributed by its Android AAR.
       "android.permission.ACCESS_COARSE_LOCATION",
@@ -133,6 +136,10 @@ const config: ExpoConfig = {
     "./plugins/with-android-shortcuts",
     // What Google's backup of the phone leaves out, to stay under its limit for each app.
     "./plugins/with-android-backup-rules",
+    // Room for the voices, the drawings and the stories of a whole family.
+    "./plugins/with-storage-size",
+    // The accelerometer needs no permission; the step counter, which would, is not used.
+    ["expo-sensors", { motionPermission: false }],
     [
       // Home-screen widget with the streak and the next brushing (voce 42), Android only.
       "react-native-android-widget",
@@ -178,19 +185,19 @@ const config: ExpoConfig = {
       // English fallback; `locales` provides the translated InfoPlist.strings.
       "expo-audio",
       {
-        microphonePermission: "Sparkly Brush uses the microphone only when you record a message or a story for your child.",
+        microphonePermission: "Sparkly Brush uses the microphone only when you or your child record a message or a story.",
         recordAudioAndroid: true,
         enableBackgroundRecording: false,
         enableBackgroundPlayback: false,
       },
     ],
     [
-      // The front camera only as a mirror while brushing (voce 76): no photos, no video, no
-      // barcode scanner. The same microphone text as expo-audio, so neither plugin removes it.
+      // The front camera only as a mirror while brushing (voce 76), the back one for a picture of
+      // the child's drawing: no video, no barcode scanner. The same microphone text as expo-audio, so neither plugin removes it.
       "expo-camera",
       {
-        cameraPermission: "Sparkly Brush uses the front camera only as a mirror while brushing: it takes no photos and records nothing.",
-        microphonePermission: "Sparkly Brush uses the microphone only when you record a message or a story for your child.",
+        cameraPermission: "Sparkly Brush uses the camera as a mirror while brushing, without taking photos, and to photograph the monster your child has drawn: the picture stays on this phone.",
+        microphonePermission: "Sparkly Brush uses the microphone only when you or your child record a message or a story.",
         recordAudioAndroid: false,
         barcodeScannerEnabled: false,
       },

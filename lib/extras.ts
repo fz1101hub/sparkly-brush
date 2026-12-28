@@ -8,10 +8,19 @@ import { EPISODES } from "@/lib/learning/serial-story";
 import { AGE_GROUPS, DENTIST_NOTICE_DAYS, type AgeGroup, type DentistVisit } from "@/lib/dental-care";
 import { cleanLine, normalizeDiscomforts, normalizeQuestions, type DentistQuestion, type Discomfort } from "@/lib/dental-notes";
 import { CHECKUP_MONTHS, normalizeExpenses, type CheckupMonths, type DentalExpense } from "@/lib/dental-plan";
+import { COMMENTATORS, type CommentatorId } from "@/lib/brush-modes";
+import { normalizeCures, type Cure } from "@/lib/cure";
+import { normalizeMonster, type DrawnMonster } from "@/lib/drawn-monster";
 import { MAX_PHONE_LENGTH } from "@/lib/first-aid";
 import { normalizeHabit, type Habit } from "@/lib/habit";
+import { EMPTY_HEALTH_CARD, normalizeHealthCard, type HealthCard } from "@/lib/health-card";
+import { normalizeLicence, type Licence } from "@/lib/licence";
 import { GOAL_IDS, GOAL_TARGETS, type GoalId, type GoalProposal, type GoalTarget } from "@/lib/milestones";
 import { normalizeOwnSong, type OwnSong } from "@/lib/own-song";
+import { normalizePlaqueTests, type PlaqueTest } from "@/lib/plaque";
+import { normalizePlushVisits, type PlushVisit } from "@/lib/plush-dentist";
+import { normalizeSnackDiary, type SnackDiary } from "@/lib/snack-diary";
+import { normalizeCapsules, type Capsule } from "@/lib/time-capsule";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
 import { normalizeVoiceMessage, type VoiceMessage } from "@/lib/voice-message";
 import { normalizeHiddenFeatures, type HideableFeature } from "@/lib/visible-features";
@@ -131,6 +140,22 @@ export type Extras = {
   sessionSecondsSince: string | null;
   growthProposals: boolean;
   growthWaitUntil: string | null;
+  /** For the dentist and the doctor: cures under way, health card, disclosing tablets, snack diary. */
+  cures: Cure[];
+  healthCard: HealthCard;
+  plaqueTests: PlaqueTest[];
+  snackDiary: SnackDiary | null;
+  /** What the child learned for the toothbrush licence, and the toys visited as a dentist. */
+  licence: Licence;
+  plushVisits: PlushVisit[];
+  /** Special brushings: the commentator, the evening sky, the days brushed backwards. */
+  commentator: CommentatorId | null;
+  nightSky: boolean;
+  backwardsOff: boolean;
+  backwardsDays: string[];
+  /** Messages to open later and the child's own monster in place of the germ. */
+  capsules: Capsule[];
+  monster: DrawnMonster | null;
   /** «Già fatto» on a reminder: today's brushings recorded by the parent without the phone. */
   offlineToday: { day: string; morning: boolean; evening: boolean } | null;
 };
@@ -189,6 +214,18 @@ export const DEFAULT_EXTRAS: Extras = {
   sessionSecondsSince: null,
   growthProposals: true,
   growthWaitUntil: null,
+  cures: [],
+  healthCard: EMPTY_HEALTH_CARD,
+  plaqueTests: [],
+  snackDiary: null,
+  licence: {},
+  plushVisits: [],
+  commentator: null,
+  nightSky: false,
+  backwardsOff: false,
+  backwardsDays: [],
+  capsules: [],
+  monster: null,
   offlineToday: null,
 };
 
@@ -321,6 +358,18 @@ export function normalizeExtras(raw: unknown): Extras {
     sessionSecondsSince: dayKeyOrNull(value.sessionSecondsSince),
     growthProposals: value.growthProposals !== false,
     growthWaitUntil: dayKeyOrNull(value.growthWaitUntil),
+    cures: normalizeCures(value.cures),
+    healthCard: normalizeHealthCard(value.healthCard),
+    plaqueTests: normalizePlaqueTests(value.plaqueTests),
+    snackDiary: normalizeSnackDiary(value.snackDiary),
+    licence: normalizeLicence(value.licence),
+    plushVisits: normalizePlushVisits(value.plushVisits),
+    commentator: COMMENTATORS.includes(value.commentator as CommentatorId) ? (value.commentator as CommentatorId) : null,
+    nightSky: value.nightSky === true,
+    backwardsOff: value.backwardsOff === true,
+    backwardsDays: dayKeys(value.backwardsDays, 60),
+    capsules: normalizeCapsules(value.capsules),
+    monster: normalizeMonster(value.monster),
     offlineToday:
       value.offlineToday && dayKeyOrNull(value.offlineToday.day)
         ? { day: value.offlineToday.day, morning: value.offlineToday.morning === true, evening: value.offlineToday.evening === true }

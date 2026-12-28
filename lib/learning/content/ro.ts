@@ -608,4 +608,108 @@ export const ro: ContentPack = {
       },
     },
   },
+  commentary: {
+    sport: {
+      start: "Prieteni ai sportului, am pornit! {name} intră pe teren cu periuța în mână: tot stadionul e în picioare!",
+      zones: [
+        "Schimb de terenuri! Acum se joacă aici: {zone}.",
+        "Pauză! Placa e în corzi. Zonă nouă: {zone}.",
+        "Ultimele minute! Toți ochii aici: {zone}.",
+      ],
+      asides: [
+        "Ce tehnică! Mișcări mici și mână ușoară: ca la carte!",
+        "Placa fuge spre dinții din spate… dar periuța o prinde!",
+        "Atenție la marginea gingiilor: iată faza pe care o aștepta toată lumea!",
+        "Publicul face valul. Până și molarii fac valul!",
+        "Pe afară, pe dinăuntru și deasupra: hat-trick!",
+      ],
+      end: "Fluier final! Victorie pentru {name}: placa pleacă acasă cu mâna goală!",
+    },
+    pirate: {
+      start: "Arrr! Sus pânzele, {name}! Pornim la vânătoare de placă pe Marea Pastei de Dinți!",
+      zones: [
+        "Pământ la orizont! Într-acolo, echipaj: {zone}.",
+        "Suntem la jumătatea călătoriei! Aruncăm ancora aici: {zone}.",
+        "Ultima insulă înainte de comoară: {zone}.",
+      ],
+      asides: [
+        "Freacă puntea ușurel: un pirat bun nu-și zgârie niciodată corabia.",
+        "O firimitură clandestină între doi dinți! Peste bord cu ea!",
+        "Papagalul meu zice că molarul acela strălucește ca un galben de aur.",
+        "S-a uitat cineva în cală, tocmai în spate? Mereu se ascunde ceva acolo!",
+        "Ce valuri de spumă azi! Țineți-vă bine!",
+      ],
+      end: "Comoară găsită: un zâmbet care strălucește! Arrr, bună treabă, {name}!",
+    },
+    robot: {
+      start: "Bip. Începe misiunea Dinți Curați. La comandă: {name}. Toate sistemele sunt gata. Bip bip.",
+      zones: [
+        "Bip. Coordonate noi: {zone}.",
+        "Jumătate de misiune. Bateria zâmbetului se încarcă. Coordonate noi: {zone}.",
+        "Ultimul sector: {zone}. Bip.",
+      ],
+      asides: [
+        "Analizez spuma. Rezultat: spumă excelentă.",
+        "Firimitură neidentificată. Sfat: de periat.",
+        "Apăsare recomandată: ușoară ca o pană. Întrebare: ce este o pană? Bip.",
+        "Alarmă de gâdilat. Ciudat. Roboții nu se gâdilă. Hi hi. Bip.",
+        "Memento: există și dinții din spate. Sunt timizi. Bip.",
+      ],
+      end: "Misiune îndeplinită. Strălucire la maximum. Felicitări, {name}. Bip.",
+    },
+    nature: {
+      start: "Liniște, vă rog. Suntem într-o baie, exact la ora potrivită. În fața oglinzii se află {name}. Stă să înceapă.",
+      zones: [
+        "Cu mult calm, mergem mai departe. Priviți: {zone}.",
+        "Suntem la jumătatea drumului. Iată un teritoriu nou: {zone}.",
+        "Ultima porțiune. Natura își ține respirația: {zone}.",
+      ],
+      asides: [
+        "Molarii trăiesc tocmai în spate și sunt foarte timizi. Trebuie vizitați cu răbdare.",
+        "Priviți cum înaintează periuța: pași mici, nicio grabă.",
+        "Placa se credea în siguranță, la marginea gingiilor. Se înșela.",
+        "Un balon de spumă se ridică, se uită în jur… și zboară.",
+        "Pe afară, pe dinăuntru și deasupra: fiecare dinte e o lume mică.",
+      ],
+      end: "Și astfel, într-o baie ca oricare alta, se întâmplă minunea: dinți curați. Mulțumim, {name}.",
+    },
+  },
+  tantrum: {
+    tired: {
+      excuse: "Mi-e prea somn… mi se închid ochii!",
+      good: ["Îi spălăm împreună și apoi direct la culcare.", "Așază-te comod, te ajut eu."],
+      weak: "Asta e, atunci dormi.",
+      thanks: "Dacă mă ajuți tu, reușesc. Hai!",
+    },
+    boring: {
+      excuse: "Of, ce plictiseală! Nu se mai termină!",
+      good: ["Punem un cântec: când se termină, terminăm și noi.", "Dăm fiecărui dinte un nume caraghios!"],
+      weak: "Trebuie și gata.",
+      thanks: "Un joc? Atunci încep eu!",
+    },
+    taste: {
+      excuse: "Pasta ustură! N-o vreau!",
+      good: ["Punem doar un pic.", "Să cerem unui adult un gust mai blând."],
+      weak: "Nu-i adevărat, nu ustură.",
+      thanks: "Așa ustură mult mai puțin. Bine!",
+    },
+    yesterday: {
+      excuse: "Dar i-am spălat ieri!",
+      good: ["Placa se întoarce în fiecare zi, și azi.", "Și eu îi spăl în fiecare zi. Mergem împreună?"],
+      weak: "Atunci ajunge pentru azi.",
+      thanks: "În fiecare zi? Ce încăpățânată e placa! Hai s-o alungăm.",
+    },
+    playing: {
+      excuse: "Nu acum, mă joc!",
+      good: ["Termină partida asta și apoi dinții.", "Adu o jucărie: se uită la noi cât periem."],
+      weak: "Atunci arunc jocul!",
+      thanks: "Ne-am înțeles: încă o tură și vin!",
+    },
+    nobody: {
+      excuse: "Oricum dinții din spate nu-i vede nimeni!",
+      good: ["Ei mestecă gustarea: avem nevoie de ei!", "Tocmai acolo se ascunde placa: hai s-o căutăm."],
+      weak: "Ai dreptate, să-i lăsăm.",
+      thanks: "Acolo se ascunde? Atunci o găsesc eu!",
+    },
+  },
 };

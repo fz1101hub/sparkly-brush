@@ -19,12 +19,12 @@ export type VoiceMessage = {
   heardAt: number | null;
 };
 
-const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+export const BASE64_TEXT = /^[A-Za-z0-9+/]+={0,2}$/;
 
 export function normalizeVoiceMessage(raw: unknown): VoiceMessage | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Partial<VoiceMessage>;
-  if (typeof value.audio !== "string" || value.audio.length === 0 || value.audio.length > MAX_VOICE_BASE64 || !BASE64.test(value.audio)) return null;
+  if (typeof value.audio !== "string" || value.audio.length === 0 || value.audio.length > MAX_VOICE_BASE64 || !BASE64_TEXT.test(value.audio)) return null;
   if (!VOICE_MIME_TYPES.includes(value.mimeType as VoiceMimeType)) return null;
   if (typeof value.recordedAt !== "number" || !Number.isFinite(value.recordedAt)) return null;
   const seconds = typeof value.seconds === "number" && Number.isFinite(value.seconds) ? value.seconds : 0;

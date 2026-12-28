@@ -140,6 +140,28 @@ giorno della visita nel calendario in Nuova Zelanda, l’orario perso unendo due
 tenuto leggendo il codice di quello nuovo e 81 testi. Su Android le canzoni e i file settimanali restano fuori dalla copia
 di Google, che oltre 25 MB non salva più niente.
 
+## Sesta serie di proposte (28 dicembre 2026)
+
+Quindici proposte, sei utili e nove meno convenzionali, sviluppate tutte su richiesta della famiglia, nelle undici lingue.
+
+| # | Proposta | Stato |
+|---:|---|---|
+| 1 | La cura del dentista | ☑ Che cosa ha dato il dentista, a che ora (da 1 a 4 volte al giorno) e per quanti giorni: le notifiche finiscono con la cura, le dosi si segnano in Oggi e vanno nel rapporto. L’app non propone rimedi né quantità. **Testi da far approvare a un dentista.** |
+| 2 | Scheda salute | ☑ Allergie, medicine, malattie e che cosa dire prima dell’anestesia: in cima al rapporto e, se il genitore vuole, nel pronto soccorso dei denti. **Testi da far approvare a un dentista.** |
+| 3 | La giornata all’altro genitore | ☑ Un messaggio con le spazzolate di oggi, da incollare nell’app dell’altro telefono. Si aggiunge solo quello che manca; avvisa se parla di un altro bambino o se è più vecchio di 7 giorni. È un testo da copiare, non un collegamento da toccare: per quello servirebbe un sito. |
+| 4 | La patente dello spazzolino | ☑ Cinque cose da saper fare, confermate da un grande, e la patente da stampare e piegare. Dice sempre che fino a 7 anni i denti li ripassa un grande. |
+| 5 | La prova delle pastiglie colorate | ☑ Passi da seguire, denti colorati segnati sulle due mappe, confronto tra una prova e l’altra e data della prossima, dopo un mese. Va nel rapporto. **Testi da far approvare a un dentista.** |
+| 6 | Diario delle merende | ☑ Quattro giorni di che cosa e quando, senza voti né calorie, nel rapporto per il dentista. |
+| 7 | Telecronaca | ☑ Quattro voci (sport, pirata, robot, natura) raccontano la spazzolata zona per zona, con battute riscritte in ogni lingua. Usa la voce del telefono. |
+| 8 | La creatura fa i capricci | ☑ Il bambino convince la creatura a lavarsi: tre capricci alla volta, due risposte buone e una debole. |
+| 9 | Giorno al contrario | ☑ Una volta al mese, a sorpresa, si comincia dall’ultima zona. Solo se la famiglia tocca «Proviamo!»; si può spegnere per sempre. |
+| 10 | Telefono a faccia in giù | ☑ Si posa il telefono e la spazzolata parte; voce e vibrazioni dicono la zona. **Da provare su telefoni veri.** |
+| 11 | Il cielo in bagno | ☑ La sera ogni zona accende una costellazione su uno schermo scuro. |
+| 12 | La posta del topolino | ☑ Per ogni dente caduto, una lettera e una scatolina da ritagliare su un foglio A4. |
+| 13 | Il dentista dei peluche | ☑ Il bambino visita un peluche, conta i denti e stampa il referto. |
+| 14 | La capsula del tempo | ☑ Un messaggio scritto o a voce (15 secondi) che si apre al prossimo dente o al compleanno; al massimo tre chiuse per volta. |
+| 15 | Il mostro disegnato da te | ☑ La foto di un disegno prende il posto del mostro nella spazzolata e nella sfida di famiglia, e svanisce zona dopo zona. La foto resta sul telefono e nei backup. |
+
 ## Durante i due minuti
 
 | # | Funzione | Descrizione | Impegno | Note |

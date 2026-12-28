@@ -608,4 +608,108 @@ export const de: ContentPack = {
       },
     },
   },
+  commentary: {
+    sport: {
+      start: "Liebe Sportfreunde, es geht los! {name} läuft mit der Zahnbürste in der Hand ein: Das ganze Stadion steht!",
+      zones: [
+        "Seitenwechsel! Gespielt wird jetzt hier: {zone}.",
+        "Halbzeit! Der Zahnbelag wackelt schon. Neuer Bereich: {zone}.",
+        "Schlussphase! Alle Augen hierher: {zone}.",
+      ],
+      asides: [
+        "Was für eine Technik! Kleine Bewegungen, leichte Hand: wie aus dem Lehrbuch!",
+        "Der Belag flüchtet zu den hinteren Zähnen … aber die Bürste holt ihn ein!",
+        "Achtung am Zahnfleischrand: Da ist der Trick, auf den alle gewartet haben!",
+        "La Ola im Stadion. Sogar die Backenzähne machen mit!",
+        "Außen, innen und oben: Das ist ein Hattrick!",
+      ],
+      end: "Abpfiff! {name} gewinnt, und der Belag fährt mit leeren Händen nach Hause!",
+    },
+    pirate: {
+      start: "Arrr! Setz die Segel, {name}! Wir jagen den Zahnbelag auf dem Zahnpasta-Meer!",
+      zones: [
+        "Land in Sicht! Kurs dorthin, Mannschaft: {zone}.",
+        "Die halbe Reise ist geschafft! Anker werfen: {zone}.",
+        "Die letzte Insel vor dem Schatz: {zone}.",
+      ],
+      asides: [
+        "Schrubb das Deck schön sanft: Gute Piraten zerkratzen ihr Schiff nie.",
+        "Ein blinder Passagier: ein Krümel zwischen zwei Zähnen! Über Bord damit!",
+        "Mein Papagei sagt, dieser Backenzahn glänzt wie eine Golddublone.",
+        "Hat jemand im Laderaum nachgesehen, ganz hinten? Dort versteckt sich gern etwas!",
+        "Was für schäumende Wellen heute! Haltet euch fest!",
+      ],
+      end: "Schatz gefunden: ein strahlendes Lächeln! Arrr, starke Arbeit, {name}!",
+    },
+    robot: {
+      start: "Piep. Mission Saubere Zähne startet. Pilotenplatz: {name}. Alle Systeme bereit. Piep piep.",
+      zones: [
+        "Piep. Neue Koordinaten: {zone}.",
+        "Halbe Mission geschafft. Lächel-Akku lädt. Neue Koordinaten: {zone}.",
+        "Letzter Sektor: {zone}. Piep.",
+      ],
+      asides: [
+        "Schaum wird analysiert. Ergebnis: ausgezeichneter Schaum.",
+        "Unbekannter Krümel entdeckt. Empfehlung: bürsten.",
+        "Empfohlener Druck: leicht wie eine Feder. Frage: Was ist eine Feder? Piep.",
+        "Kitzel-Alarm. Seltsam. Roboter sind nicht kitzlig. Hihi. Piep.",
+        "Erinnerung: Hintere Zähne gibt es auch. Sie sind schüchtern. Piep.",
+      ],
+      end: "Mission erfüllt. Glanz auf Maximum. Glückwunsch, {name}. Piep.",
+    },
+    nature: {
+      start: "Ruhe, bitte. Wir sind in einem Badezimmer, genau zur richtigen Stunde. Vor dem Spiegel steht {name}. Gleich beginnt es.",
+      zones: [
+        "Ganz gemächlich geht es weiter. Beobachten Sie: {zone}.",
+        "Die Hälfte des Weges liegt hinter uns. Hier beginnt neues Gebiet: {zone}.",
+        "Das letzte Stück. Die Natur hält den Atem an: {zone}.",
+      ],
+      asides: [
+        "Die Backenzähne leben ganz hinten und sind sehr scheu. Man muss sie mit Geduld besuchen.",
+        "Sehen Sie, wie die Zahnbürste vorankommt: kleine Schritte, keine Eile.",
+        "Der Zahnbelag fühlte sich sicher, dort am Rand des Zahnfleischs. Er irrte sich.",
+        "Eine Schaumblase steigt auf, sieht sich um … und schwebt davon.",
+        "Außen, innen und oben: Jeder Zahn ist eine kleine Welt.",
+      ],
+      end: "Und so geschieht in einem ganz normalen Bad das Wunder: saubere Zähne. Danke, {name}.",
+    },
+  },
+  tantrum: {
+    tired: {
+      excuse: "Ich bin zu müde … mir fallen die Augen zu!",
+      good: ["Wir putzen zusammen, und dann geht’s gleich ins Bett.", "Mach es dir bequem, ich helfe dir."],
+      weak: "Na gut, dann schlaf eben.",
+      thanks: "Wenn du mir hilfst, schaffe ich es. Los!",
+    },
+    boring: {
+      excuse: "Puh, wie langweilig! Das hört nie auf!",
+      good: ["Wir machen ein Lied an: Wenn es aus ist, sind wir auch fertig.", "Wir geben jedem Zahn einen lustigen Namen!"],
+      weak: "Das muss eben sein.",
+      thanks: "Ein Spiel? Dann fange ich an!",
+    },
+    taste: {
+      excuse: "Die Zahnpasta brennt! Die will ich nicht!",
+      good: ["Wir nehmen nur ein kleines bisschen.", "Fragen wir einen Erwachsenen nach einer milderen Sorte."],
+      weak: "Stimmt nicht, die brennt nicht.",
+      thanks: "So brennt es viel weniger. Einverstanden!",
+    },
+    yesterday: {
+      excuse: "Aber ich habe doch gestern geputzt!",
+      good: ["Der Belag kommt jeden Tag wieder, auch heute.", "Ich putze auch jeden Tag. Gehen wir zusammen?"],
+      weak: "Dann reicht das für heute.",
+      thanks: "Jeden Tag? Ist der Belag aber stur! Komm, wir verjagen ihn.",
+    },
+    playing: {
+      excuse: "Jetzt nicht, ich spiele gerade!",
+      good: ["Spiel die Runde zu Ende, dann Zähne.", "Nimm ein Spielzeug mit: Es schaut uns beim Putzen zu."],
+      weak: "Dann werfe ich das Spiel weg!",
+      thanks: "Abgemacht: noch eine Runde, dann komme ich!",
+    },
+    nobody: {
+      excuse: "Die hinteren Zähne sieht doch keiner!",
+      good: ["Die kauen unsere Snacks: Die brauchen wir!", "Genau dort versteckt sich der Belag: Wir suchen ihn."],
+      weak: "Stimmt, die lassen wir einfach.",
+      thanks: "Dort versteckt er sich? Dann finde ich ihn!",
+    },
+  },
 };

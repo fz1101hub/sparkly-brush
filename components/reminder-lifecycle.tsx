@@ -14,9 +14,10 @@ import { usePreferences } from "@/contexts/preferences-context";
 import { localDateKey } from "@/lib/day-progress";
 import { getExtrasStorage } from "@/lib/extras";
 import { offlineBrushing } from "@/lib/offline-brushing";
-import { doneTodayFrom, SNOOZE_MINUTES, withOffline, type DoneToday } from "@/lib/reminder-plan";
+import { familyCureReminders } from "@/lib/cure";
+import { doneTodayFrom, plannedDoses, SNOOZE_MINUTES, withOffline, type DoneToday } from "@/lib/reminder-plan";
 import { getReminderService, reminderText, type ReminderTap } from "@/lib/reminders";
-import { reminderAdapter, scheduleDentistReminder, scheduleWeeklySummary, subscribeReminderTap } from "@/lib/reminder-platform";
+import { reminderAdapter, scheduleCureReminders, scheduleDentistReminder, scheduleWeeklySummary, subscribeReminderTap } from "@/lib/reminder-platform";
 import { nextSummaryAt } from "@/lib/weekly";
 import { useExtras } from "@/contexts/extras-context";
 import { dentistReminderAt } from "@/lib/dental-care";
@@ -38,7 +39,7 @@ export function ReminderLifecycle() {
   const [notice, setNotice] = useState<string | null>(null);
   const { requireParent } = useParentGate();
   const { ready: preferencesReady } = usePreferences();
-  const { extras, apply } = useExtras();
+  const { extras, apply, ready: extrasReady } = useExtras();
   const { profiles, switchProfile } = family;
   const activeId = family.active.id;
   const activeName = family.active.name;
@@ -78,6 +79,29 @@ export function ReminderLifecycle() {
       channel: t("reminders.channel.normal"),
     }).catch(() => {});
   }, [activeId, activeName, locale, t, today, visitDay, visitNotice]);
+
+  // The times of the dentist's cures still to give, for a few days ahead: every child's, or those of
+  // a child whose profile nobody opens would stop in the middle of the cure.
+  const { cures } = extras;
+  useEffect(() => {
+    if (!extrasReady) return;
+    let current = true;
+    void Promise.all(profiles.map(async ({ id }) => ({
+      id,
+      cures: id === activeId ? cures : await getExtrasStorage(id).load().then((record) => record.cures, () => null),
+    }))).then(async (children) => {
+      if (!current) return;
+      // A child who cannot be read now keeps the notifications already planned.
+      const readable = children.flatMap(({ id, cures: own }) => (own ? [{ id, cures: own }] : []));
+      await Promise.all(familyCureReminders(readable, Date.now(), plannedDoses(reminderAdapter.pendingLimit)).map(({ id, doses }) => scheduleCureReminders(id, doses, {
+        title: t("cure.notification", { name: profiles.find((profile) => profile.id === id)!.name }),
+        channel: t("reminders.channel.normal"),
+      })));
+    }).catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [activeId, cures, extrasReady, locale, profiles, t, today]);
 
   // Weekly summary on Sunday evening (voce 31), only when the parent turned it on.
   const weeklySummary = extras.weeklySummary;

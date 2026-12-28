@@ -12,12 +12,16 @@ export const PLANNED_DAYS = 14;
 
 /**
  * iOS keeps 64 pending notifications for the whole app and silently drops the others
- * (`pendingLimit`): with many children fewer days are planned for each. Ten places stay free for
- * the visits and the weekly summaries.
+ * (`pendingLimit`): with many children fewer days are planned for each. Twenty places stay free for
+ * the visits, the weekly summaries and the cures.
  */
+const KEPT_FREE = 20;
+/** The next times of the family's cures: some days, renewed every time the app opens. */
+export const plannedDoses = (pendingLimit: number | null) => (pendingLimit === null ? 60 : 14);
+
 export function plannedDays(children: number, pendingLimit: number | null): number {
   if (pendingLimit === null) return PLANNED_DAYS;
-  return Math.max(1, Math.min(PLANNED_DAYS, Math.floor((pendingLimit - 10) / (Math.max(1, children) * 3))));
+  return Math.max(1, Math.min(PLANNED_DAYS, Math.floor((pendingLimit - KEPT_FREE) / (Math.max(1, children) * 3))));
 }
 
 export type ReminderSlot = "morning" | "evening" | "lastCall";
