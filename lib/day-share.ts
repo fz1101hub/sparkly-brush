@@ -2,7 +2,7 @@ import type { BrushSession } from "@/lib/brush-types";
 import { dayDifference, isCalendarDay, isUtcOffsetMinutes, localDateKey } from "@/lib/day-progress";
 import { cleanLine } from "@/lib/dental-notes";
 import { sanitizeDeviceSessionId } from "@/lib/device-identity";
-import { decodeCode, encodeCode } from "@/lib/share-code";
+import { encodeCode, findCode } from "@/lib/share-code";
 
 /**
  * «La giornata all'altro genitore»: today's brushings of one child inside a message. The other
@@ -10,7 +10,6 @@ import { decodeCode, encodeCode } from "@/lib/share-code";
  * server. What arrives was typed or changed by anyone: everything is checked again.
  */
 const PREFIX = "SBG1-";
-const CODE = /SBG1-[A-Za-z0-9_-]+\.[0-9a-z]{4}/;
 const MAX_NAME = 40;
 const MAX_SESSIONS = 12;
 /** The shortest length asked for; the E2E build brushes for five seconds. */
@@ -79,13 +78,9 @@ export type ReadDay = { shared: SharedDay } | { problem: "missing" | "broken" | 
 
 /** `message`: all the text of the message, with the code somewhere inside. */
 export function readDayMessage(message: string, now: number): ReadDay {
-  // Some chats slip invisible characters in long words.
-  const clean = message.replace(/[\u200b-\u200f\u2060\ufeff]/g, "");
-  const found = clean.match(CODE)?.[0];
-  if (!found) return { problem: clean.includes(PREFIX) ? "broken" : "missing" };
-  const text = decodeCode(PREFIX, found);
-  if (text === null) return { problem: "broken" };
-  const [name, day, without, ...rows] = text.split("|");
+  const code = findCode(PREFIX, message);
+  if ("problem" in code) return code;
+  const [name, day, without, ...rows] = code.text.split("|");
   if (!isCalendarDay(day ?? "") || rows.length > MAX_SESSIONS) return { problem: "broken" };
   const age = dayDifference(day, localDateKey(now));
   if (age > SHARE_DAYS) return { problem: "old" };

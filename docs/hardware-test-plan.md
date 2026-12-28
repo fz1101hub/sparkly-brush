@@ -100,6 +100,10 @@ Da eseguire con lo stesso report, una riga per piattaforma. Le funzioni marcate 
 | Capsula del tempo a voce | Da eseguire | Da eseguire | La registrazione si ferma a 15 secondi; chiusa non si può ascoltare; segnato un dente caduto, in Oggi compare l’avviso e la voce si sente |
 | Lettera e scatolina del topolino | Da eseguire | Da eseguire | Stampa e PDF danno **una sola pagina** A4; ritagliata, piegata e incollata, la scatolina si chiude e un dente ci sta |
 | Patente e referto da stampare | Da eseguire | Da eseguire | La patente si ritaglia e si piega a metà con le due facce dritte; il referto sta in una pagina |
+| Marionette e copione da stampare | Da eseguire | Da eseguire | Marionette e copione danno **una sola pagina** A4 ciascuno; si vedono la creatura (figura WebP) e il mostro disegnato; ritagliate, le strisce fanno il giro di un dito e si incollano |
+| Voci del teatrino | Da eseguire | Da eseguire | Le otto battute si sentono una dopo l’altra con tre voci diverse e si fermano uscendo dalla schermata |
+| Creatura in visita | Da eseguire | Da eseguire | Il messaggio mandato con WhatsApp, Messaggi e posta si incolla sull’altro telefono, iPhone → Android e viceversa; la creatura si vede con il suo nome e il messaggio incollato di nuovo dice che è già arrivata |
+| Caccia e indovinello con il manico | Da eseguire | Da eseguire | Anche una spazzolata sincronizzata dal manico apre l’indizio; dopo le 18 apre la risposta |
 | Tante voci e foto insieme (Android) | Non serve | Da eseguire | Con due bambini, tre capsule a voce, un messaggio, un mostro e molte storie l’app salva ancora tutto: lo spazio è stato portato a 20 MB (`plugins/with-storage-size.js`) |
 | Compleanno | Da eseguire | Da eseguire | Mettendo la data di oggi la Home porta alla festa; una spazzolata completa, anche con il manico, dà la figurina, una sola |
 

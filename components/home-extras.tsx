@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { CureToday } from "@/components/cures";
 import { DesignText as Text } from "@/components/design-text";
 import { HomeMotivation } from "@/components/home-motivation";
+import { HomeSurprises } from "@/components/waiting-surprises";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
@@ -33,7 +34,7 @@ const NO_TEETH = { lostTeeth: [], grownTeeth: [] };
  * weeks before it, the countdown to the dentist visit with a link to get ready (voce 32). Also the
  * birthday, the stars of the pacifier calendar, a visit to confirm, a medal for going to the
  * dentist's, a check-up to book, a manual toothbrush three months old, the times of a cure, a time
- * capsule to open, the special brushings and, at the turn of the year, the year gone by.
+ * capsule to open, the special brushings, the treasure hunt, the riddle, a visiting creature and, at the turn of the year, the year gone by.
  */
 export function HomeExtras({ ink }: { ink: string }) {
   const { t, formatDate } = useI18n();
@@ -71,6 +72,7 @@ export function HomeExtras({ ink }: { ink: string }) {
       </View>
       <CureToday ink={ink} />
       {isEssential(extras.hiddenFeatures) ? null : link("home-brush-modes", surprise ? "celebration" : "record-voice-over", surprise ? t("backwards.home") : t("modes.title"), "/(tabs)/brush-modes")}
+      <HomeSurprises link={link} />
       {capsule ? link("home-capsule", "mark-email-unread", t("capsule.home"), "/(tabs)/time-capsule") : null}
       {visitIn !== null && visitIn <= DENTIST_SHOWN_DAYS ? (
         <Pressable

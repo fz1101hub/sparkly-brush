@@ -162,6 +162,21 @@ Quindici proposte, sei utili e nove meno convenzionali, sviluppate tutte su rich
 | 14 | La capsula del tempo | ☑ Un messaggio scritto o a voce (15 secondi) che si apre al prossimo dente o al compleanno; al massimo tre chiuse per volta. |
 | 15 | Il mostro disegnato da te | ☑ La foto di un disegno prende il posto del mostro nella spazzolata e nella sfida di famiglia, e svanisce zona dopo zona. La foto resta sul telefono e nei backup. |
 
+## Settima serie di proposte (28 dicembre 2026)
+
+Otto proposte; la famiglia ne ha scelte quattro, sviluppate nelle undici lingue.
+
+| # | Proposta | Stato |
+|---:|---|---|
+| 1 | Il pappagallo che ripete | ☐ Non scelta. |
+| 2 | Le storie pasticciate | ☐ Non scelta. |
+| 3 | La caccia al tesoro in casa | ☑ Un grande sceglie da 3 a 6 tappe tra dodici posti pronti, tutti in basso, o scrive i suoi indizi. Ogni spazzolata ne apre uno, l’ultimo porta alla sorpresa. Contano anche le spazzolate segnate con «già fatto»; quelle fatte prima di preparare la caccia no. |
+| 4 | L’indovinello a due tempi | ☑ Ventuno indovinelli, uno al giorno. La domanda sta in Oggi, la risposta si apre dopo la spazzolata della sera (dalle 18); se la sera salta, con la prima del giorno dopo. La domanda si può mandare ai nonni. Se l’ha indovinato lo dice il bambino, senza monete. |
+| 5 | La banda del bagno | ☐ Non scelta. |
+| 6 | La creatura va in visita | ☑ Un messaggio con creatura, regalino e saluto scelti da un elenco. Incollato nell’app di un amico, la creatura resta tre giorni e il regalo per sempre. Nel messaggio non c’è il nome del bambino, neanche se la creatura si chiama come lui. È un testo da incollare, non un collegamento da toccare. |
+| 7 | Il teatrino da ritagliare | ☑ Un foglio A4 con quattro marionette da dito: la creatura del bambino, il mostro (il suo, se l’ha disegnato), topolino o fatina e una da disegnare. Tre scenette da leggere, stampare o ascoltare con tre voci. |
+| 8 | Gli esperimenti in cucina | ☐ Non scelta. |
+
 ## Durante i due minuti
 
 | # | Funzione | Descrizione | Impegno | Note |

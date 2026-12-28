@@ -1446,3 +1446,164 @@ suonano naturali lette ad alta voce, non se corrispondono all’italiano.
 | Tutte | «Pastiglie colorate» (rivelatori di placca): il nome che si usa in farmacia |
 | Română, Українська, العربية | Il verso del pirata e quello del robot |
 | العربية | Verso di piegatura della patente e della scatolina |
+
+## 16. Settima serie di funzioni (28 dicembre 2026)
+
+### Da far approvare a un dentista
+
+Le parti che danno un consiglio di salute sono poche.
+
+- ☐ Scenetta «Il dente che balla»: «Ma lo posso lavare lo stesso?» «Certo, piano piano.» «Piano non vuol dire mai.»
+- ☐ `hunt.safety`: Nascondi tutto in basso, dove si arriva senza arrampicarsi, e niente pezzi piccoli se in casa c’è chi mette tutto in bocca. Meglio una sorpresa che non si mangia: l’ultimo indizio può aprirsi dopo la spazzolata della sera.
+
+### Da far rileggere a un madrelingua
+
+Indovinelli e battute sono stati riscritti in ogni lingua, non tradotti parola per parola, e controllati solo in
+automatico. In `lib/learning/content/<lingua>.ts`, alle voci `riddles`, `hunt` e `scenes`.
+
+| Lingua | Da guardare per prime |
+|---|---|
+| Tutte | Ogni indovinello ha una risposta sola? Un bambino di 5 anni la può trovare? |
+| Tutte | Il genere delle parole negli indovinelli («chi è», «che cos’è», il pronome): non deve tradire la risposta né sbagliarla |
+| Tutte | Il verso dello spazzolino nelle scenette (zum, zoom, summ, bzz, дз-з-з, زوم) |
+| Deutsch | «Das Wesen geht zu Besuch»: «Wesen» o «Kreatur»? Nel resto dell’app ci sono tutti e due |
+| Polski, Українська | «To była moja odpowiedź!», «Це була моя відповідь!» per «L’avevo indovinato!», scelti per non dire se parla un bambino o una bambina |
+| العربية | «دليل» per «indizio» e «مخلوق» per la creatura |
+
+**Indovinelli (italiano).**
+
+- ☐ Ha tanti denti ma non morde mai. Che cos’è? → Il pettine.
+- ☐ Ti segue dappertutto quando c’è il sole, ma al buio sparisce. Che cos’è? → La tua ombra.
+- ☐ Ha il naso arancione, sta sempre fuori al freddo e al sole si scioglie. Chi è? → Il pupazzo di neve.
+- ☐ Più asciuga e più si bagna. Che cos’è? → L’asciugamano.
+- ☐ Non ha la bocca, ma in montagna ripete tutto quello che dici. Che cos’è? → L’eco.
+- ☐ Sembra un cavallo con il pigiama a righe. Chi è? → La zebra.
+- ☐ Sale e scende tutto il giorno, ma non si muove mai. Che cos’è? → La scala.
+- ☐ Ha le setole ma non è una scopa, e balla nella tua bocca mattina e sera. Che cos’è? → Lo spazzolino.
+- ☐ Arriva quando pioggia e sole giocano insieme, ha tanti colori e non si può toccare. Che cos’è? → L’arcobaleno.
+- ☐ Più ne togli e più diventa grande. Che cos’è? → Un buco.
+- ☐ Si apre quando piove e si chiude quando smette. Che cos’è? → L’ombrello.
+- ☐ Non parla, ma racconta tante storie a chi lo apre. Che cos’è? → Un libro.
+- ☐ All’inizio è alta, poi diventa sempre più bassa, e una volta all’anno sta sulla tua torta. Che cos’è? → La candelina.
+- ☐ Va piano piano e porta sempre la sua casa sulla schiena. Chi è? → La chiocciola.
+- ☐ È tuo, ma gli altri lo usano più di te. Che cos’è? → Il tuo nome.
+- ☐ È piena di buchi, eppure trattiene l’acqua. Che cos’è? → La spugna.
+- ☐ A volte è tonda, a volte è sottile come un’unghia, e brilla nel cielo di notte. Che cos’è? → La luna.
+- ☐ Più ne fai camminando e più ne lasci dietro di te. Che cosa sono? → Le impronte dei piedi.
+- ☐ Vive in un tubetto, esce quando lo schiacci e fa la schiuma in bocca. Che cos’è? → Il dentifricio.
+- ☐ Se gli sorridi ti sorride, se gli fai una smorfia te la fa anche lui. Che cos’è? → Lo specchio.
+- ☐ È una casetta senza porte né finestre, e dentro può crescere un pulcino. Che cos’è? → L’uovo.
+
+**Posti per la caccia (italiano): dove si nasconde → che cosa legge il bambino.** Sono tutti raggiungibili da terra; non
+ci sono forno, lavatrice, finestre né mensole.
+
+- ☐ Sotto il cuscino del letto → Di notte ci appoggi la testa e fai i sogni. Guarda lì sotto!
+- ☐ Dentro una scarpa → Sono due, escono sempre insieme e portano a spasso i tuoi piedi. Guarda dentro!
+- ☐ Nel frigorifero, in basso → È la stanzina più fredda della casa e quando la apri si accende la luce. Guarda in basso!
+- ☐ Tra i cuscini del divano → È lungo e morbido, e ci si siede tutti insieme. Cerca tra i suoi cuscini!
+- ☐ Tra i libri, in basso → Qui le storie stanno in fila una accanto all’altra. Cerca tra le copertine!
+- ☐ Sotto il tavolo → Ha le gambe ma non cammina, e all’ora di pranzo si riempie di piatti. Guarda sotto!
+- ☐ Nella tasca del cappotto o della giacca → Ti tiene al caldo quando esci e ha le tasche. Infila dentro la mano!
+- ☐ Nella cesta dei giochi → Qui dormono i tuoi giocattoli quando hai finito di giocare. Cerca bene!
+- ☐ Nello zaino → Viaggia sulle tue spalle e porta quaderni e merende. Aprilo!
+- ☐ In bagno, dietro l’asciugamano → Ti abbraccia quando esci dall’acqua. Guarda lì dietro!
+- ☐ Accanto a una pianta → È verde, beve l’acqua e sta ferma al suo posto. Guarda lì vicino!
+- ☐ Sotto la sedia dove si siede a tavola → Ha lo schienale ma non ha mal di schiena, ed è il tuo posto a tavola. Guarda sotto!
+
+**Scenette (italiano).**
+
+- ☐ Dietro l’ultimo dente: Eh eh eh! Mi nascondo dietro l’ultimo dente. Laggiù non guarda mai nessuno! / Sento un rumorino. Chi sta sgranocchiando le briciole? / Nessuno! Qui non c’è nessuno! / Se non c’è nessuno, chi ha parlato? / Uffa. Però fin qui lo spazzolino non arriva! / Arriva, arriva! Bocca grande e… zum zum zum! / Aiuto, che solletico! Scappo via! / Grazie! A me piacciono i denti puliti, anche quelli in fondo.
+- ☐ Il dente che balla: Il mio dente balla! Va di qua e va di là. / Che bella notizia! Sotto ce n’è uno nuovo che vuole uscire. / Ma lo posso lavare lo stesso? / Certo, piano piano. A un dente che balla piacciono le carezze. / Allora oggi niente spazzolino? Evviva, faccio festa! / Festa finita! Piano non vuol dire mai. / Uffa, qui non si riposa un momento! / Quando il dente cade, mettilo sotto il cuscino. Poi passo io!
+- ☐ La festa delle briciole: Amici germi, stasera grande festa! Briciole per tutti, tra un dente e l’altro! / Posso venire anch’io? Porto la musica! / La musica? E che musica è? / Fa così: zum zum zum! / Ma questo è lo spazzolino! Mi hai rovinato la festa! / E io porto le bollicine del dentifricio! / Basta, me ne vado. Torno domattina! / Domattina ti aspetto. Con la stessa musica!
+
+**Testi delle schermate (italiano).**
+
+- ☐ `hunt.title`: Caccia al tesoro
+- ☐ `hunt.text`: Un grande nasconde una sorpresa in casa. Ogni spazzolata apre un indizio, e l’ultimo porta al tesoro.
+- ☐ `hunt.prepare`: Prepara una caccia
+- ☐ `hunt.new`: Prepara una nuova caccia
+- ☐ `hunt.clue`: Indizio {number} di {total}
+- ☐ `hunt.open`: Apri l’indizio
+- ☐ `hunt.ready`: C’è un indizio da aprire!
+- ☐ `hunt.waiting`: Il prossimo indizio si apre dopo la prossima spazzolata.
+- ☐ `hunt.found`: Ho trovato il tesoro!
+- ☐ `hunt.foundText`: Tesoro trovato! Che fiuto!
+- ☐ `hunt.places`: I nascondigli
+- ☐ `hunt.placesShow`: Rivedi i nascondigli (per i grandi)
+- ☐ `hunt.placesHide`: Copri i nascondigli
+- ☐ `hunt.remove`: Togli questa caccia
+- ☐ `hunt.removeTitle`: Togliere questa caccia?
+- ☐ `hunt.removeText`: Gli indizi spariscono. Ricordati di riprendere quello che hai nascosto.
+- ☐ `hunt.steps`: Quanti indizi?
+- ☐ `hunt.days`: Con due spazzolate al giorno dura {count} {count|giorno|giorni}.
+- ☐ `hunt.tip`: In ogni tappa lascia un bigliettino o un pezzo di un disegno; nell’ultima, la sorpresa.
+- ☐ `hunt.treasure`: Il tesoro
+- ☐ `hunt.stop`: Tappa {number}
+- ☐ `hunt.ownClue`: Scrivi il tuo indizio
+- ☐ `hunt.another`: Un altro posto
+- ☐ `hunt.readyPlace`: Un posto già pronto
+- ☐ `hunt.write`: Lo scrivo io
+- ☐ `hunt.start`: È tutto nascosto: si parte!
+- ☐ `riddle.title`: L’indovinello del giorno
+- ☐ `riddle.text`: La domanda arriva al mattino, la risposta si apre dopo la spazzolata della sera. Intanto puoi chiedere ai nonni, a scuola, a chi vuoi.
+- ☐ `riddle.today`: La domanda di oggi
+- ☐ `riddle.yesterday`: La domanda di ieri
+- ☐ `riddle.waits`: La risposta si apre dopo la spazzolata della sera.
+- ☐ `riddle.waitsYesterday`: La risposta si apre con la prima spazzolata di oggi.
+- ☐ `riddle.send`: Manda la domanda ai nonni
+- ☐ `riddle.message`: L’indovinello di oggi: {question} La risposta si apre stasera, dopo i denti!
+- ☐ `riddle.wins`: Indovinelli risolti: {total}
+- ☐ `riddle.won`: L’avevi indovinato!
+- ☐ `riddle.guessed`: L’avevo indovinato!
+- ☐ `riddle.thought`: E tu, che cosa hai pensato?
+- ☐ `riddle.open`: Apri la risposta
+- ☐ `riddle.ready`: La risposta dell’indovinello è pronta!
+- ☐ `visits.title`: La creatura va in visita
+- ☐ `visits.text`: Manda la tua creatura da un cugino, da un’amica o dai nonni: resta lì tre giorni e lascia un regalino.
+- ☐ `visits.guests`: In visita da te
+- ☐ `visits.arrived`: {name} è nel tuo villaggio!
+- ☐ `visits.until`: Fino a {date}
+- ☐ `visits.nobody`: Adesso non c’è nessuno in visita.
+- ☐ `visits.send`: Manda {name} in visita
+- ☐ `visits.whichGift`: Che cosa porta in regalo?
+- ☐ `visits.whichGreeting`: Che cosa dice quando arriva?
+- ☐ `visits.sendButton`: Manda con un messaggio
+- ☐ `visits.messageTitle`: {name} viene a trovarti!
+- ☐ `visits.messageHow`: Per aprire la porta: copia tutto il messaggio e incollalo in Sparkly Brush, nella parte Mondo, «La creatura va in visita».
+- ☐ `visits.receive`: È arrivato un messaggio?
+- ☐ `visits.problem.missing`: Qui manca il codice della visita: copia il messaggio intero.
+- ☐ `visits.problem.old`: Questo messaggio ha più di {days} giorni: chiedi di mandarne uno nuovo.
+- ☐ `visits.problem.known`: Questa visita è già arrivata.
+- ☐ `visits.problem.mine`: Questo messaggio è partito da qui: va mandato a qualcun altro!
+- ☐ `visits.welcome`: Fai entrare
+- ☐ `visits.shelf`: I regali ricevuti
+- ☐ `visits.note`: Nel messaggio ci sono la creatura con il suo nome, il regalo, il saluto e la data; il nome del bambino no. Non è cifrato: chi lo riceve può farlo vedere ad altri.
+- ☐ `visits.removeTitle`: Salutare {name}?
+- ☐ `visits.removeText`: La creatura torna a casa e il suo regalo sparisce dalla mensola.
+- ☐ `visits.home`: {name} è in visita da te!
+- ☐ `visits.gift.balloon`: un palloncino
+- ☐ `visits.gift.kite`: un aquilone
+- ☐ `visits.gift.shell`: una conchiglia
+- ☐ `visits.gift.strawberry`: una fragola
+- ☐ `visits.gift.socks`: un paio di calzini
+- ☐ `visits.gift.star`: una stella
+- ☐ `visits.gift.puzzle`: un pezzo di puzzle
+- ☐ `visits.gift.crayon`: un pastello
+- ☐ `visits.gift.flower`: un fiore
+- ☐ `visits.gift.bell`: una campanella
+- ☐ `visits.gift.ball`: un pallone
+- ☐ `visits.gift.book`: un libro
+- ☐ `visits.say.play`: Giochiamo insieme?
+- ☐ `visits.say.gift`: Ti ho portato una cosa!
+- ☐ `visits.say.brush`: Stasera ci laviamo i denti insieme?
+- ☐ `visits.say.story`: Mi racconti una storia?
+- ☐ `theatre.title`: Il teatrino
+- ☐ `theatre.text`: Ritaglia le marionette, infilale sulle dita e recita una scenetta. Come palco basta il bordo del tavolo.
+- ☐ `theatre.cast`: I personaggi
+- ☐ `theatre.how`: Ritaglia lungo le linee, gira la striscia intorno al dito e chiudila con la colla. Le forbici si usano insieme a un grande.
+- ☐ `theatre.draw`: Questo lo disegni tu
+- ☐ `theatre.print`: Stampa le marionette
+- ☐ `theatre.fileName`: marionette
+- ☐ `theatre.which`: Quale scenetta?
+- ☐ `theatre.listen`: Ascolta le voci
+- ☐ `theatre.printScene`: Stampa il copione

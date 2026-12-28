@@ -11,6 +11,7 @@ import { MAX_HOME_READINGS, newReadings, type HomeVoices } from "@/lib/home-voic
 import { mergeMonthStatLists, type ClinicHeader, type DentalRecord } from "@/lib/reports";
 import { mergeSnackDiaries } from "@/lib/snack-diary";
 import { mergeCapsules } from "@/lib/time-capsule";
+import { mergeHunts } from "@/lib/treasure-hunt";
 import type { VillageState } from "@/lib/village";
 
 /**
@@ -149,6 +150,10 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
     backwardsDays: union(mine.backwardsDays, theirs.backwardsDays),
     capsules: mergeCapsules(mine.capsules, theirs.capsules),
     monster: mine.monster ?? theirs.monster,
+    hunt: mergeHunts(mine.hunt, theirs.hunt),
+    riddleWins: union(mine.riddleWins, theirs.riddleWins),
+    visits: unionBy(mine.visits, theirs.visits, (item) => item.id),
+    visitsSent: union(mine.visitsSent, theirs.visitsSent),
     birthday: mine.birthday ?? theirs.birthday,
     creatureNames: { ...theirs.creatureNames, ...mine.creatureNames },
     ageGroup: mine.ageGroup ?? theirs.ageGroup,

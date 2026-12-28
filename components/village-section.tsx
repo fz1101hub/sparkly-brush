@@ -47,6 +47,7 @@ export function VillageSection() {
         { label: t("village.school.teeth"), route: "/(tabs)/tooth-names", testID: "village-tooth-names" },
         { label: t("licence.title"), route: "/(tabs)/licence", testID: "village-licence" },
         { label: t("tantrum.title"), route: "/(tabs)/tantrum", testID: "village-tantrum" },
+        { label: t("riddle.title"), route: "/(tabs)/day-riddle", testID: "village-riddle" },
       ],
     },
     {
@@ -80,14 +81,21 @@ export function VillageSection() {
       icon: "fort",
       title: "village.square.title",
       text: t("village.square.text"),
-      actions: [{ label: t("village.square.open"), route: "/(tabs)/square", testID: "village-square" }],
+      actions: [
+        { label: t("village.square.open"), route: "/(tabs)/square", testID: "village-square" },
+        { label: t("hunt.title"), route: "/(tabs)/treasure-hunt", testID: "village-hunt" },
+        { label: t("visits.title"), route: "/(tabs)/creature-visits", testID: "village-visits" },
+      ],
     },
     {
       id: "library",
       icon: "local-library",
       title: "village.library.title",
       text: t("village.library.text"),
-      actions: [{ label: t("village.library.open"), route: "/(tabs)/library", testID: "village-library" }],
+      actions: [
+        { label: t("village.library.open"), route: "/(tabs)/library", testID: "village-library" },
+        { label: t("theatre.title"), route: "/(tabs)/puppet-theatre", testID: "village-theatre" },
+      ],
     },
     {
       id: "mouse",

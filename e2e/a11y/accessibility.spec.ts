@@ -61,6 +61,10 @@ const ADDITIONAL_ROUTES = [
   { name: "plush-dentist", path: "/plush-dentist", title: "Dentista dei peluche" },
   { name: "time-capsule", path: "/time-capsule", title: "Capsula del tempo" },
   { name: "my-monster", path: "/my-monster", title: "Il mostro disegnato da te" },
+  { name: "treasure-hunt", path: "/treasure-hunt", title: "Caccia al tesoro" },
+  { name: "day-riddle", path: "/day-riddle", title: "L’indovinello del giorno" },
+  { name: "creature-visits", path: "/creature-visits", title: "La creatura va in visita" },
+  { name: "puppet-theatre", path: "/puppet-theatre", title: "Il teatrino" },
   { name: "new-phone", path: "/new-phone", title: "Passa al telefono nuovo" },
   { name: "not-found", path: "/collegamento-inesistente", title: "Pagina non trovata" },
 ] as const;

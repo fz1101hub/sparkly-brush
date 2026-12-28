@@ -16,6 +16,16 @@ export function speak(text: string, language: string, voice: { pitch?: number; r
   }
 }
 
+/** Several lines one after the other, each with its own voice. */
+export function speakLines(lines: readonly { text: string; voice: { pitch: number; rate: number } }[], language: string): void {
+  try {
+    Speech.stop();
+    for (const { text, voice } of lines) Speech.speak(text, { language: isSupportedLocale(language) ? LOCALE_TAGS[language] : language, ...voice });
+  } catch {
+    // As above.
+  }
+}
+
 export function stopSpeaking(): void {
   try {
     Speech.stop();

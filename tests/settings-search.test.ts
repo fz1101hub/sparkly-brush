@@ -23,6 +23,10 @@ describe("cerca nelle impostazioni", () => {
     expect(found("whatsapp")).toEqual(["dayShare"]);
     expect(found("pirata")).toEqual(["modes"]);
     expect(found("peluche")).toEqual(["plush"]);
+    expect(found("indizi")).toEqual(["hunt"]);
+    expect(found("indovinello")).toEqual(["riddle"]);
+    expect([...found("cugino")].sort()).toEqual(["guest", "visits"]);
+    expect(found("marionette")).toEqual(["theatre"]);
     expect(found("  ")).toEqual([]);
     expect(found("astronave")).toEqual([]);
   });

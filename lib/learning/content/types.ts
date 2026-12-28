@@ -4,7 +4,10 @@ import type { SeasonTexts } from "@/lib/learning/serial-story";
 import type { StoryId, StoryText } from "@/lib/learning/stories";
 import type { ToothType } from "@/lib/learning/tooth-names";
 import type { CommentaryLines, CommentatorId } from "@/lib/brush-modes";
+import type { SceneId, SceneText } from "@/lib/puppet-theatre";
+import type { RiddleId, RiddleText } from "@/lib/riddles";
 import type { ExcuseId, TantrumLines } from "@/lib/tantrum";
+import type { HuntPlace, HuntPlaceText } from "@/lib/treasure-hunt";
 import type { BubbleId } from "@/lib/village-lab";
 
 /**
@@ -22,4 +25,7 @@ export type ContentPack = {
   /** What the commentators say: {name} the child, {zone} the part of the mouth. */
   commentary: Record<CommentatorId, CommentaryLines>;
   tantrum: Record<ExcuseId, TantrumLines>;
+  riddles: Record<RiddleId, RiddleText>;
+  hunt: Record<HuntPlace, HuntPlaceText>;
+  scenes: Record<SceneId, SceneText>;
 };

@@ -27,3 +27,13 @@ export function decodeCode(prefix: string, code: string): string | null {
     return null;
   }
 }
+
+/** `message`: all the text that was pasted, with the code somewhere inside. */
+export function findCode(prefix: string, message: string): { text: string } | { problem: "missing" | "broken" } {
+  // Some chats slip invisible characters in long words.
+  const clean = message.replace(/[\u200b-\u200f\u2060\ufeff]/g, "");
+  const code = clean.match(new RegExp(`${prefix}[A-Za-z0-9_-]+\\.[0-9a-z]{4}`))?.[0];
+  if (!code) return { problem: clean.includes(prefix) ? "broken" : "missing" };
+  const text = decodeCode(prefix, code);
+  return text === null ? { problem: "broken" } : { text };
+}

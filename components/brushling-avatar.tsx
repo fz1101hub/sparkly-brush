@@ -12,18 +12,8 @@ import {
   getEvolutionIndex,
   localizeBrushling,
   type BrushlingDefinition,
-  type BrushlingId,
 } from "@/lib/brushlings";
-
-/** Cells of the approved companions sheet (4 per row, 362 px each), one per evolution. */
-const CELLS: Record<BrushlingId, readonly number[]> = {
-  bloopi: [0, 1, 2],
-  spriggo: [3, 4, 5],
-  flarello: [6, 7, 8],
-  voltuff: [9],
-  moonbit: [10],
-};
-const CELL = 362;
+import { CELL_SIZE, creatureCell } from "@/lib/creature-cells";
 
 /** A creature drawn from the approved artwork (from PR #10), framed or on its own. */
 export function BrushlingAvatar({
@@ -35,6 +25,7 @@ export function BrushlingAvatar({
   showLevelBadge = true,
   braces = null,
   newSmile = false,
+  customName,
 }: {
   creature: BrushlingDefinition;
   size?: number;
@@ -46,6 +37,8 @@ export function BrushlingAvatar({
   braces?: Pick<BracesSettings, "type" | "elasticColor"> | null;
   /** The two weeks after the braces came off: sparkles around the new smile. */
   newSmile?: boolean;
+  /** The name of a friend's creature; without it, the one this child gave to the same kind. */
+  customName?: string;
 }) {
   const { t } = useI18n();
   const stage = Math.min(
@@ -53,15 +46,14 @@ export function BrushlingAvatar({
     Math.max(0, stageIndex ?? getEvolutionIndex(creature, level)),
   );
   const evolution = creature.evolutions[stage] ?? getEvolution(creature, level);
-  const customName = useOptionalCreatureName(creature.id);
-  const cells = CELLS[creature.id];
-  const index = cells[Math.min(stage, cells.length - 1)] ?? cells[0];
+  const givenName = useOptionalCreatureName(creature.id);
+  const index = creatureCell(creature.id, stage);
   return (
     <View
       accessible
       accessibilityRole="image"
       accessibilityLabel={
-        t("avatar.label", { name: customName ?? evolution.name, element: localizeBrushling(creature, t).element, stage: stage + 1 })
+        t("avatar.label", { name: customName ?? givenName ?? evolution.name, element: localizeBrushling(creature, t).element, stage: stage + 1 })
         + (braces ? t("braces.avatarSuffix") : "")
         + (newSmile && !braces ? t("braces.newSmileSuffix") : "")
       }
@@ -78,7 +70,7 @@ export function BrushlingAvatar({
       ]}
     >
       <ReferenceArtwork
-        region={{ sheet: "creatures", rect: [(index % 4) * CELL, Math.floor(index / 4) * CELL, CELL, CELL] }}
+        region={{ sheet: "creatures", rect: [(index % 4) * CELL_SIZE, Math.floor(index / 4) * CELL_SIZE, CELL_SIZE, CELL_SIZE] }}
         width={size}
         height={size}
         fit="contain"

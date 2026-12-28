@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
+import { BrushingOpened } from "@/components/waiting-surprises";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useOptionalExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
@@ -43,6 +44,7 @@ export function AfterBrushTips({ completed, onDark }: { completed: boolean; onDa
           <Text style={[styles.text, { color: soft }]}>{t("afterBrush.dose", { dose: t(toothpasteDoseKey(extras.ageGroup)) })}</Text>
         </View>
       ) : null}
+      {completed && record ? <BrushingOpened ink={ink} panel={panel} /> : null}
       {completed && record ? (
         <View testID="extra-step-check" style={[styles.panel, { backgroundColor: panel }]}>
           <Text style={[styles.title, { color: ink }]}>{t("extraStep.title")}</Text>

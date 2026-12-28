@@ -3,6 +3,8 @@ import { EMPTY_AWARDS, normalizeAwards, type AlbumAwards } from "@/lib/album";
 import { DEFAULT_AVATAR, normalizeAvatar, type Avatar } from "@/lib/avatar";
 import { ZONE_COUNT, type ZoneSeconds } from "@/lib/handle-zones";
 import { normalizeBirthday } from "@/lib/birthday";
+import { cleanCreatureName } from "@/lib/creature-name";
+import { normalizeSentVisits, normalizeVisits, type CreatureVisit } from "@/lib/creature-visits";
 import { BEDTIME_ITEMS, type BedtimeDone, type BedtimeItem } from "@/lib/bedtime";
 import { EPISODES } from "@/lib/learning/serial-story";
 import { AGE_GROUPS, DENTIST_NOTICE_DAYS, type AgeGroup, type DentistVisit } from "@/lib/dental-care";
@@ -21,11 +23,13 @@ import { normalizePlaqueTests, type PlaqueTest } from "@/lib/plaque";
 import { normalizePlushVisits, type PlushVisit } from "@/lib/plush-dentist";
 import { normalizeSnackDiary, type SnackDiary } from "@/lib/snack-diary";
 import { normalizeCapsules, type Capsule } from "@/lib/time-capsule";
+import { normalizeHunt, type TreasureHunt } from "@/lib/treasure-hunt";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
 import { normalizeVoiceMessage, type VoiceMessage } from "@/lib/voice-message";
 import { normalizeHiddenFeatures, type HideableFeature } from "@/lib/visible-features";
 import { cleanClinic, EMPTY_CLINIC, normalizeMonthStats, type ClinicHeader, type DentalRecord, type DentalRecordKind, type MonthStat } from "@/lib/reports";
 
+export { cleanCreatureName, MAX_NAME_LENGTH } from "@/lib/creature-name";
 export type { DentalRecordKind } from "@/lib/reports";
 export const DENTAL_RECORD_KINDS: readonly DentalRecordKind[] = ["visit", "sealant", "fluoride", "ortho"];
 export const MAX_DENTAL_NOTE = 200;
@@ -46,7 +50,6 @@ export type ProtectedDay = { day: string; reason: ProtectedReason };
 export const SESSION_SECONDS_OPTIONS = [60, 90, 120] as const;
 export type SessionSeconds = (typeof SESSION_SECONDS_OPTIONS)[number];
 
-export const MAX_NAME_LENGTH = 16;
 export const MAX_NOTE_LENGTH = 400;
 const MAX_PROTECTED_DAYS = 120;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -156,6 +159,12 @@ export type Extras = {
   /** Messages to open later and the child's own monster in place of the germ. */
   capsules: Capsule[];
   monster: DrawnMonster | null;
+  /** The hunt under way in the house, the days whose riddle was guessed, the creatures that came to visit. */
+  hunt: TreasureHunt | null;
+  riddleWins: string[];
+  visits: CreatureVisit[];
+  /** The codes of this child's own creature: pasted here by mistake, they are recognised. */
+  visitsSent: string[];
   /** «Già fatto» on a reminder: today's brushings recorded by the parent without the phone. */
   offlineToday: { day: string; morning: boolean; evening: boolean } | null;
 };
@@ -226,17 +235,12 @@ export const DEFAULT_EXTRAS: Extras = {
   backwardsDays: [],
   capsules: [],
   monster: null,
+  hunt: null,
+  riddleWins: [],
+  visits: [],
+  visitsSent: [],
   offlineToday: null,
 };
-
-/** Letters, digits, spaces and a few signs; trimmed and cut to MAX_NAME_LENGTH. */
-export function cleanCreatureName(value: string): string {
-  return value
-    .replace(/[^\p{L}\p{N}\p{M} '’.-]/gu, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, MAX_NAME_LENGTH);
-}
 
 /** Over two years, one short key a day. */
 export const MAX_BRUSHED_DAYS = 800;
@@ -370,6 +374,10 @@ export function normalizeExtras(raw: unknown): Extras {
     backwardsDays: dayKeys(value.backwardsDays, 60),
     capsules: normalizeCapsules(value.capsules),
     monster: normalizeMonster(value.monster),
+    hunt: normalizeHunt(value.hunt),
+    riddleWins: dayKeys(value.riddleWins, 400),
+    visits: normalizeVisits(value.visits),
+    visitsSent: normalizeSentVisits(value.visitsSent),
     offlineToday:
       value.offlineToday && dayKeyOrNull(value.offlineToday.day)
         ? { day: value.offlineToday.day, morning: value.offlineToday.morning === true, evening: value.offlineToday.evening === true }
