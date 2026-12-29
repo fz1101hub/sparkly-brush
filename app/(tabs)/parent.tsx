@@ -1,22 +1,19 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { TextInput } from "@/components/app-text-input";
 import { DesignText as Text } from "@/components/design-text";
 
 import { AppHeader } from "@/components/app-header";
+import { BackupReminder } from "@/components/backup-health";
 import { FamilyNavigation } from "@/components/family-navigation";
 import { GoalApproval } from "@/components/goal-approval";
 import { StreakDays } from "@/components/streak-days";
 import { ParentCareSettings } from "@/components/parent-care-settings";
 import { DemoModeNotice } from "@/components/demo-mode-notice";
 import { ParentGuard } from "@/components/parent-guard";
+import { SessionGrowthCard } from "@/components/session-growth-card";
 import { ScreenContainer } from "@/components/screen-container";
 import {
   LIGHT_CARD_FOREGROUND,
@@ -158,6 +155,8 @@ export default function ParentDashboardScreen() {
         </View>
 
         {demoMode ? <DemoModeNotice onExit={() => runAction(setDemoMode(false))} /> : null}
+        <BackupReminder />
+        <SessionGrowthCard />
 
         <View
           style={[

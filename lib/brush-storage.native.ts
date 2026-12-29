@@ -13,6 +13,7 @@ import {
 import { isUtcOffsetMinutes, utcOffsetMinutesAt } from "@/lib/day-progress";
 import { runHistoryOperation } from "@/lib/history-operation";
 import { assertSafePostResetSessions } from "@/lib/device-reset-guard";
+import { SavedBrushings, sameHandleRecord, sameMoment } from "@/lib/session-merge";
 import { MANUAL_OVERLAP_TOLERANCE_MS, sessionsOverlap } from "@/lib/session-overlap";
 import {
   containsLikelyRawDeviceId,
@@ -724,6 +725,19 @@ function buildProfileStorage(profileId: string) {
     return rows.some((row) => sessionsOverlap(session, { startedAt: row.started_at, durationSeconds: row.duration_seconds }, toleranceMs));
   }
 
+  /**
+   * A handle record this phone reads after a merge may already be here from the other phone, which
+   * gave it another id (see session-merge.ts).
+   */
+  async function readByAnotherPhone(txn: Pick<SQLiteDatabase, "getAllAsync">, session: BrushSession): Promise<boolean> {
+    const rows = await txn.getAllAsync<SessionRow>(
+      "SELECT * FROM sessions WHERE source = 'device' AND id LIKE 'device-session-%' AND started_at BETWEEN ? AND ?",
+      session.startedAt - 86_400_000,
+      session.startedAt + 86_400_000,
+    );
+    return rows.map(rowToSession).some((saved) => sameHandleRecord(saved, session) || sameMoment(saved, session));
+  }
+
   async function saveNewSession(
     session: BrushSession,
     progressBeforeInsert?: LifetimeProgress,
@@ -931,6 +945,16 @@ function buildProfileStorage(profileId: string) {
               supersededManualCount += 1;
               continue;
             }
+          }
+          if (!fallback && await readByAnotherPhone(txn, session)) {
+            progress = advancePendingDeviceFallbackExpectationsForEarlierSession(
+              allocation.progress,
+              deviceId,
+              stored.sessionId,
+              observedStartedAt,
+              stored.durationSeconds,
+            );
+            continue;
           }
           const newest = await newestStartedAt(txn);
           // Like saveNewSession: a session newer than every archived one extends the day, mission
@@ -1600,6 +1624,52 @@ function buildProfileStorage(profileId: string) {
     });
   }
 
+  /**
+   * Adds the brushings of another phone's backup that are missing here, in one transaction: all of
+   * them or none. The rewards are counted again over the whole archive, as if they had always been
+   * here. Doing it twice adds nothing.
+   */
+  async function mergeCompleteBackupDatabase(uri: string): Promise<number> {
+    return queueWrite(async () => {
+      const importedFile = new File(uri);
+      assertSQLiteBackupFile(importedFile);
+      const imported = await SQLite.openDatabaseAsync(
+        importedFile.name,
+        { useNewConnection: true },
+        importedFile.parentDirectory.uri,
+      );
+      try {
+        await validateBackupDatabase(imported);
+        const destination = await getDatabase();
+        let added = 0;
+        await destination.withExclusiveTransactionAsync(async (txn) => {
+          const saved = new SavedBrushings((await txn.getAllAsync<SessionRow>("SELECT * FROM sessions")).map(rowToSession));
+          const historyComplete = await readHistoryComplete(txn);
+          let progress = await readProgress(txn);
+          for await (const row of imported.getEachAsync<SessionRow>("SELECT * FROM sessions ORDER BY started_at ASC, id ASC")) {
+            const session = rowToSession(row);
+            if (saved.has(session) || await insertSession(txn, session) !== 1) continue;
+            added += 1;
+            if (historyComplete) continue;
+            const before = progress;
+            progress = applySessionToStoredLifetime(before, session, false);
+            await insertRewardLedgerEntries(txn, createRewardLedgerEntries({ session, before, after: progress }));
+          }
+          if (!added) return;
+          if (historyComplete) {
+            await demoteFutureSessions(txn);
+            progress = await rebuildKeepingDevices(txn, progress);
+          }
+          await writeProgress(txn, progress);
+        });
+        return added;
+      } finally {
+        await imported.closeAsync();
+        if (importedFile.exists) importedFile.delete();
+      }
+    });
+  }
+
   async function loadDemoHistory(): Promise<BrushSession[]> {
     return parseStoredHistory(await AsyncStorage.getItem(DEMO_HISTORY_KEY), MAX_RECENT_HISTORY, true);
   }
@@ -1655,7 +1725,7 @@ function buildProfileStorage(profileId: string) {
       return null;
     }
   }
-  return { initializeHistoryStorage, loadHistoryBundle, loadSessionsSince, loadHistory, saveSessionWithLifetime, saveDeviceFallbackWithLifetime, saveDeviceSessionWithLifetime, saveDeviceSessionsWithLifetime, saveSession, forgetDeviceWithLifetime, adoptDeviceCursorWithLifetime, replaceHistoryWithLifetime, replaceHistory, clearHistory, createCompleteBackupDatabase, inspectCompleteBackupDatabase, restoreCompleteBackupDatabase, loadDemoHistory, saveDemoSession, replaceDemoHistory, clearDemoHistory, loadDemoMode, saveDemoMode, saveLastDevice, loadLastDevice };
+  return { initializeHistoryStorage, loadHistoryBundle, loadSessionsSince, loadHistory, saveSessionWithLifetime, saveDeviceFallbackWithLifetime, saveDeviceSessionWithLifetime, saveDeviceSessionsWithLifetime, saveSession, forgetDeviceWithLifetime, adoptDeviceCursorWithLifetime, replaceHistoryWithLifetime, replaceHistory, clearHistory, createCompleteBackupDatabase, inspectCompleteBackupDatabase, restoreCompleteBackupDatabase, mergeCompleteBackupDatabase, loadDemoHistory, saveDemoSession, replaceDemoHistory, clearDemoHistory, loadDemoMode, saveDemoMode, saveLastDevice, loadLastDevice };
 }
 
 export const getBrushStorage = createProfileStore(buildProfileStorage);

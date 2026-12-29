@@ -97,7 +97,7 @@ vi.mock("@/components/voice-message-reward", () => ({
   VoiceMessageReward: () => null,
 }));
 vi.mock("@/contexts/audio-feedback-context", () => ({
-  useAudioFeedback: () => ({ playSuccess: vi.fn() }),
+  useAudioFeedback: () => ({ playReward: vi.fn() }),
 }));
 vi.mock("@/contexts/preferences-context", () => ({
   usePreferences: () => ({ preferences: { hapticsEnabled: false } }),

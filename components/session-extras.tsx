@@ -1,12 +1,17 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { SessionBand } from "@/components/brush-band";
 import { DesignText as Text } from "@/components/design-text";
 import { SessionCompanion } from "@/components/session-companion";
 import { SessionMirror } from "@/components/session-mirror";
 import { useBrush } from "@/contexts/brush-context";
 import { useExtras } from "@/contexts/extras-context";
+import { useGrownUps } from "@/contexts/grown-ups-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
+import { useBackwards } from "@/hooks/use-backwards";
+import { reverseText } from "@/lib/brush-modes";
+import { companionOf } from "@/lib/grown-ups";
 import type { TranslationKey } from "@/lib/i18n";
 import { surfaceAt, type Surface } from "@/lib/session-tips";
 
@@ -24,18 +29,23 @@ function clock(seconds: number): string {
  * inside, on top, a third of the zone each) and «Spazziamo insieme» (voce 27), the grown-up's
  * own countdown next to the child's, and the mirror (voce 76) when the parent turned it on.
  * `ink` and `paper` are the session's text and background: light on dark in the dark themes.
+ * `stains`: not in the evening sky, where the stars say the same.
  */
-export function SessionExtras({ ink, paper }: { ink: string; paper: string }) {
+export function SessionExtras({ ink, paper, stains = true }: { ink: string; paper: string; stains?: boolean }) {
   const runAction = useAsyncAction();
   const { t } = useI18n();
   const brush = useBrush();
   const { extras, apply, ready } = useExtras();
+  const person = companionOf(useGrownUps().data);
+  const backwards = useBackwards();
   if (!brush.isActive) return null;
   const current = surfaceAt(brush.activeElapsed, brush.activeTarget);
   const label = t(`surface.${current}` as TranslationKey);
   return (
     <View style={styles.stack}>
-      <SessionCompanion ink={ink} />
+      {backwards ? <Text testID="session-backwards" accessibilityLabel={t("backwards.title")} style={[styles.chipText, { color: ink }]}>🔄 {reverseText(t("backwards.title"))}</Text> : null}
+      {stains ? <SessionCompanion ink={ink} /> : null}
+      <SessionBand ink={ink} />
       <View
         testID="session-surface"
         accessible
@@ -65,7 +75,9 @@ export function SessionExtras({ ink, paper }: { ink: string; paper: string }) {
       >
         <Text style={[styles.chipText, { color: ink }]}>
           {extras.brushTogether
-            ? t("together.parent", { time: clock(brush.activeTarget - brush.activeElapsed) })
+            ? person
+              ? t("together.person", { name: person.name, time: clock(brush.activeTarget - brush.activeElapsed) })
+              : t("together.parent", { time: clock(brush.activeTarget - brush.activeElapsed) })
             : t("together.toggle")}
         </Text>
       </Pressable>}

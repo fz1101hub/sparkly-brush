@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import { DirectionView } from "@/components/direction-view";
 import { ELASTIC_COLORS, type BracesSettings } from "@/lib/braces";
 import { CREATURE_CELL_SIZE, CREATURE_MOUTHS } from "@/lib/creature-mouths";
 
@@ -69,9 +70,9 @@ export function BracesOverlay({
 
   if (braces.type === "removable") {
     return (
-      <View testID="creature-braces" accessible={false} style={{ pointerEvents: "none", position: "absolute", left: 0, top: 0, width: size, height: size }}>
+      <DirectionView direction="ltr" testID="creature-braces" accessible={false} style={{ pointerEvents: "none", position: "absolute", left: 0, top: 0, width: size, height: size }}>
         {wire}
-      </View>
+      </DirectionView>
     );
   }
 
@@ -79,7 +80,7 @@ export function BracesOverlay({
   const ring = Math.max(1, 1.6 * unit);
   const positions = [0.14, 0.38, 0.62, 0.86];
   return (
-    <View testID="creature-braces" accessible={false} style={{ pointerEvents: "none", position: "absolute", left: 0, top: 0, width: size, height: size }}>
+    <DirectionView direction="ltr" testID="creature-braces" accessible={false} style={{ pointerEvents: "none", position: "absolute", left: 0, top: 0, width: size, height: size }}>
       {wire}
       {positions.map((position) => (
         <View
@@ -97,6 +98,6 @@ export function BracesOverlay({
           }}
         />
       ))}
-    </View>
+    </DirectionView>
   );
 }

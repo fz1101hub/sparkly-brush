@@ -1,4 +1,10 @@
+import type { LockedFamilyFile } from "@/lib/backup-lock";
 import { MAX_FAMILY_PROFILES, MAX_PROFILE_NAME_LENGTH, type ChildProfile, type FamilyProfiles } from "@/lib/family-profiles";
+import { normalizeFamilyQuiz, type FamilyQuiz } from "@/lib/family-quiz";
+import { normalizeFamilyStories, type FamilyStories } from "@/lib/family-stories";
+import { normalizeGrownUps, type GrownUps } from "@/lib/grown-ups";
+import { normalizeSavedReadings, type SavedReading } from "@/lib/home-voices";
+import { normalizeMoonTrips, type MoonTrips } from "@/lib/moon-trip";
 import { PRIMARY_PROFILE_ID } from "@/lib/profile-scope";
 
 /**
@@ -15,18 +21,34 @@ export type FamilyBackupFile = {
   createdAt: number;
   profiles: ChildProfile[];
   children: FamilyBackupChild[];
+  /** The grown-ups' brushings; missing in the files made before they existed. */
+  grownUps?: GrownUps;
+  /** The parents' questions, stories and recordings, as text; missing in older files. */
+  familyQuiz?: FamilyQuiz;
+  familyStories?: FamilyStories;
+  homeVoices?: SavedReading[];
+  /** The trip to the Moon with other families; missing in older files. */
+  moonTrips?: MoonTrips;
 };
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
-export function parseFamilyBackup(text: string): FamilyBackupFile {
-  let value: Partial<FamilyBackupFile>;
+/** A family file as it was picked: open, or closed by a password this phone does not know. */
+export type FamilyFile = { kind: "open"; backup: FamilyBackupFile } | { kind: "locked"; file: LockedFamilyFile };
+
+export function readFamilyJson(text: string): unknown {
   try {
-    value = JSON.parse(text) as Partial<FamilyBackupFile>;
+    return JSON.parse(text) as unknown;
   } catch {
     throw new Error("File di famiglia illeggibile");
   }
-  if (value?.format !== FAMILY_BACKUP_FORMAT || value.version !== 1 || !Array.isArray(value.profiles) || !Array.isArray(value.children)) {
+}
+
+export const parseFamilyBackup = (text: string): FamilyBackupFile => familyBackupFrom(readFamilyJson(text));
+
+export function familyBackupFrom(raw: unknown): FamilyBackupFile {
+  const value = raw as Partial<FamilyBackupFile> | null;
+  if (!value || value.format !== FAMILY_BACKUP_FORMAT || value.version !== 1 || !Array.isArray(value.profiles) || !Array.isArray(value.children)) {
     throw new Error("Non è un backup di famiglia");
   }
   const profiles = value.profiles.filter((profile): profile is ChildProfile =>
@@ -48,6 +70,11 @@ export function parseFamilyBackup(text: string): FamilyBackupFile {
     createdAt: Number.isFinite(value.createdAt) ? Number(value.createdAt) : 0,
     profiles,
     children: children.map((child) => ({ ...child, name: profiles.find((profile) => profile.id === child.profileId)!.name })),
+    ...(value.grownUps !== undefined ? { grownUps: normalizeGrownUps(value.grownUps) } : {}),
+    ...(value.familyQuiz !== undefined ? { familyQuiz: normalizeFamilyQuiz(value.familyQuiz) } : {}),
+    ...(value.familyStories !== undefined ? { familyStories: normalizeFamilyStories(value.familyStories) } : {}),
+    ...(value.homeVoices !== undefined ? { homeVoices: normalizeSavedReadings(value.homeVoices) } : {}),
+    ...(value.moonTrips !== undefined ? { moonTrips: normalizeMoonTrips(value.moonTrips) } : {}),
   };
 }
 

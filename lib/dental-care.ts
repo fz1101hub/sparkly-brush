@@ -18,6 +18,9 @@ export function toothpasteDoseKey(age: AgeGroup | null): TranslationKey {
 export const DENTIST_NOTICE_DAYS = [1, 3, 7] as const;
 export type DentistNoticeDays = (typeof DENTIST_NOTICE_DAYS)[number];
 
+/** `time`: HH:MM, only when the family wrote it. */
+export type DentistVisit = { day: string; noticeDays: DentistNoticeDays; time?: string };
+
 /** Local time of the dentist reminder on the chosen day before the visit. */
 export const DENTIST_REMINDER_TIME = "18:00";
 
@@ -37,7 +40,7 @@ export function daysToVisit(visitDay: string, now: number): number | null {
   return difference >= 0 ? difference : null;
 }
 
-/** Philips advises a new brush head every three months (voce 35). */
+/** Philips advises a new brush head every three months (voce 35); a manual toothbrush lasts as long. */
 export const HEAD_LIFETIME_DAYS = 90;
 /** From this many days before the change the handle screen starts to remind it. */
 export const HEAD_NOTICE_DAYS = 14;

@@ -1,18 +1,22 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View, type DimensionValue } from "react-native";
+import { Image, Pressable, StyleSheet, View, type DimensionValue } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useBrush } from "@/contexts/brush-context";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useExtras } from "@/contexts/extras-context";
+import { useGrownUps } from "@/contexts/grown-ups-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useFamilyHistories } from "@/hooks/use-family-histories";
 import { isEvening, isMorning } from "@/lib/day-progress";
+import { monsterUri } from "@/lib/drawn-monster";
+import { bossHistories } from "@/lib/grown-ups";
 import { GOAL_IDS, GOAL_TARGETS, type GoalId, type GoalTarget, creatureStars, MAX_STARS, SESSION_MILESTONES } from "@/lib/milestones";
 import { speak } from "@/lib/speech";
 import { challengeOfWeek, challengeProgress, CHALLENGE_TARGETS, familyBossWeeks, weekStart } from "@/lib/weekly";
@@ -78,7 +82,15 @@ export function FamilyBossCard() {
   const { t, formatNumber } = useI18n();
   const children = useFamilyHistories();
   const today = useCurrentDayTimestamp();
-  const weeks = familyBossWeeks(children.map((child) => child.history), today);
+  const { data } = useGrownUps();
+  const router = useRouter();
+  const { monster } = useExtras().extras;
+  // The grown-ups who brush with the timer fight next to the children.
+  const team = [
+    ...children.map((child) => ({ id: child.profileId, name: child.name, history: child.history })),
+    ...bossHistories(data, today).filter((person) => person.history.length > 0),
+  ];
+  const weeks = familyBossWeeks(team.map((member) => member.history), today);
   const week = weeks[weeks.length - 1];
   const previous = weeks[weeks.length - 2];
   const left = Math.max(0, week.hp - week.damage);
@@ -86,7 +98,9 @@ export function FamilyBossCard() {
   return (
     <View testID="family-boss" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.row}>
-        <Text accessible={false} style={styles.emoji}>{week.defeated ? "🏆" : "👾"}</Text>
+        {monster && !week.defeated ? (
+          <Image testID="family-boss-monster" accessibilityLabel={monster.name || t("monster.title")} source={{ uri: monsterUri(monster) }} style={[styles.monster, { borderColor: colors.border }]} />
+        ) : <Text accessible={false} style={styles.emoji}>{week.defeated ? "🏆" : "👾"}</Text>}
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground, flex: 1 }]}>{t("boss.title")}</Text>
       </View>
       <Text style={[styles.text, { color: colors.muted }]}>{t("boss.text")}</Text>
@@ -99,20 +113,21 @@ export function FamilyBossCard() {
       <Text testID="family-boss-hp" style={[styles.text, { color: colors.foreground }]}>
         {week.defeated ? t("boss.defeated") : t("boss.hp", { left: formatNumber(left), hp: formatNumber(week.hp) })}
       </Text>
-      {children.length > 1 ? (
+      {team.length > 1 ? (
         <View style={styles.chips}>
-          {children.map((child) => {
+          {team.map((child) => {
             const seconds = child.history
               .filter((session) => session.startedAt >= start)
               .reduce((sum, session) => sum + Math.max(0, Math.round(session.durationSeconds)), 0);
             return (
-              <Text key={child.profileId} style={[styles.chip, { color: colors.foreground, borderColor: colors.border }]}>
+              <Text key={child.id} style={[styles.chip, { color: colors.foreground, borderColor: colors.border }]}>
                 {t("boss.child", { name: child.name, seconds: formatNumber(seconds) })}
               </Text>
             );
           })}
         </View>
       ) : null}
+      <VillageButton testID="family-boss-draw" secondary icon="draw" label={t("monster.title")} onPress={() => router.push("/(tabs)/my-monster")} />
     </View>
   );
 }
@@ -255,6 +270,7 @@ export function ChildGoalCard() {
 }
 
 const styles = StyleSheet.create({
+  monster: { width: 72, height: 72, borderRadius: 16, borderWidth: 1 },
   card: { borderWidth: 1, borderRadius: 22, padding: 16, gap: 10 },
   title: { fontSize: 18, lineHeight: 24, fontWeight: "900" },
   text: { fontSize: 14, lineHeight: 21 },

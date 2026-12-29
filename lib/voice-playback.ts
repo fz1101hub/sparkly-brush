@@ -18,8 +18,12 @@ export function stopVoiceMessage(): void {
 }
 
 export async function playVoiceMessage(message: VoiceMessage, onFinished?: () => void): Promise<void> {
+  await playVoiceFile(voiceDataUri(message), onFinished);
+}
+
+export async function playVoiceFile(uri: string, onFinished?: () => void): Promise<void> {
   stopVoiceMessage();
-  const player = createAudioPlayer(voiceDataUri(message));
+  const player = createAudioPlayer(uri);
   current = player;
   player.addListener("playbackStatusUpdate", (status) => {
     if (!status.didJustFinish || current !== player) return;

@@ -3,10 +3,14 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e/functional",
   outputDir: "artifacts/playwright-functional/test-results",
+  globalSetup: "./e2e/warm-up.ts",
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: 1,
+  // The development server loads the app from its sources at every page: a journey through many pages
+  // needs more than the usual 30 seconds. Each step keeps its own limit.
+  timeout: 90_000,
   reporter: [
     ["list"],
     [

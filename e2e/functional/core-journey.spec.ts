@@ -241,7 +241,7 @@ test.describe("percorso funzionale web", () => {
     // Five languages, each through Settings and the handle screen: longer than the default.
     test.setTimeout(90_000);
     await completeFirstRun(page);
-    await page.goto("/settings");
+    await page.goto("/settings?group=app");
 
     const languages = [
       {
@@ -286,7 +286,7 @@ test.describe("percorso funzionale web", () => {
       await expect(
         page.getByText(language.deviceTitle, { exact: true }).first(),
       ).toBeVisible();
-      await page.goto("/settings");
+      await page.goto("/settings?group=app");
     }
 
     await page.reload();
@@ -320,7 +320,7 @@ test.describe("percorso funzionale web", () => {
   test("il blocco genitori chiede una moltiplicazione prima delle aree riservate", async ({ page }) => {
     await completeFirstRun(page);
 
-    await page.goto("/settings");
+    await page.goto("/settings?group=app");
     await page.getByRole("switch", { name: "Blocco genitori" }).click();
     await page.goto("/parent");
     await expect(page.getByTestId("parent-gate-card")).toBeVisible();
@@ -342,6 +342,7 @@ test.describe("percorso funzionale web", () => {
     // A solved challenge keeps the other parent areas open for a while (in-app navigation:
     // a full page reload starts a new session and asks again).
     await page.getByRole("button", { name: "Apri le impostazioni" }).click();
+    await page.getByTestId("settings-group-app").click();
     await expect(page.getByRole("switch", { name: "Blocco genitori" })).toBeVisible();
     await expect(page.getByTestId("parent-gate-card")).toHaveCount(0);
   });

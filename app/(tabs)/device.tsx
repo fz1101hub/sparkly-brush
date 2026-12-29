@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { FlatList, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
@@ -730,7 +730,7 @@ const styles = StyleSheet.create({
   infoRow: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10 },
   infoLabel: { flex: 1, fontSize: 13, lineHeight: 18 },
   infoValue: { fontSize: 13, lineHeight: 18, fontWeight: "800", textTransform: "capitalize" },
-  infoDivider: { height: StyleSheet.hairlineWidth, marginLeft: 30 },
+  infoDivider: { height: StyleSheet.hairlineWidth, marginStart: 30 },
   forgetButton: { minHeight: 62, borderRadius: 18, borderWidth: 1, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 11 },
   changeHandleButton: { minHeight: 62, borderRadius: 18, borderWidth: 1, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 11 },
   forgetCopy: { flex: 1 },
@@ -772,7 +772,7 @@ const styles = StyleSheet.create({
   logCopy: { flex: 1 },
   logMessage: { fontSize: 12, lineHeight: 17, fontWeight: "600" },
   logTime: { fontSize: 10, lineHeight: 14, marginTop: 2 },
-  logSeparator: { height: StyleSheet.hairlineWidth, marginLeft: 18 },
+  logSeparator: { height: StyleSheet.hairlineWidth, marginStart: 18 },
   emptyLog: { borderWidth: 1, borderStyle: "dashed", borderRadius: 18, padding: 18, alignItems: "center" },
   emptyLogText: { fontSize: 12, lineHeight: 17 },
 });

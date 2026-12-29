@@ -43,6 +43,39 @@ export default function TabLayout() {
       <Tabs.Screen name="reports" options={{ href: null }} />
       <Tabs.Screen name="dental-booklet" options={{ href: null }} />
       <Tabs.Screen name="siblings" options={{ href: null }} />
+      <Tabs.Screen name="grown-ups" options={{ href: null }} />
+      <Tabs.Screen name="new-phone" options={{ href: null }} />
+      <Tabs.Screen name="family-quiz" options={{ href: null }} />
+      <Tabs.Screen name="home-voices" options={{ href: null }} />
+      <Tabs.Screen name="first-aid" options={{ href: null }} />
+      <Tabs.Screen name="family-stories" options={{ href: null }} />
+      <Tabs.Screen name="habit" options={{ href: null }} />
+      <Tabs.Screen name="birthday" options={{ href: null }} />
+      <Tabs.Screen name="brushing-guide" options={{ href: null }} />
+      <Tabs.Screen name="treatments" options={{ href: null }} />
+      <Tabs.Screen name="courage" options={{ href: null }} />
+      <Tabs.Screen name="overview" options={{ href: null }} />
+      <Tabs.Screen name="year" options={{ href: null }} />
+      <Tabs.Screen name="cure" options={{ href: null }} />
+      <Tabs.Screen name="health-card" options={{ href: null }} />
+      <Tabs.Screen name="day-share" options={{ href: null }} />
+      <Tabs.Screen name="licence" options={{ href: null }} />
+      <Tabs.Screen name="plaque-test" options={{ href: null }} />
+      <Tabs.Screen name="snack-diary" options={{ href: null }} />
+      <Tabs.Screen name="brush-modes" options={{ href: null }} />
+      <Tabs.Screen name="tantrum" options={{ href: null }} />
+      <Tabs.Screen name="plush-dentist" options={{ href: null }} />
+      <Tabs.Screen name="time-capsule" options={{ href: null }} />
+      <Tabs.Screen name="my-monster" options={{ href: null }} />
+      <Tabs.Screen name="treasure-hunt" options={{ href: null }} />
+      <Tabs.Screen name="day-riddle" options={{ href: null }} />
+      <Tabs.Screen name="creature-visits" options={{ href: null }} />
+      <Tabs.Screen name="puppet-theatre" options={{ href: null }} />
+      <Tabs.Screen name="skip-diary" options={{ href: null }} />
+      <Tabs.Screen name="world-tour" options={{ href: null }} />
+      <Tabs.Screen name="village-paper" options={{ href: null }} />
+      <Tabs.Screen name="moon-trip" options={{ href: null }} />
+      <Tabs.Screen name="comics" options={{ href: null }} />
     </Tabs>
   );
 }

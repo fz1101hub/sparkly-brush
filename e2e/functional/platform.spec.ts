@@ -18,13 +18,17 @@ test.describe("piattaforma", () => {
 
   test("portoghese, olandese e polacco nel selettore della lingua", async ({ page }) => {
     await completeFirstRun(page);
-    await page.goto("/settings");
+    await page.goto("/settings?group=app");
     await page.getByRole("radio", { name: "Português" }).click();
-    await expect(page.getByTestId("language-content-note")).toContainText("inglês");
+    await page.goto("/library");
+    await expect(page.getByTestId("library-screen")).toContainText("Bloopi e a placa");
+    await page.goto("/settings?group=app");
     await page.getByRole("radio", { name: "Polski" }).click();
-    await expect(page.getByTestId("language-content-note")).toContainText("angielsku");
+    await page.goto("/tooth-names");
+    await expect(page.getByTestId("tooth-names-screen")).toContainText("Nazwy");
+    await page.goto("/settings?group=app");
     await page.getByRole("radio", { name: "Italiano" }).click();
-    await expect(page.getByTestId("language-content-note")).toHaveCount(0);
+    await expect(page.getByTestId("settings-group-app")).toHaveText(/App e privacy/);
   });
 
   test("sparklybrush://start avvia il timer guidato", async ({ page }) => {

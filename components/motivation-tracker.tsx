@@ -3,10 +3,12 @@ import { useEffect, useRef } from "react";
 import { useBrush } from "@/contexts/brush-context";
 import { useBrushling } from "@/contexts/brushling-context";
 import { useOptionalExtras } from "@/contexts/extras-context";
+import { useGrownUps } from "@/contexts/grown-ups-context";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useFamilyHistories } from "@/hooks/use-family-histories";
 import { useRestoreActive } from "@/hooks/use-restore-active";
 import { getBrushStorage } from "@/lib/brush-storage";
+import { bossHistories } from "@/lib/grown-ups";
 import { ARCHIVE_DAYS, archiveUpdates, motivationUpdates, shareBossWins } from "@/lib/motivation";
 
 /**
@@ -19,6 +21,7 @@ export function MotivationTracker() {
   const { history, demoMode, historyReady } = useBrush();
   const { stats } = useBrushling();
   const children = useFamilyHistories();
+  const { data: grownUps } = useGrownUps();
   const today = useCurrentDayTimestamp();
   const restoring = useRestoreActive();
   const ready = Boolean(extrasContext?.ready) && historyReady && !demoMode && !restoring;
@@ -29,7 +32,7 @@ export function MotivationTracker() {
     if (!ready || !apply || !extras) return;
     const inputs = {
       history,
-      familyHistories: children.map((child) => child.history),
+      familyHistories: [...children.map((child) => child.history), ...bossHistories(grownUps, today).map((person) => person.history)],
       completedSessions: stats.completedSessions,
       now: today,
     };
@@ -38,7 +41,7 @@ export function MotivationTracker() {
     void apply((previous) => ({ ...previous, ...motivationUpdates(previous, inputs) }));
     // The first of the list is the child on screen: the siblings' records have no provider open.
     if (updates.bossWins) void shareBossWins(children.slice(1).map((child) => child.profileId), updates.bossWins).catch(() => undefined);
-  }, [apply, children, extras, history, ready, stats.completedSessions, today]);
+  }, [apply, children, extras, grownUps, history, ready, stats.completedSessions, today]);
 
   // The recent history covers about two months. Once per start the archive fills in the months and
   // the days of the streak from before these records existed.

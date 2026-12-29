@@ -98,9 +98,6 @@ export const itFamily = {
 
   "family.settings.eyebrow": "Comfort e feedback",
   "family.settings.title": "Impostazioni",
-  "family.settings.heroTitle": "Il gioco deve adattarsi alla famiglia",
-  "family.settings.heroDescription":
-    "Tutte queste preferenze restano su questo telefono e possono essere cambiate in qualsiasi momento.",
   "family.settings.soundsTitle": "Suoni",
   "family.settings.soundsDescription":
     "Effetti per ricompense, missioni e interazioni.",

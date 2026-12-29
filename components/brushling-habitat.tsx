@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
 

@@ -1,0 +1,20 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Sparkly Brush",
+    "NSBluetoothAlwaysUsageDescription": "Sparkly Brush використовує Bluetooth, щоб з’єднатися з твоєю щіткою Philips Sonicare for Kids і записувати чищення.",
+    "NSFaceIDUsageDescription": "Sparkly Brush використовує Face ID лише для того, щоб відкрити батьківську зону.",
+    "NSMicrophoneUsageDescription": "Sparkly Brush використовує мікрофон лише тоді, коли ви записуєте повідомлення або казку.",
+    "NSCameraUsageDescription": "Sparkly Brush використовує камеру як дзеркало під час чищення, не роблячи фото, а також щоб сфотографувати монстра, якого намалювала дитина: знімок залишається на цьому телефоні.",
+    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush зберігає листівку у твоїх фото лише тоді, коли ти вибираєш «Зберегти зображення».",
+    "NSCalendarsUsageDescription": "Sparkly Brush відкриває форму календаря лише тоді, коли ви додаєте візит до стоматолога: ваші події він не читає.",
+    "NSCalendarsFullAccessUsageDescription": "Sparkly Brush відкриває форму календаря лише тоді, коли ви додаєте візит до стоматолога: ваші події він не читає.",
+    "NSRemindersUsageDescription": "Sparkly Brush не використовує нагадування телефона.",
+    "NSRemindersFullAccessUsageDescription": "Sparkly Brush не використовує нагадування телефона."
+  },
+  "android": {
+    "app_name": "Sparkly Brush",
+    "shortcut_brush_short": "Чистити зуби",
+    "shortcut_brush_long": "Почати чищення",
+    "widget_streak_description": "Серія усмішки й наступне чищення"
+  }
+}

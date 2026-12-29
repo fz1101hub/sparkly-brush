@@ -1,21 +1,7 @@
-export const SUPPORTED_LOCALES = ["it", "en", "de", "fr", "es", "pt", "nl", "pl"] as const;
+export const SUPPORTED_LOCALES = ["it", "en", "de", "fr", "es", "pt", "nl", "pl", "ro", "uk", "ar"] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
-/**
- * Languages of the educational content (quiz, stories, tooth names, garden, serial story). The
- * interface languages added later (voce 71) show that content in English until it is translated.
- */
-export const CONTENT_LOCALES = ["it", "en", "de", "fr", "es"] as const;
-export type ContentLocale = (typeof CONTENT_LOCALES)[number];
-
-export function isContentLocale(value: unknown): value is ContentLocale {
-  return typeof value === "string" && (CONTENT_LOCALES as readonly string[]).includes(value);
-}
-
-export function contentLocale(locale: SupportedLocale): ContentLocale {
-  return isContentLocale(locale) ? locale : "en";
-}
 export type LanguagePreference = "system" | SupportedLocale;
 
 export const DEFAULT_LOCALE: SupportedLocale = "it";
@@ -57,4 +43,8 @@ export const LOCALE_TAGS: Record<SupportedLocale, string> = {
   pt: "pt-BR",
   nl: "nl-NL",
   pl: "pl-PL",
+  ro: "ro-RO",
+  uk: "uk-UA",
+  // The digits 0-9 of the brush, the timer and the printed sheets, and the Gregorian calendar.
+  ar: "ar-EG-u-ca-gregory-nu-latn",
 };

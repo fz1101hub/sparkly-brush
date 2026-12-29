@@ -63,6 +63,7 @@ describe("album di figurine (voce 14)", () => {
     expect(normalizeAwards({ rare: ["rare-unicorn", "season-ghost", "nope"], season: ["season-ghost"] })).toEqual({
       rare: ["rare-unicorn"],
       season: ["season-ghost"],
+      birthdays: [],
       countedIds: [],
     });
   });

@@ -3,9 +3,13 @@
     "CFBundleDisplayName": "Sparkly Brush",
     "NSBluetoothAlwaysUsageDescription": "Sparkly Brush utilise le Bluetooth pour se connecter à ta Philips Sonicare for Kids et enregistrer les séances de brossage.",
     "NSFaceIDUsageDescription": "Sparkly Brush utilise Face ID uniquement pour ouvrir l’espace parents.",
-    "NSMicrophoneUsageDescription": "Sparkly Brush utilise le micro uniquement quand tu enregistres un message pour ton enfant.",
-    "NSCameraUsageDescription": "Sparkly Brush utilise la caméra avant uniquement comme miroir pendant le brossage : aucune photo, aucun enregistrement.",
-    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush enregistre la carte postale dans vos photos uniquement si vous choisissez « Enregistrer l’image »."
+    "NSMicrophoneUsageDescription": "Sparkly Brush n’utilise le micro que lorsque vous enregistrez un message ou une histoire.",
+    "NSCameraUsageDescription": "Sparkly Brush utilise l’appareil photo comme miroir pendant le brossage, sans prendre de photo, et pour photographier le monstre dessiné par votre enfant : l’image reste sur ce téléphone.",
+    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush enregistre la carte postale dans vos photos uniquement si vous choisissez « Enregistrer l’image ».",
+    "NSCalendarsUsageDescription": "Sparkly Brush ouvre le formulaire de l’agenda seulement quand tu ajoutes une visite chez le dentiste : l’app ne lit pas tes rendez-vous.",
+    "NSCalendarsFullAccessUsageDescription": "Sparkly Brush ouvre le formulaire de l’agenda seulement quand tu ajoutes une visite chez le dentiste : l’app ne lit pas tes rendez-vous.",
+    "NSRemindersUsageDescription": "Sparkly Brush n’utilise pas les rappels du téléphone.",
+    "NSRemindersFullAccessUsageDescription": "Sparkly Brush n’utilise pas les rappels du téléphone."
   },
   "android": {
     "app_name": "Sparkly Brush",

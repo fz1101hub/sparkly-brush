@@ -1,4 +1,6 @@
 import type { BrushSession } from "@/lib/brush-types";
+import { isBirthday } from "@/lib/birthday";
+import { localDateKey } from "@/lib/day-progress";
 import { seasonAt, SEASON_IDS, type SeasonId } from "@/lib/seasons";
 
 /**
@@ -9,8 +11,8 @@ import { seasonAt, SEASON_IDS, type SeasonId } from "@/lib/seasons";
  */
 export const COMMON_PAGES = ["sea", "garden", "space", "food", "smile", "village"] as const;
 export type CommonPage = (typeof COMMON_PAGES)[number];
-export type AlbumPage = CommonPage | "rare" | "seasons" | "friends" | "boss";
-export type StickerKind = "common" | "rare" | "season" | "friend" | "boss";
+export type AlbumPage = CommonPage | "rare" | "seasons" | "friends" | "boss" | "birthday";
+export type StickerKind = "common" | "rare" | "season" | "friend" | "boss" | "birthday";
 export type Sticker = { id: string; emoji: string; page: AlbumPage; kind: StickerKind; season?: SeasonId };
 
 const COMMON: Record<CommonPage, [string, string][]> = {
@@ -46,11 +48,20 @@ export const SEASON_STICKERS: Sticker[] = SEASON_IDS.flatMap((season) =>
   SEASONAL[season].map(([id, emoji]) => ({ id: `season-${id}`, emoji, page: "seasons" as const, kind: "season" as const, season })),
 );
 export const FRIEND_STICKERS: Sticker[] = GOLDEN_EGGS.map(({ id, emoji }) => ({ id, emoji, page: "friends", kind: "friend" }));
-export const ALL_STICKERS: Sticker[] = [...COMMON_ORDER, ...RARE_STICKERS, ...SEASON_STICKERS, ...FRIEND_STICKERS, BOSS_STICKER];
+/** One for each birthday with a complete brushing, in this order. */
+export const BIRTHDAY_STICKERS: Sticker[] = [["cake", "🎂"], ["balloon", "🎈"], ["party", "🎉"], ["star", "🌟"]]
+  .map(([id, emoji]) => ({ id: `birthday-${id}`, emoji, page: "birthday", kind: "birthday" }));
+export const ALL_STICKERS: Sticker[] = [...COMMON_ORDER, ...RARE_STICKERS, ...SEASON_STICKERS, ...FRIEND_STICKERS, BOSS_STICKER, ...BIRTHDAY_STICKERS];
 
 /** Stickers that depend on the day of a session, kept with the child's extras (and in the backup). */
-export type AlbumAwards = { rare: string[]; season: string[]; countedIds: string[] };
-export const EMPTY_AWARDS: AlbumAwards = { rare: [], season: [], countedIds: [] };
+export type AlbumAwards = {
+  rare: string[];
+  season: string[];
+  /** The years of the birthdays with a brushing: one sticker each, even if the date is changed. */
+  birthdays: string[];
+  countedIds: string[];
+};
+export const EMPTY_AWARDS: AlbumAwards = { rare: [], season: [], birthdays: [], countedIds: [] };
 const MAX_COUNTED_IDS = 600;
 const MAX_COUNTED_ID_LENGTH = 512;
 /** The same brushing gets a new id when the handle's record replaces the live one: its start stays. */
@@ -67,6 +78,9 @@ export function normalizeAwards(raw: unknown): AlbumAwards {
   return {
     rare: ids(value.rare, "rare"),
     season: ids(value.season, "season"),
+    birthdays: Array.isArray(value.birthdays)
+      ? [...new Set(value.birthdays.filter((year): year is string => typeof year === "string" && /^\d{4}$/.test(year)))].sort().slice(0, BIRTHDAY_STICKERS.length)
+      : [],
     countedIds: Array.isArray(value.countedIds)
       ? value.countedIds.filter((id): id is string => typeof id === "string" && id.length <= MAX_COUNTED_ID_LENGTH).slice(-MAX_COUNTED_IDS)
       : [],
@@ -77,7 +91,7 @@ export function normalizeAwards(raw: unknown): AlbumAwards {
  * Adds the Sunday and seasonal stickers earned by completed sessions not counted yet. Each session
  * counts once, so a sync that delivers it again gives nothing more. Returns null when unchanged.
  */
-export function awardStickers(awards: AlbumAwards, sessions: readonly BrushSession[]): AlbumAwards | null {
+export function awardStickers(awards: AlbumAwards, sessions: readonly BrushSession[], birthday: string | null = null): AlbumAwards | null {
   const counted = new Set(awards.countedIds);
   const fresh = sessions
     .filter((session) => session.completed && session.timeConfidence !== "approximate" && !counted.has(session.id) && !counted.has(startKey(session)))
@@ -85,12 +99,15 @@ export function awardStickers(awards: AlbumAwards, sessions: readonly BrushSessi
   if (!fresh.length) return null;
   const rare = [...awards.rare];
   const season = [...awards.season];
+  const birthdays = [...awards.birthdays];
   for (const session of fresh) {
     const current = seasonAt(session.startedAt);
     if (current) {
       const next = SEASON_STICKERS.find((sticker) => sticker.season === current && !season.includes(sticker.id));
       if (next) season.push(next.id);
     }
+    const day = localDateKey(session.startedAt);
+    if (isBirthday(birthday, day) && !birthdays.includes(day.slice(0, 4))) birthdays.push(day.slice(0, 4));
     if (new Date(session.startedAt).getDay() === 0) {
       const next = RARE_STICKERS.find((sticker) => !rare.includes(sticker.id));
       if (next) rare.push(next.id);
@@ -99,6 +116,7 @@ export function awardStickers(awards: AlbumAwards, sessions: readonly BrushSessi
   return {
     rare,
     season,
+    birthdays,
     countedIds: [...awards.countedIds, ...fresh.flatMap((session) => [session.id, startKey(session)])].slice(-MAX_COUNTED_IDS),
   };
 }
@@ -114,11 +132,13 @@ export type AlbumView = {
   nextEgg: { id: string; sessionsLeft: number; found: boolean } | null;
 };
 
-export function albumView(completedSessions: number, awards: AlbumAwards, bossWins: number): AlbumView {
+/** `birthday`: the family told the day; without it the album is complete without that page. */
+export function albumView(completedSessions: number, awards: AlbumAwards, bossWins: number, birthday = false): AlbumView {
   const owned = new Set<string>();
   COMMON_ORDER.slice(0, Math.max(0, completedSessions)).forEach((sticker) => owned.add(sticker.id));
   awards.rare.forEach((id) => owned.add(id));
   awards.season.forEach((id) => owned.add(id));
+  BIRTHDAY_STICKERS.slice(0, awards.birthdays.length).forEach((sticker) => owned.add(sticker.id));
   for (const egg of GOLDEN_EGGS) if (completedSessions >= egg.hatchAt) owned.add(egg.id);
   if (bossWins > 0) owned.add(BOSS_STICKER.id);
   const egg = GOLDEN_EGGS.find((item) => completedSessions < item.hatchAt);
@@ -126,7 +146,7 @@ export function albumView(completedSessions: number, awards: AlbumAwards, bossWi
     owned,
     doubles: Math.max(0, completedSessions - COMMON_ORDER.length),
     bossWins,
-    total: ALL_STICKERS.length,
+    total: ALL_STICKERS.length - (birthday || awards.birthdays.length ? 0 : BIRTHDAY_STICKERS.length),
     ownedCount: owned.size,
     nextEgg: egg ? { id: egg.id, sessionsLeft: egg.hatchAt - completedSessions, found: completedSessions >= egg.foundAt } : null,
   };

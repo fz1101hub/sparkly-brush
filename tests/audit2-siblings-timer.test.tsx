@@ -115,4 +115,37 @@ describe("Fratelli insieme", () => {
     expect((await totals("child-b")).completed).toBe((await totals("primary")).completed);
     await act(async () => root.unmount());
   });
+  it("S5: a guest brushes alone and nothing about them is saved", async () => {
+    const root = createRoot();
+    await act(async () => {
+      root.render(<TestLocaleProvider><FamilyContext.Provider value={family}><BrushProvider clientFactory={(e) => (client = new FakeClient(e))} syncDelayMs={0}><Probe /><SiblingsTogether guest /></BrushProvider></FamilyContext.Provider></TestLocaleProvider>);
+    });
+    await wait(5);
+    const find = (id: string) => root.container.queryAll((n: { props: { testID?: string } }) => n.props.testID === id)[0];
+    expect(find("siblings-guest").props.accessibilityState.checked).toBe(true);
+    expect(h.disabled.get("siblings-start")).toBe(false);
+    const before = new Map(memory);
+    await act(async () => { h.press.get("siblings-start")!(); });
+    wall += 121_000; await wait(600);
+    expect(find("siblings-message")).toBeDefined();
+    expect((await totals("primary")).completed).toBe(0);
+    expect((await totals("child-b")).completed).toBe(0);
+    expect([...memory].filter(([key, value]) => before.get(key) !== value && /guest|together/.test(`${key}${value}`))).toEqual([]);
+
+    // With Anna: hers is saved, the guest's is not.
+    await act(async () => { find("siblings-primary").props.onPress(); });
+    await act(async () => { h.press.get("siblings-start")!(); });
+    wall += 121_000; await wait(600);
+    expect((await totals("primary")).completed).toBe(1);
+    expect([...memory.keys()].some((key) => key.includes("guest"))).toBe(false);
+
+    // The same screen opened later for the family: the guest is no longer chosen.
+    await act(async () => {
+      root.render(<TestLocaleProvider><FamilyContext.Provider value={family}><BrushProvider clientFactory={(e) => (client = new FakeClient(e))} syncDelayMs={0}><Probe /><SiblingsTogether /></BrushProvider></FamilyContext.Provider></TestLocaleProvider>);
+    });
+    expect(find("siblings-guest").props.accessibilityState.checked).toBe(false);
+    expect(find("siblings-primary").props.accessibilityState.checked).toBe(true);
+    expect(h.disabled.get("siblings-start")).toBe(true);
+    await act(async () => root.unmount());
+  });
 });

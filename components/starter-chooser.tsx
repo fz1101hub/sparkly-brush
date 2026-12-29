@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   checkBadge: {
     position: "absolute",
     top: 7,
-    right: 7,
+    end: 7,
     width: 24,
     height: 24,
     borderRadius: 12,

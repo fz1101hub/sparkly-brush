@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Switch, TextInput, View, type DimensionValue } from "react-native";
+import { StyleSheet, Switch, View, type DimensionValue } from "react-native";
 
+import { TextInput } from "@/components/app-text-input";
 import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useBraces } from "@/contexts/braces-context";
@@ -9,6 +10,7 @@ import { useBrushling } from "@/contexts/brushling-context";
 import { useExtras } from "@/contexts/extras-context";
 import { useOptionalFamily } from "@/contexts/family-context-value";
 import { useI18n } from "@/contexts/locale-context";
+import { useVillage } from "@/contexts/village-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
@@ -16,8 +18,11 @@ import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { CREATURE_EMOJI } from "@/lib/avatar";
 import { getBrushStorage } from "@/lib/brush-storage";
 import type { BrushSession } from "@/lib/brush-types";
-import { localDateKey } from "@/lib/day-progress";
+import { openQuestions } from "@/lib/dental-notes";
+import { localDateKey, parseLocalDateKey } from "@/lib/day-progress";
+import { mergeClinics } from "@/lib/family-merge";
 import { showMessage } from "@/lib/dialogs";
+import { fdiNumber, teethFor, type Dentition } from "@/lib/learning/tooth-names";
 import { canSharePostcard, sharePostcard } from "@/lib/postcard-capture";
 import { PRIMARY_PROFILE_ID } from "@/lib/profile-scope";
 import { canSharePdf, printHtml, sharePdf, shareTextFile } from "@/lib/print";
@@ -33,10 +38,12 @@ import {
   parseClinicCode,
   REPORT_PERIODS,
   weeklyBoardHtml,
-  type CertificateId,
+  type ClinicHeader,
   type ReportPeriod,
 } from "@/lib/reports";
 import { requestNotifications } from "@/lib/reminder-platform";
+import { careSections, healthSection } from "@/lib/report-sections";
+import { placeLabel, toothLabel } from "@/lib/tooth-label";
 import { inWeek, weekStart } from "@/lib/weekly";
 
 
@@ -58,7 +65,8 @@ function Card({ testID, title, children }: { testID: string; title: string; chil
 export function ReportsCenter() {
   const runAction = useAsyncAction();
   const colors = useColors();
-  const { t, formatDate, formatNumber } = useI18n();
+  const { t, locale, formatDate, formatNumber } = useI18n();
+  const { state: village } = useVillage();
   const family = useOptionalFamily();
   const { history, demoMode } = useBrush();
   const { selectedId } = useBrushling();
@@ -69,7 +77,9 @@ export function ReportsCenter() {
   const [period, setPeriod] = useState<ReportPeriod>(30);
   const [code, setCode] = useState("");
   const [clinicMessage, setClinicMessage] = useState<string | null>(null);
-  const [clinic, setClinic] = useState(extras.clinic);
+  // The dentist's number is also written in the Family area: only the fields being changed are kept here.
+  const [draft, setDraft] = useState<Partial<ClinicHeader>>({});
+  const clinic = { ...extras.clinic, ...draft };
   const postcard = useRef<View>(null);
   const name = family?.active.name ?? "";
   const profileId = family?.active.id ?? PRIMARY_PROFILE_ID;
@@ -82,7 +92,7 @@ export function ReportsCenter() {
   const start = weekStart(today);
   const weekDone = real.filter((session) => session.completed && inWeek(session, start)).length;
   const daysBrushed = extras.monthStats.reduce((sum, stat) => sum + stat.days, 0);
-  const certificateReady = (id: CertificateId) => (id === "braces" ? braces.settings.removedAt !== null : daysBrushed >= CERTIFICATE_DAYS[id]);
+  const certificateReady = (id: (typeof CERTIFICATES)[number]) => (id === "braces" ? braces.settings.removedAt !== null : daysBrushed >= CERTIFICATE_DAYS[id]);
   const months = extras.monthStats.slice(-12);
   const input = [styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }];
 
@@ -100,6 +110,12 @@ export function ReportsCenter() {
   }, [history, profileId, today]);
   const sessions = demoMode ? [] : archive.length ? archive : history;
 
+  const reportTeeth = (dentition: Dentition, recorded: readonly { id: string; day: string | null }[]) => [...recorded]
+    .sort((first, second) => (first.day ?? "").localeCompare(second.day ?? ""))
+    .flatMap(({ id, day }) => {
+      const tooth = teethFor(dentition).find((item) => item.id === id);
+      return tooth ? [{ day, label: `${fdiNumber(tooth, dentition)} · ${toothLabel(tooth, locale, t)}` }] : [];
+    });
   // The clock of the latest minute: a session saved just now is in the report.
   const report = () => dentistReport(sessions, Math.max(now, real[0]?.startedAt ?? 0), period);
   const reportHtml = () => dentistReportHtml(report(), {
@@ -107,6 +123,12 @@ export function ReportsCenter() {
     clinic: extras.clinic,
     months: extras.monthStats,
     records: extras.dentalRecords,
+    discomforts: extras.discomforts,
+    placeName: (place) => placeLabel(place, locale, t, true),
+    questions: openQuestions(extras.dentistQuestions),
+    teeth: { lost: reportTeeth("primary", village.lostTeeth), grown: reportTeeth("permanent", village.grownTeeth) },
+    health: healthSection(extras.healthCard, t),
+    care: careSections(extras, t, (day) => longDate(parseLocalDateKey(day).getTime()), (numbers) => [...numbers].sort((first, second) => first - second).join(", ")),
     t,
     formatDate: longDate,
     formatMonth: (key) => {
@@ -210,14 +232,17 @@ export function ReportsCenter() {
             placeholderTextColor={colors.muted}
             value={clinic[field]}
             maxLength={80}
-            onChangeText={(value) => setClinic((previous) => ({ ...previous, [field]: value }))}
+            onChangeText={(value) => setDraft((previous) => ({ ...previous, [field]: value }))}
             style={input}
           />
         ))}
         <VillageButton
           testID="clinic-save"
           label={t("clinic.save")}
-          onPress={() => void apply((previous) => ({ ...previous, clinic })).then(() => setClinicMessage(t("clinic.saved")), fail)}
+          onPress={() => void apply((previous) => ({ ...previous, clinic: { ...previous.clinic, ...draft } })).then(() => {
+            setDraft({});
+            setClinicMessage(t("clinic.saved"));
+          }, fail)}
         />
         <TextInput
           testID="clinic-code-input"
@@ -240,8 +265,8 @@ export function ReportsCenter() {
               setClinicMessage(t("clinic.codeInvalid"));
               return;
             }
-            setClinic(parsed);
-            void apply((previous) => ({ ...previous, clinic: parsed })).then(() => setClinicMessage(t("clinic.codeApplied", { name: parsed.name })), fail);
+            setDraft({});
+            void apply((previous) => ({ ...previous, clinic: mergeClinics(parsed, previous.clinic) })).then(() => setClinicMessage(t("clinic.codeApplied", { name: parsed.name })), fail);
           }}
         />
         {clinicMessage ? <Text testID="clinic-message" accessibilityLiveRegion="polite" style={[styles.text, { color: colors.foreground }]}>{clinicMessage}</Text> : null}

@@ -1,7 +1,16 @@
 import type { TranslationKey, TranslationParams } from "@/lib/i18n";
 import { LocalizedError } from "@/lib/localized-error";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
-import { plannedDays, planReminders, type DoneToday, type PlannedReminder } from "@/lib/reminder-plan";
+import { localDateKey } from "@/lib/day-progress";
+import {
+  plannedDays,
+  planReminders,
+  SNOOZE_MINUTES,
+  type DoneToday,
+  type PlannedReminder,
+  type RoutineMoment,
+  type Snooze,
+} from "@/lib/reminder-plan";
 
 /** Two daily local notifications per child (from PR #10); nothing leaves the phone. */
 export type ReminderSettings = {
@@ -12,6 +21,10 @@ export type ReminderSettings = {
   /** «Ultimo richiamo gentile» (voce 60): a second evening reminder, only if the parent wants it. */
   lastCall?: boolean;
   lastCallTime?: string;
+  /** Other times on Saturday and Sunday. */
+  weekend?: boolean;
+  weekendMorning?: string;
+  weekendEvening?: string;
 };
 export const DEFAULT_REMINDERS: ReminderSettings = {
   enabled: false,
@@ -20,8 +33,13 @@ export const DEFAULT_REMINDERS: ReminderSettings = {
   quiet: false,
   lastCall: false,
   lastCallTime: "21:00",
+  weekend: false,
+  weekendMorning: "09:00",
+  weekendEvening: "20:30",
 };
 export const REMINDERS_KEY = "sparkly-brush.reminders.v1";
+/** «Tra 10 minuti»: lasts ten minutes, so it stays on this phone and out of the backups. */
+const SNOOZE_KEY = "sparkly-brush.reminder-snooze.v1";
 
 /** Notification copy in the family language, prepared by the caller. */
 export type ReminderText = {
@@ -30,6 +48,9 @@ export type ReminderText = {
   lastCallBody: string;
   channel: string;
   quietChannel: string;
+  /** Buttons under the notification. */
+  snoozeButton: string;
+  doneButton: string;
 };
 
 export function reminderText(
@@ -42,8 +63,19 @@ export function reminderText(
     lastCallBody: t("reminders.notification.lastCallBody"),
     channel: t("reminders.channel.normal"),
     quietChannel: t("reminders.channel.quiet"),
+    snoozeButton: t("reminders.action.snooze", { minutes: SNOOZE_MINUTES }),
+    doneButton: t("reminders.action.done"),
   };
 }
+
+/** A tap on a reminder or on one of its buttons. */
+export type ReminderTap = {
+  profileId: string;
+  action: "open" | "snooze" | "done";
+  /** The brushing and the local day the reminder was for; null for the other notifications. */
+  moment: RoutineMoment | null;
+  day: string | null;
+};
 
 export type ReminderAdapter = {
   available: boolean;
@@ -77,7 +109,14 @@ export function validateReminders(value: ReminderSettings): ReminderSettings {
   const lastCall = value.lastCall === true;
   const lastCallTime = typeof value.lastCallTime === "string" ? value.lastCallTime : "21:00";
   if (!TIME.test(lastCallTime)) throw new LocalizedError("reminders.error.invalidTime");
-  if (lastCall && lastCallTime <= value.evening) throw new LocalizedError("reminders.error.lastCallBeforeEvening");
+  const weekend = value.weekend === true;
+  const weekendMorning = typeof value.weekendMorning === "string" ? value.weekendMorning : "09:00";
+  const weekendEvening = typeof value.weekendEvening === "string" ? value.weekendEvening : "20:30";
+  if (!TIME.test(weekendMorning) || !TIME.test(weekendEvening)) throw new LocalizedError("reminders.error.invalidTime");
+  if (weekend && weekendMorning === weekendEvening) throw new LocalizedError("reminders.error.sameTime");
+  if (lastCall && (lastCallTime <= value.evening || (weekend && lastCallTime <= weekendEvening))) {
+    throw new LocalizedError("reminders.error.lastCallBeforeEvening");
+  }
   return {
     enabled: value.enabled,
     morning: value.morning,
@@ -85,11 +124,14 @@ export function validateReminders(value: ReminderSettings): ReminderSettings {
     quiet: value.quiet,
     lastCall,
     lastCallTime,
+    weekend,
+    weekendMorning,
+    weekendEvening,
   };
 }
 
 /** The dated reminders of the next days, leaving out today's brushings already done (voce 59). */
-export function reminderPlan(profileId: string, settings: ReminderSettings, now: number, doneToday?: DoneToday, days?: number): PlannedReminder[] {
+export function reminderPlan(profileId: string, settings: ReminderSettings, now: number, doneToday?: DoneToday, days?: number, snooze?: Snooze | null): PlannedReminder[] {
   return planReminders(
     profileId,
     {
@@ -98,10 +140,14 @@ export function reminderPlan(profileId: string, settings: ReminderSettings, now:
       evening: settings.evening,
       lastCall: settings.lastCall === true,
       lastCallTime: settings.lastCallTime ?? "21:00",
+      weekend: settings.weekend === true
+        ? { morning: settings.weekendMorning ?? "09:00", evening: settings.weekendEvening ?? "20:30" }
+        : null,
     },
     now,
     doneToday,
     days,
+    snooze,
   );
 }
 
@@ -128,6 +174,24 @@ export const getReminderService = createProfileStore((profileId: string) => {
     queue = next.catch(() => {});
     return next;
   };
+  const loadSnooze = async (): Promise<Snooze | null> => {
+    try {
+      const value = JSON.parse((await storage.getItem(SNOOZE_KEY)) ?? "null") as Snooze | null;
+      return value && (value.moment === "morning" || value.moment === "evening")
+        && typeof value.day === "string" && Number.isFinite(value.at)
+        ? value
+        : null;
+    } catch {
+      return null;
+    }
+  };
+  const replace = async (
+    settings: ReminderSettings, requestPermission: boolean, text: ReminderText, adapter: ReminderAdapter,
+    doneToday: DoneToday | undefined, children: number,
+  ) => adapter.replace(
+    profileId, settings, requestPermission, text,
+    reminderPlan(profileId, settings, Date.now(), doneToday, plannedDays(children, adapter.pendingLimit), await loadSnooze()),
+  );
   const listeners = new Set<(settings: ReminderSettings) => void>();
   return {
     load,
@@ -146,8 +210,16 @@ export const getReminderService = createProfileStore((profileId: string) => {
     reconcile: (text: ReminderText, adapter: ReminderAdapter, requestPermission = false, doneToday?: DoneToday, children = 1) =>
       serialize(async () => {
         if (!adapter.available) return;
-        const settings = await load();
-        await adapter.replace(profileId, settings, requestPermission, text, reminderPlan(profileId, settings, Date.now(), doneToday, plannedDays(children, adapter.pendingLimit)));
+        await replace(await load(), requestPermission, text, adapter, doneToday, children);
+      }),
+    /** «Tra 10 minuti» on a reminder: that brushing is asked for once more, unless it is done first. */
+    snooze: (moment: RoutineMoment, text: ReminderText, adapter: ReminderAdapter, doneToday?: DoneToday, children = 1) =>
+      serialize(async () => {
+        if (!adapter.available) return;
+        const now = Date.now();
+        const snooze: Snooze = { moment, day: localDateKey(now), at: now + SNOOZE_MINUTES * 60_000 };
+        await storage.setItem(SNOOZE_KEY, JSON.stringify(snooze));
+        await replace(await load(), false, text, adapter, doneToday, children);
       }),
     /** Stores a backup's settings without scheduling: `reconcile` schedules them afterwards. */
     restoreSettings: (settings: ReminderSettings) =>
@@ -162,11 +234,11 @@ export const getReminderService = createProfileStore((profileId: string) => {
         if (next.enabled && !adapter.available) throw new LocalizedError("reminders.error.unavailable");
         const previous = await load().catch(() => ({ ...DEFAULT_REMINDERS }));
         try {
-          await adapter.replace(profileId, next, true, text, reminderPlan(profileId, next, Date.now(), doneToday, plannedDays(children, adapter.pendingLimit)));
+          await replace(next, true, text, adapter, doneToday, children);
           await storage.setItem(REMINDERS_KEY, JSON.stringify(next));
         } catch (error) {
           try {
-            await adapter.replace(profileId, previous, false, text, reminderPlan(profileId, previous, Date.now(), doneToday, plannedDays(children, adapter.pendingLimit)));
+            await replace(previous, false, text, adapter, doneToday, children);
           } catch {
             throw new LocalizedError("reminders.error.rollbackFailed");
           }

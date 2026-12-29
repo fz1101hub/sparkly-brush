@@ -17,7 +17,10 @@ const ADDITIONAL_ROUTES = [
   { name: "rewards", path: "/rewards", title: "I tuoi premi" },
   { name: "habitat", path: "/habitat", title: "La tana" },
   { name: "parent", path: "/parent", title: "Area genitori" },
-  { name: "settings", path: "/settings", title: "Impostazioni" },
+  { name: "settings", path: "/settings?group=child", title: "Che cosa si vede" },
+  { name: "settings-brushing", path: "/settings?group=brushing", title: "Durata della spazzolata con il timer" },
+  { name: "settings-reminders", path: "/settings?group=reminders", title: "Orari diversi sabato e domenica" },
+  { name: "settings-app", path: "/settings?group=app", title: "Blocco genitori" },
   { name: "hardware-test", path: "/hardware-test", title: "Collaudo hardware" },
   { name: "quiz", path: "/quiz", title: "Quiz del sorriso" },
   { name: "tooth-names", path: "/tooth-names", title: "Nomi dei denti" },
@@ -33,8 +36,49 @@ const ADDITIONAL_ROUTES = [
   { name: "album", path: "/album", title: "Album di figurine" },
   { name: "reports", path: "/reports", title: "Stampe e rapporti" },
   { name: "dental-booklet", path: "/dental-booklet", title: "Libretto dentale" },
+  { name: "siblings", path: "/siblings", title: "Tutti insieme" },
+  { name: "grown-ups", path: "/grown-ups", title: "I grandi di casa" },
+  { name: "family-quiz", path: "/family-quiz", title: "Il quiz di casa" },
+  { name: "home-voices", path: "/home-voices", title: "Storie con la vostra voce" },
+  { name: "first-aid", path: "/first-aid", title: "Pronto soccorso dei denti" },
+  { name: "habit-start", path: "/habit", title: "Addio al ciuccio o al pollice" },
+  { name: "birthday", path: "/birthday", title: "Compleanno" },
+  { name: "family-stories", path: "/family-stories", title: "Le storie di casa" },
+  { name: "guest", path: "/siblings?guest=1", title: "Amico ospite" },
+  { name: "brushing-guide", path: "/brushing-guide", title: "Come aiutarli a lavarsi i denti" },
+  { name: "treatments", path: "/treatments", title: "Che cosa mi fa la dentista?" },
+  { name: "courage", path: "/courage", title: "Medaglie del coraggio" },
+  { name: "overview", path: "/overview", title: "Tutti i bambini" },
+  { name: "year", path: "/year", title: "Il vostro anno di sorrisi" },
+  { name: "cure", path: "/cure", title: "La cura del dentista" },
+  { name: "health-card", path: "/health-card", title: "Scheda salute" },
+  { name: "day-share", path: "/day-share", title: "La giornata all’altro genitore" },
+  { name: "licence", path: "/licence", title: "Patente dello spazzolino" },
+  { name: "plaque-test", path: "/plaque-test", title: "Prova delle pastiglie colorate" },
+  { name: "snack-diary", path: "/snack-diary", title: "Diario delle merende" },
+  { name: "brush-modes", path: "/brush-modes", title: "Spazzolate speciali" },
+  { name: "tantrum", path: "/tantrum", title: "La creatura fa i capricci" },
+  { name: "plush-dentist", path: "/plush-dentist", title: "Dentista dei peluche" },
+  { name: "time-capsule", path: "/time-capsule", title: "Capsula del tempo" },
+  { name: "my-monster", path: "/my-monster", title: "Il mostro disegnato da te" },
+  { name: "treasure-hunt", path: "/treasure-hunt", title: "Caccia al tesoro" },
+  { name: "day-riddle", path: "/day-riddle", title: "L’indovinello del giorno" },
+  { name: "creature-visits", path: "/creature-visits", title: "La creatura va in visita" },
+  { name: "puppet-theatre", path: "/puppet-theatre", title: "Il teatrino" },
+  { name: "new-phone", path: "/new-phone", title: "Passa al telefono nuovo" },
   { name: "not-found", path: "/collegamento-inesistente", title: "Pagina non trovata" },
+  { name: "skip-diary", path: "/skip-diary", title: "Stasera no" },
+  { name: "world-tour", path: "/world-tour", title: "Il giro del mondo in 80 spazzolate" },
+  { name: "village-paper", path: "/village-paper", title: "Il giornale del villaggio" },
+  { name: "moon-trip", path: "/moon-trip", title: "Fino alla Luna insieme" },
+  { name: "comics", path: "/comics", title: "Il fumetto della creatura" },
 ] as const;
+
+/** A share of the screens for each test, so that new screens add tests and not minutes to one test. */
+const ROUTES_PER_TEST = 16;
+const ROUTE_GROUPS = Array.from({ length: Math.ceil(ADDITIONAL_ROUTES.length / ROUTES_PER_TEST) }, (_, group) =>
+  ADDITIONAL_ROUTES.slice(group * ROUTES_PER_TEST, (group + 1) * ROUTES_PER_TEST),
+);
 
 async function scan(page: Page, testInfo: TestInfo, name: string) {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -86,20 +130,6 @@ async function waitForActiveModal(page: Page) {
   await expect(
     page.locator('[aria-modal="true"][role="dialog"]'),
   ).toBeVisible();
-}
-
-async function scanAdditionalRoutes(
-  page: Page,
-  testInfo: TestInfo,
-  prefix: string,
-) {
-  for (const route of ADDITIONAL_ROUTES) {
-    await page.goto(route.path);
-    await expect(
-      page.getByText(route.title, { exact: true }).first(),
-    ).toBeVisible();
-    await scan(page, testInfo, `${prefix}${route.name}`);
-  }
 }
 
 async function scanBackupComparison(
@@ -175,8 +205,17 @@ test.describe("WCAG automatic audit", () => {
     await expect(page.getByTestId("backup-screen")).toBeVisible();
     await scan(page, testInfo, "backup");
     await scanBackupComparison(page, testInfo, "");
+  });
 
-    await scanAdditionalRoutes(page, testInfo, "");
+  ROUTE_GROUPS.forEach((routes, group) => {
+    test(`le altre schermate, gruppo ${group + 1}: da ${routes[0].name} a ${routes[routes.length - 1].name}`, async ({ page }, testInfo) => {
+      await completeFirstRun(page);
+      for (const route of routes) {
+        await page.goto(route.path);
+        await expect(page.getByText(route.title, { exact: true }).first()).toBeVisible();
+        await scan(page, testInfo, route.name);
+      }
+    });
   });
 
   test("village activities in play", async ({ page }, testInfo) => {
@@ -218,6 +257,21 @@ test.describe("WCAG automatic audit", () => {
     await page.getByTestId("memory-card-0").click();
     await scan(page, testInfo, "tooth-names-memory");
 
+    await page.goto("/comics");
+    await page.getByTestId("comic-idea-king").click();
+    await page.getByTestId("comic-tool-right").click();
+    await expect(page.getByTestId("comic-right-face-sad")).toBeVisible();
+    await scan(page, testInfo, "comic-draw");
+    await page.getByTestId("comic-mode-read").click();
+    await expect(page.getByTestId("comic-panel-4")).toBeVisible();
+    await scan(page, testInfo, "comic-read");
+
+    await page.goto("/moon-trip");
+    await page.getByTestId("moon-name").fill("Noi");
+    await page.getByTestId("moon-start").click();
+    await expect(page.getByTestId("moon-crew")).toBeVisible();
+    await scan(page, testInfo, "moon-flight");
+
     await page.goto("/braces");
     await page.getByTestId("braces-enable").click();
     await page.getByTestId("braces-start-care").click();
@@ -243,15 +297,54 @@ test.describe("WCAG automatic audit", () => {
     await page.getByTestId("mouse-record").click();
     await expect(page.getByTestId("mouse-thanks")).toBeVisible();
     await scan(page, testInfo, "tooth-mouse-recorded");
+    await page.getByTestId("teeth-map-permanent").click();
+    await page.getByTestId("tooth-upper-right-5").click();
+    await page.getByTestId("teeth-record").click();
+    await expect(page.getByTestId("teeth-welcome")).toBeVisible();
+    await scan(page, testInfo, "teeth-grown");
+    await page.goto("/grown-ups");
+    await page.getByTestId("grown-up-input").fill("Mamma");
+    await page.getByTestId("grown-up-add").click();
+    await expect(page.getByTestId("grown-up-name")).toBeVisible();
+    await scan(page, testInfo, "grown-ups-person");
     await page.goto("/library");
     await page.getByTestId("library-open-plaque").click();
     await expect(page.getByTestId("library-page")).toBeVisible();
     await scan(page, testInfo, "library-story");
+    await page.goto("/habit");
+    await page.getByTestId("habit-start").click();
+    await page.getByTestId("habit-good").click();
+    await expect(page.getByTestId("habit-reply")).toBeVisible();
+    await page.getByTestId("habit-parents").click();
+    await scan(page, testInfo, "habit-calendar");
+    await page.goto("/dental-booklet");
+    await page.getByTestId("expense-amount").fill("45,50");
+    await page.getByTestId("expense-add").click();
+    await expect(page.getByTestId("expense-remove")).toBeVisible();
+    await scan(page, testInfo, "dental-expenses");
   });
 });
 
 // The six themes (PR #10) set their own light or dark palette, whatever the system scheme.
 const APP_THEME_IDS = ["adventure", "arcade", "cosmos", "garden", "bubbles", "underwater"] as const;
+
+test.describe("WCAG automatic audit in the languages with another script", () => {
+  for (const { locale, dir } of [{ locale: "ar-EG", dir: "rtl" }, { locale: "uk-UA", dir: "ltr" }] as const) {
+    test(`Oggi e schede principali in ${locale}`, async ({ browser, baseURL }, testInfo) => {
+      const context = await browser.newContext({ locale, baseURL });
+      const page = await context.newPage();
+      await completeFirstRun(page);
+      await expect(page.locator("html")).toHaveAttribute("dir", dir);
+      await scan(page, testInfo, `${locale}-today`);
+      for (const path of ["settings", "tooth-names", "quiz", "parent"]) {
+        await page.goto(`/${path}`);
+        await expect(page.getByTestId("tab-today")).toBeVisible();
+        await scan(page, testInfo, `${locale}-${path}`);
+      }
+      await context.close();
+    });
+  }
+});
 
 test.describe("WCAG automatic audit of the six themes", () => {
   test.use({ colorScheme: "dark" });
@@ -365,7 +458,7 @@ test.describe("WCAG automatic audit of the parent gate", () => {
 
       test(`challenge before the parent area in ${colorScheme}`, async ({ page }, testInfo) => {
         await completeFirstRun(page);
-        await page.goto("/settings");
+        await page.goto("/settings?group=app");
         await page.getByRole("switch", { name: "Blocco genitori" }).click();
         await page.goto("/parent");
         await expect(page.getByTestId("parent-gate-card")).toBeVisible();

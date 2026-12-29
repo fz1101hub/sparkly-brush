@@ -5,15 +5,19 @@ import { DesignText as Text } from "@/components/design-text";
 import { VillageButton } from "@/components/village-ui";
 import { useBrush } from "@/contexts/brush-context";
 import { useOptionalFamily } from "@/contexts/family-context-value";
+import { useGrownUps } from "@/contexts/grown-ups-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useColors } from "@/hooks/use-colors";
 import { useSessionKeepAwake } from "@/hooks/use-session-keep-awake";
 import type { BrushSession } from "@/lib/brush-types";
 import { getBrushStorage } from "@/lib/brush-storage";
+import { withBrushing } from "@/lib/grown-ups";
 import { manualTargetFor } from "@/lib/manual-session-storage";
 import { ZONE_KEYS } from "@/lib/session-tips";
 
 const ZONES = ["↗️", "↖️", "↙️", "↘️"];
+/** A friend who sleeps over: guided like the others, but nothing is saved about them. */
+const GUEST = "guest";
 
 /** `since`: when the timer last started running, null while paused; `before`: seconds already brushed. */
 type SharedTimer = { startedAt: number; since: number | null; before: number };
@@ -24,24 +28,47 @@ function SessionKeepAwake() {
 }
 
 /**
- * «Fratelli insieme» (voce 46): one guided timer for two or more children brushing side by side;
- * at the end each child gets the session in their own profile. With handles, each one already
- * records its own child: this is for the timer, two handles at once are not supported.
+ * «Tutti insieme» (voce 46): one guided timer for two or more people brushing side by side; at the
+ * end each child gets the session in their own profile and each grown-up in their own history.
+ * With handles, each one already records its own child: this is for the timer, two handles at once
+ * are not supported. `grownUpsOnly`: the timer of the grown-ups' screen, also for one alone.
+ * `guest`: opened for a friend who sleeps over, who can also brush alone.
  */
-export function SiblingsTogether() {
+export function SiblingsTogether({ grownUpsOnly = false, guest = false }: { grownUpsOnly?: boolean; guest?: boolean }) {
   const colors = useColors();
   const { t } = useI18n();
   const family = useOptionalFamily();
   const brush = useBrush();
   const { holdForSharedTimer } = brush;
-  const [chosen, setChosen] = useState<string[]>(() => (family ? [family.active.id] : []));
+  const grownUps = useGrownUps();
+  const usual = guest ? [GUEST] : family && !grownUpsOnly ? [family.active.id] : [];
+  const [picked, setChosen] = useState<string[]>(usual);
   const [timer, setTimer] = useState<SharedTimer | null>(null);
+  // The screen stays mounted: opened for a guest, or no longer for one, it chooses again, once a
+  // running timer is over. A guest left chosen would brush in a child's place, and nothing is saved.
+  const [openedFor, setOpenedFor] = useState(guest);
+  if (openedFor !== guest && !timer) {
+    setOpenedFor(guest);
+    setChosen(usual);
+  }
   const [elapsed, setElapsed] = useState(0);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const saving = useRef(false);
   const target = manualTargetFor(120);
-  const profiles = useMemo(() => family?.profiles ?? [], [family?.profiles]);
+  const adults = grownUps.data.people;
+  const profiles = useMemo(
+    () => [...(grownUpsOnly ? [] : family?.profiles ?? []), ...adults, ...(grownUpsOnly ? [] : [{ id: GUEST, name: t("guest.name") }])],
+    [adults, family?.profiles, grownUpsOnly, t],
+  );
+  // The only grown-up there is does not need to be chosen; one who was removed is not chosen any more.
+  const chosen = useMemo(
+    () => (grownUpsOnly && adults.length === 1 ? [adults[0].id] : picked.filter((id) => profiles.some((profile) => profile.id === id))),
+    [adults, grownUpsOnly, picked, profiles],
+  );
+  const hasGuest = chosen.includes(GUEST);
+  const minimum = grownUpsOnly || hasGuest ? 1 : 2;
+  const { apply: applyGrownUps } = grownUps;
   const running = timer !== null;
 
   useEffect(() => (running ? holdForSharedTimer() : undefined), [holdForSharedTimer, running]);
@@ -68,9 +95,13 @@ export function SiblingsTogether() {
   useEffect(() => {
     if (!finished || failed || saving.current || !timer) return;
     saving.current = true;
-    const names = profiles.filter((profile) => chosen.includes(profile.id)).map((profile) => profile.name);
+    const saved = chosen.filter((id) => id !== GUEST);
+    const names = profiles.filter((profile) => saved.includes(profile.id)).map((profile) => profile.name);
     // The same id at every attempt: who is already saved is not credited again.
-    void Promise.all(chosen.map((profileId) => {
+    void Promise.all(saved.map((profileId) => {
+      if (adults.some((adult) => adult.id === profileId)) {
+        return applyGrownUps((previous) => withBrushing(previous, profileId, timer.startedAt, target));
+      }
       const session: BrushSession = {
         id: `together-${timer.startedAt}-${profileId}`,
         startedAt: timer.startedAt,
@@ -86,7 +117,10 @@ export function SiblingsTogether() {
       .then(() => {
         setTimer(null);
         setElapsed(0);
-        setMessage(t("together.siblings.saved", { names: names.join(", ") }));
+        setMessage([
+          ...(names.length ? [t("together.siblings.saved", { names: names.join(", ") })] : []),
+          ...(hasGuest ? [t("guest.done")] : []),
+        ].join(" "));
       }, () => {
         setFailed(true);
         setMessage(t("common.actionFailedMessage"));
@@ -96,18 +130,17 @@ export function SiblingsTogether() {
       .finally(() => {
         saving.current = false;
       });
-  }, [brush, chosen, failed, finished, profiles, t, target, timer]);
+  }, [adults, applyGrownUps, brush, chosen, failed, finished, hasGuest, profiles, t, target, timer]);
 
-  if (profiles.length < 2) {
-    return <Text testID="siblings-need-two" style={[styles.text, { color: colors.muted }]}>{t("together.siblings.needTwo")}</Text>;
-  }
+  if (!profiles.length) return null;
   const paused = timer !== null && timer.since === null && !finished;
   const zone = Math.min(3, Math.floor(elapsed / (target / 4)));
   const remaining = target - elapsed;
   return (
     <View style={styles.stack}>
-      <Text style={[styles.text, { color: colors.muted }]}>{t("together.siblings.text")}</Text>
-      <View accessibilityRole="list" style={styles.chips}>
+      <Text style={[styles.text, { color: colors.muted }]}>{t(grownUpsOnly ? "grownUps.timerText" : "together.siblings.text")}</Text>
+      {grownUpsOnly ? null : <Text testID="guest-text" style={[styles.text, { color: colors.muted }]}>{t("guest.text")}</Text>}
+      {profiles.length > 1 || !grownUpsOnly ? <View role="group" style={styles.chips}>
         {profiles.map((profile) => {
           const selected = chosen.includes(profile.id);
           return (
@@ -125,7 +158,7 @@ export function SiblingsTogether() {
             </Pressable>
           );
         })}
-      </View>
+      </View> : null}
       {running ? (
         <View testID="siblings-timer" style={[styles.timer, { borderColor: colors.border }]}>
           <SessionKeepAwake />
@@ -164,8 +197,8 @@ export function SiblingsTogether() {
         <VillageButton
           testID="siblings-start"
           icon="group"
-          label={t("together.siblings.start")}
-          disabled={chosen.length < 2 || brush.isActive || brush.demoMode}
+          label={t(chosen.length < 2 && (grownUpsOnly || hasGuest) ? "grownUps.start" : "together.siblings.start")}
+          disabled={chosen.length < minimum || brush.isActive || brush.demoMode}
           onPress={() => {
             const now = Date.now();
             setMessage(null);

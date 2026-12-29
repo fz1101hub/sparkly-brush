@@ -14,6 +14,7 @@ import { AudioFeedbackProvider } from "@/contexts/audio-feedback-context";
 import { BracesProvider } from "@/contexts/braces-context";
 import { BrushProvider } from "@/contexts/brush-context";
 import { ExtrasProvider } from "@/contexts/extras-context";
+import { GrownUpsProvider } from "@/contexts/grown-ups-context";
 import { AppRestartContext } from "@/contexts/app-restart";
 import { BrushlingProvider } from "@/contexts/brushling-context";
 import { FamilyProvider, useFamily } from "@/contexts/family-context";
@@ -31,8 +32,10 @@ import { AccessibilityModes } from "@/components/accessibility-modes";
 import { AutoBackupRunner } from "@/components/auto-backup-runner";
 import { WidgetSync } from "@/components/widget-sync";
 import { AutoConnect, ZoneTracker } from "@/components/handle-experiments";
+import { MoonTracker } from "@/components/moon-tracker";
 import { MotivationTracker } from "@/components/motivation-tracker";
 import { SessionNarrator } from "@/components/session-companion";
+import { GrownUpCompanion } from "@/components/grown-up-companion";
 import { ReminderLifecycle } from "@/components/reminder-lifecycle";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useRestoreActive } from "@/hooks/use-restore-active";
@@ -132,6 +135,7 @@ function ProfileLayout() {
           <ParentGateProvider>
           <DataRecoveryGate>
             <ExtrasProvider>
+            <GrownUpsProvider>
             <AccessibilityModes>
             <BrushProvider>
               <AudioFeedbackProvider>
@@ -145,7 +149,9 @@ function ProfileLayout() {
                     <OnboardingOverlay />
                     <ReminderLifecycle />
                     <MotivationTracker />
+                    <MoonTracker />
                     <SessionNarrator />
+                    <GrownUpCompanion />
                     <AutoBackupRunner />
                     <WidgetSync />
                     <ZoneTracker />
@@ -160,6 +166,7 @@ function ProfileLayout() {
               </AudioFeedbackProvider>
             </BrushProvider>
             </AccessibilityModes>
+            </GrownUpsProvider>
             </ExtrasProvider>
           </DataRecoveryGate>
           </ParentGateProvider>

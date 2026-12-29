@@ -1,8 +1,9 @@
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 
 import { ParentChallengeCard } from "@/components/parent-challenge-card";
+import { VillageButton } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
 import { useParentGate } from "@/contexts/parent-gate-context";
 import { useBack } from "@/hooks/use-back";
@@ -18,6 +19,7 @@ export function ParentGuard({ children }: { children: ReactNode }) {
   const { enabled, isUnlocked, unlock, lock } = useParentGate();
   const { t } = useI18n();
   const goBack = useBack();
+  const router = useRouter();
   const [open, setOpen] = useState(isUnlocked);
   const leftAt = useRef<number | null>(null);
 
@@ -50,10 +52,12 @@ export function ParentGuard({ children }: { children: ReactNode }) {
           setOpen(true);
         }}
       />
+      {/* An accident does not wait for a multiplication. */}
+      <VillageButton testID="parent-guard-first-aid" secondary icon="medical-services" label={t("firstAid.title")} onPress={() => router.push("/(tabs)/first-aid")} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", paddingHorizontal: 20, paddingVertical: 24 },
+  container: { flex: 1, justifyContent: "center", gap: 14, paddingHorizontal: 20, paddingVertical: 24 },
 });

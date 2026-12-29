@@ -12,12 +12,16 @@ export const PLANNED_DAYS = 14;
 
 /**
  * iOS keeps 64 pending notifications for the whole app and silently drops the others
- * (`pendingLimit`): with many children fewer days are planned for each. Ten places stay free for
- * the visits and the weekly summaries.
+ * (`pendingLimit`): with many children fewer days are planned for each. Twenty places stay free for
+ * the visits, the weekly summaries and the cures.
  */
+const KEPT_FREE = 20;
+/** The next times of the family's cures: some days, renewed every time the app opens. */
+export const plannedDoses = (pendingLimit: number | null) => (pendingLimit === null ? 60 : 14);
+
 export function plannedDays(children: number, pendingLimit: number | null): number {
   if (pendingLimit === null) return PLANNED_DAYS;
-  return Math.max(1, Math.min(PLANNED_DAYS, Math.floor((pendingLimit - 10) / (Math.max(1, children) * 3))));
+  return Math.max(1, Math.min(PLANNED_DAYS, Math.floor((pendingLimit - KEPT_FREE) / (Math.max(1, children) * 3))));
 }
 
 export type ReminderSlot = "morning" | "evening" | "lastCall";
@@ -29,10 +33,32 @@ export type PlanSettings = {
   evening: string;
   lastCall: boolean;
   lastCallTime: string;
+  /** Other times on Saturday and Sunday; null: the same all week. */
+  weekend?: { morning: string; evening: string } | null;
 };
 
 /** Which of today's routine brushings are already done. */
 export type DoneToday = { morning: boolean; evening: boolean };
+
+/** The two moments a reminder asks for; the «ultimo richiamo» belongs to the evening. */
+export type RoutineMoment = "morning" | "evening";
+export function momentOf(slot: ReminderSlot): RoutineMoment {
+  return slot === "morning" ? "morning" : "evening";
+}
+
+/** «Tra 10 minuti» on a reminder: one more notification, for that brushing of that day only. */
+export const SNOOZE_MINUTES = 10;
+export type Snooze = { moment: RoutineMoment; day: string; at: number };
+
+/** Adds the brushings of today the parent recorded without the phone («Già fatto»). */
+export function withOffline(
+  done: DoneToday,
+  offline: { day: string; morning: boolean; evening: boolean } | null,
+  now: number,
+): DoneToday {
+  if (!offline || offline.day !== localDateKey(now)) return done;
+  return { morning: done.morning || offline.morning, evening: done.evening || offline.evening };
+}
 
 /** Today's completed brushings in the morning and evening windows of the daily missions. */
 export function doneTodayFrom(history: readonly BrushSession[], now: number): DoneToday {
@@ -61,6 +87,7 @@ export function planReminders(
   now: number,
   doneToday: DoneToday = { morning: false, evening: false },
   days = PLANNED_DAYS,
+  snooze: Snooze | null = null,
 ): PlannedReminder[] {
   if (!settings.enabled) return [];
   const today = new Date(now);
@@ -69,15 +96,19 @@ export function planReminders(
     const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, 12);
     const key = localDateKey(day.getTime());
     const isToday = offset === 0;
+    const weekend = day.getDay() === 0 || day.getDay() === 6 ? settings.weekend : null;
     const slots: [ReminderSlot, string, boolean][] = [
-      ["morning", settings.morning, isToday && doneToday.morning],
-      ["evening", settings.evening, isToday && doneToday.evening],
+      ["morning", weekend?.morning ?? settings.morning, isToday && doneToday.morning],
+      ["evening", weekend?.evening ?? settings.evening, isToday && doneToday.evening],
       ["lastCall", settings.lastCallTime, !settings.lastCall || (isToday && doneToday.evening)],
     ];
     for (const [slot, time, skip] of slots) {
       const when = at(day, time);
       if (!skip && when > now) plan.push({ id: `${reminderIdPrefix(profileId)}${slot}-${key}`, slot, at: when });
     }
+  }
+  if (snooze && snooze.at > now && !(snooze.day === localDateKey(now) && doneToday[snooze.moment])) {
+    plan.push({ id: `${reminderIdPrefix(profileId)}snooze`, slot: snooze.moment, at: snooze.at });
   }
   return plan;
 }

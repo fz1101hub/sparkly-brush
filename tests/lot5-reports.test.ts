@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { BrushSession } from "@/lib/brush-types";
+import { mergeClinics } from "@/lib/family-merge";
 import {
   certificateHtml,
   clinicCode,
@@ -75,6 +76,19 @@ describe("rapporto per il dentista (voce 29)", () => {
     expect(html).toContain("Studio &amp; Co");
     expect(html).not.toContain("<Sofia>");
     expect(html).not.toContain("<b>36</b>");
+    expect(html).not.toContain("report.grownTeeth");
+    const withTeeth = dentistReportHtml(report, {
+      childName: "Sofia",
+      clinic: { name: "", address: "", phone: "" },
+      months: [],
+      records: [],
+      teeth: { lost: [{ day: "2026-09-30", label: "incisivo centrale (71)" }], grown: [{ day: null, label: "molare (36)" }] },
+      t: t as never,
+      formatDate: (value) => new Date(value).toISOString().slice(0, 10),
+      formatMonth: (month) => month,
+    });
+    expect(withTeeth).toContain("<h2>report.lostTeeth</h2><table><tr><td>2026-09-30</td><td>incisivo centrale (71)</td></tr></table>");
+    expect(withTeeth).toContain("<h2>report.grownTeeth</h2><table><tr><td>teeth.noDay</td><td>molare (36)</td></tr></table>");
     expect(escapeHtml(`<a href="x">'`)).toBe("&lt;a href=&quot;x&quot;&gt;&#39;");
   });
 });
@@ -89,6 +103,13 @@ describe("codice dello studio (voce 30)", () => {
     expect(parseClinicCode(code.slice(0, -1) + (code.endsWith("a") ? "b" : "a"))).toBeNull();
     expect(parseClinicCode("ciao")).toBeNull();
     expect(parseClinicCode(clinicCode({ name: "", address: "x", phone: "" }))).toBeNull();
+  });
+
+  it("senza telefono nel codice resta il numero scritto a casa, ma non quello di un altro studio", () => {
+    const fromCode = { name: "Studio Verdi", address: "", phone: "" };
+    expect(mergeClinics(fromCode, { name: "", address: "", phone: "02 123456" }).phone).toBe("02 123456");
+    expect(mergeClinics(fromCode, { name: "studio verdi", address: "", phone: "02 123456" }).phone).toBe("02 123456");
+    expect(mergeClinics(fromCode, { name: "Studio Rossi", address: "", phone: "02 123456" }).phone).toBe("");
   });
 });
 

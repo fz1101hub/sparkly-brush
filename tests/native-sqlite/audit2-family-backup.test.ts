@@ -151,7 +151,8 @@ describe("backup automatico", () => {
     await family.runAutoBackupIfDue(morning, "Bimbo");
     const [file] = await family.listAutoBackups();
     expect(file.day).toBe("2026-10-20");
-    expect((await family.openAutoBackup(file.uri)).children.map((child) => child.name)).toEqual(["Emma", "Luca"]);
+    const opened = await family.openAutoBackup(file.uri);
+    expect(opened.kind === "open" && opened.backup.children.map((child) => child.name)).toEqual(["Emma", "Luca"]);
     await family.deleteFamilyFiles();
     expect(await family.listAutoBackups()).toEqual([]);
     expect(paths.listApp().filter((name) => name.includes("famiglia-"))).toEqual([]);

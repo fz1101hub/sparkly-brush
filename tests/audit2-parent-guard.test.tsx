@@ -19,6 +19,7 @@ vi.mock("react-native", () => ({
   },
 }));
 vi.mock("expo-router", () => ({
+  useRouter: () => ({ push: () => undefined }),
   useFocusEffect: (effect: () => void) => {
     useEffect(() => {
       app.focus.add(effect);
@@ -27,6 +28,7 @@ vi.mock("expo-router", () => ({
     }, [effect]);
   },
 }));
+vi.mock("@/components/village-ui", () => ({ VillageButton: ({ label }: { label: string }) => React.createElement("Text", null, label) }));
 vi.mock("@/hooks/use-back", () => ({ useBack: () => () => undefined }));
 vi.mock("@/contexts/locale-context", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock("@/components/parent-challenge-card", () => ({

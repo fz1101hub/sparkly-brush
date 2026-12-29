@@ -3,6 +3,8 @@ const sdk = vi.hoisted(() => ({
   getPermissionsAsync: vi.fn(),
   requestPermissionsAsync: vi.fn(),
   setNotificationChannelAsync: vi.fn(async () => {}),
+  setNotificationCategoryAsync: vi.fn(async () => {}),
+  dismissNotificationAsync: vi.fn(async () => {}),
   cancelScheduledNotificationAsync: vi.fn(async () => {}),
   scheduleNotificationAsync: vi.fn(async () => "scheduled"),
   getAllScheduledNotificationsAsync: vi.fn(async () => [] as { identifier: string }[]),
@@ -25,6 +27,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 import {
   reminderAdapter,
+  scheduleCureReminders,
   subscribeReminderTap,
 } from "@/lib/reminder-platform.native";
 import { translateDynamic } from "@/lib/i18n";
@@ -44,6 +47,25 @@ beforeEach(() => {
   sdk.requestPermissionsAsync.mockResolvedValue({ granted: true });
 });
 describe("native notification boundary", () => {
+  it("plans the doses of a cure for one child and takes away only that child's old ones", async () => {
+    sdk.getAllScheduledNotificationsAsync.mockResolvedValue([{ identifier: "brushlings-cure-emma-0" }, { identifier: "brushlings-cure-luca-0" }, { identifier: "brushlings-weekly-emma" }]);
+    await scheduleCureReminders("emma", [{ at: NOW + 60_000, what: "Gel" }], { title: "Cura di Emma", channel: "Promemoria" });
+    expect(sdk.cancelScheduledNotificationAsync.mock.calls).toEqual([["brushlings-cure-emma-0"]]);
+    expect(sdk.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+    expect(sdk.scheduleNotificationAsync).toHaveBeenCalledWith(expect.objectContaining({
+      identifier: "brushlings-cure-emma-0",
+      content: expect.objectContaining({ title: "Cura di Emma", body: "Gel", data: { brushlingsProfile: "emma", quiet: false } }),
+      trigger: expect.objectContaining({ type: "date", date: new Date(NOW + 60_000) }),
+    }));
+    // Without the permission nothing is planned, and nobody is asked from here.
+    vi.clearAllMocks();
+    sdk.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
+    await scheduleCureReminders("emma", [{ at: NOW + 60_000, what: "Gel" }], { title: "Cura di Emma", channel: "Promemoria" });
+    expect(sdk.scheduleNotificationAsync).not.toHaveBeenCalled();
+    expect(sdk.requestPermissionsAsync).not.toHaveBeenCalled();
+    sdk.getAllScheduledNotificationsAsync.mockResolvedValue([]);
+  });
+
   it("schedules dated notifications for the next days, for this child only", async () => {
     const settings = { ...DEFAULT_REMINDERS, enabled: true, morning: "07:45", evening: "19:30" };
     sdk.getAllScheduledNotificationsAsync.mockResolvedValueOnce([
@@ -62,7 +84,8 @@ describe("native notification boundary", () => {
         },
         content: expect.objectContaining({
           title: expect.stringContaining("Emma"),
-          data: { brushlingsProfile: "child-emma", quiet: false },
+          categoryIdentifier: "brushlingsRoutine",
+          data: { brushlingsProfile: "child-emma", quiet: false, moment: "morning", day: "2026-10-27" },
         }),
       }),
     );
@@ -166,7 +189,7 @@ describe("native notification boundary", () => {
     };
     callback(response);
     callback(response);
-    expect(listener).toHaveBeenCalledExactlyOnceWith("child-emma");
+    expect(listener).toHaveBeenCalledExactlyOnceWith({ profileId: "child-emma", action: "open", moment: null, day: null });
     expect(sdk.clearLastNotificationResponseAsync).toHaveBeenCalledOnce();
     stop();
     callback({
@@ -174,5 +197,31 @@ describe("native notification boundary", () => {
       notification: { ...response.notification, date: 67890 },
     });
     expect(listener).toHaveBeenCalledOnce();
+  });
+  it("tells which button was pressed and takes the notification away", async () => {
+    const settings = { ...DEFAULT_REMINDERS, enabled: true };
+    await reminderAdapter.replace("child-emma", settings, true, TEXT, planFor("child-emma", settings));
+    expect(sdk.setNotificationCategoryAsync).toHaveBeenCalledWith("brushlingsRoutine", [
+      { identifier: "snooze", buttonTitle: "Tra 10 minuti", options: { opensAppToForeground: true } },
+      { identifier: "done", buttonTitle: "Già fatto", options: { opensAppToForeground: true } },
+    ]);
+    const listener = vi.fn();
+    const stop = subscribeReminderTap(listener);
+    const callback = sdk.addNotificationResponseReceivedListener.mock.calls[0][0] as (value: unknown) => void;
+    const press = (actionIdentifier: string, identifier: string, data: Record<string, unknown>) => callback({
+      actionIdentifier,
+      notification: { date: 777, request: { identifier, content: { data: { brushlingsProfile: "child-emma", ...data } } } },
+    });
+    press("done", "evening-1", { moment: "evening", day: "2026-10-27" });
+    press("snooze", "evening-2", { moment: "evening", day: "2026-10-27" });
+    // The dentist's reminder has no buttons of its own.
+    press("done", "dentist-1", {});
+    expect(listener.mock.calls.map(([tap]) => tap)).toEqual([
+      { profileId: "child-emma", action: "done", moment: "evening", day: "2026-10-27" },
+      { profileId: "child-emma", action: "snooze", moment: "evening", day: "2026-10-27" },
+      { profileId: "child-emma", action: "open", moment: null, day: null },
+    ]);
+    expect(sdk.dismissNotificationAsync).toHaveBeenCalledWith("evening-1");
+    stop();
   });
 });

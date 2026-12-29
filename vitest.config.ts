@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL(".", import.meta.url)),
+      "expo-crypto": fileURLToPath(new URL("./tests/mocks/expo-crypto.ts", import.meta.url)),
     },
   },
   test: {

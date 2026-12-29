@@ -4,6 +4,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { ReferenceArtwork } from "@/components/reference-artwork";
 import { useI18n } from "@/contexts/locale-context";
 import { APPROVED_DESIGN } from "@/lib/approved-design";
+import { zoneAt } from "@/lib/brush-modes";
 import { useThemeContext } from "@/lib/theme-provider";
 
 /** The drawing shows the upper right quarter: flipping it highlights each zone in turn. */
@@ -24,6 +25,7 @@ export function MouthZones({
   size = 215,
   showSteps = false,
   targetSeconds,
+  backwards = false,
 }: {
   activeZone: number;
   isActive: boolean;
@@ -31,6 +33,8 @@ export function MouthZones({
   showSteps?: boolean;
   /** The whole session: each zone gets a quarter of what the parent chose. */
   targetSeconds: number;
+  /** The zones from the last to the first: `activeZone` still counts how many are done. */
+  backwards?: boolean;
 }) {
   const { theme } = useThemeContext();
   const { t } = useI18n();
@@ -41,8 +45,9 @@ export function MouthZones({
     t("timer.zone.lowerLeft"),
     t("timer.zone.lowerRight"),
   ];
-  const zone = Math.min(zones.length - 1, Math.max(0, activeZone));
-  const completedZones = isActive ? zone : 0;
+  const step = Math.min(zones.length - 1, Math.max(0, activeZone));
+  const zone = zoneAt(step, backwards);
+  const completedZones = isActive ? step : 0;
   const progressText = t("mouthZones.progressText", { completed: completedZones, total: zones.length });
   const stepSize = Math.min(62, Math.max(38, size * 0.235));
   const labelPanel =
@@ -101,7 +106,7 @@ export function MouthZones({
             {isActive
               ? theme.id === "adventure"
                 ? t("mouthZones.brushFor", { seconds: Math.round(targetSeconds / 4) })
-                : t("mouthZones.zoneOf", { zone: zone + 1, total: zones.length })
+                : t("mouthZones.zoneOf", { zone: step + 1, total: zones.length })
               : t("mouthZones.perZone", { seconds: Math.round(targetSeconds / 4) })}
           </Text>
         ) : null}

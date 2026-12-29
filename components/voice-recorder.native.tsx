@@ -42,11 +42,16 @@ const PLAYBACK_MODE = { allowsRecording: false, playsInSilentMode: false };
 type Recorded = Pick<VoiceMessage, "audio" | "mimeType" | "seconds" | "recordedAt">;
 
 /**
- * Records the parent's message (voce 61): the microphone is asked only when the parent presses
- * «Registra», recording stops by itself after 20 seconds and the file is removed once its audio
- * is in the child's extras.
+ * Records the parent's message (voce 61) or a page of a story: the microphone is asked only when
+ * the parent presses «Registra», recording stops by itself after `maxSeconds` and the recorder's
+ * file is removed once its audio is handed over.
  */
-export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded) => void }) {
+export function VoiceRecorder({ onRecorded, label, maxSeconds = VOICE_MAX_SECONDS, maxBase64 = MAX_VOICE_BASE64 }: {
+  onRecorded: (recorded: Recorded) => void;
+  label?: string;
+  maxSeconds?: number;
+  maxBase64?: number;
+}) {
   const colors = useColors();
   const { t } = useI18n();
   const recorder = useAudioRecorder(VOICE_RECORDING);
@@ -70,9 +75,9 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded)
       const file = new File(uri);
       try {
         const audio = await file.base64();
-        if (!audio || audio.length > MAX_VOICE_BASE64) throw new Error("too large");
+        if (!audio || audio.length > maxBase64) throw new Error("too large");
         // Measured here: after stop() some recorders report a duration of 0.
-        const seconds = Math.min(VOICE_MAX_SECONDS, Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)));
+        const seconds = Math.min(maxSeconds, Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)));
         onRecorded({ audio, mimeType: "audio/mp4", seconds, recordedAt: Date.now() });
       } finally {
         if (file.exists) file.delete();
@@ -105,7 +110,7 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded)
       recorder.record();
       startedAt.current = Date.now();
       setPhase("recording");
-      timer.current = setTimeout(() => void finish(), VOICE_MAX_SECONDS * 1000);
+      timer.current = setTimeout(() => void finish(), maxSeconds * 1000);
     } catch {
       await setAudioModeAsync(PLAYBACK_MODE).catch(() => undefined);
       setError(t("voiceMessage.error"));
@@ -143,18 +148,18 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: (recorded: Recorded)
     return () => subscription.remove();
   }, [discard, phase]);
 
-  const elapsed = Math.min(VOICE_MAX_SECONDS, Math.floor(state.durationMillis / 1000));
+  const elapsed = Math.min(maxSeconds, Math.floor(state.durationMillis / 1000));
   return (
     <View style={styles.stack}>
       {phase === "recording" ? (
         <>
           <Text testID="voice-recording" style={[styles.live, { color: colors.error }]}>
-            {t("voiceMessage.recording", { seconds: elapsed, max: VOICE_MAX_SECONDS })}
+            {t("voiceMessage.recording", { seconds: elapsed, max: maxSeconds })}
           </Text>
           <VillageButton testID="voice-stop" icon="stop" label={t("voiceMessage.stop")} onPress={() => void finish()} />
         </>
       ) : (
-        <VillageButton testID="voice-record" icon="mic" label={t("voiceMessage.record")} disabled={phase !== "idle"} onPress={() => void start()} />
+        <VillageButton testID="voice-record" icon="mic" label={label ?? t("voiceMessage.record")} disabled={phase !== "idle"} onPress={() => void start()} />
       )}
       {error ? <Text testID="voice-error" style={[styles.text, { color: colors.error }]}>{error}</Text> : null}
     </View>

@@ -3,7 +3,7 @@ import { localDateKey, sameLocalDay } from "@/lib/day-progress";
 import type { QuizLevel } from "@/lib/learning/quiz";
 import { STORIES } from "@/lib/learning/stories";
 import type { Dentition } from "@/lib/learning/tooth-names";
-import { isContentLocale, type ContentLocale } from "@/lib/locale-types";
+import { isSupportedLocale, type SupportedLocale } from "@/lib/locale-types";
 import { createProfileStorage, createProfileStore } from "@/lib/profile-scope";
 import { BUBBLE_RECIPES } from "@/lib/village-lab";
 
@@ -26,7 +26,10 @@ export const BOSS_HP = 10;
 
 /** A baby tooth that fell out, recorded in the mouse's house. */
 export type LostTooth = { id: string; day: string };
+/** An adult tooth that came through; no day when it was already there before the family noted it. */
+export type GrownTooth = { id: string; day: string | null };
 const PRIMARY_TOOTH_ID = /^(upper|lower)-(right|left)-[0-4]$/;
+const PERMANENT_TOOTH_ID = /^(upper|lower)-(right|left)-[0-7]$/;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 export type VillageState = {
@@ -38,7 +41,7 @@ export type VillageState = {
   cards: string[];
   quizLevel: QuizLevel;
   /** null: the default, a language different from the app's. */
-  learningLanguage: ContentLocale | null;
+  learningLanguage: SupportedLocale | null;
   dentition: Dentition;
   /** Best score of «Trova il dente» (out of 5). */
   bestFind: number;
@@ -52,6 +55,7 @@ export type VillageState = {
   nightRest: boolean;
   bedtime: Bedtime;
   lostTeeth: LostTooth[];
+  grownTeeth: GrownTooth[];
   /** Best score in the food garden (out of 6). */
   gardenBest: number;
   /** Recipes brewed in the bubble lab. */
@@ -77,6 +81,7 @@ export const DEFAULT_VILLAGE: VillageState = {
   nightRest: true,
   bedtime: "20:30",
   lostTeeth: [],
+  grownTeeth: [],
   gardenBest: 0,
   bubbles: [],
   bossWeeks: [],
@@ -98,6 +103,18 @@ function normalizeLostTeeth(value: unknown): LostTooth[] {
   return [...byId.values()];
 }
 
+function normalizeGrownTeeth(value: unknown): GrownTooth[] {
+  if (!Array.isArray(value)) return [];
+  const byId = new Map<string, GrownTooth>();
+  for (const item of value) {
+    const raw = (item && typeof item === "object" ? item : {}) as Partial<GrownTooth>;
+    if (typeof raw.id === "string" && PERMANENT_TOOTH_ID.test(raw.id)) {
+      byId.set(raw.id, { id: raw.id, day: typeof raw.day === "string" && DAY_KEY.test(raw.day) ? raw.day : null });
+    }
+  }
+  return [...byId.values()];
+}
+
 const count = (value: unknown, max: number) =>
   typeof value === "number" && Number.isInteger(value) && value >= 0 ? Math.min(value, max) : 0;
 
@@ -111,7 +128,7 @@ export function normalizeVillage(raw: unknown): VillageState {
       ? [...new Set(value.cards.filter((id): id is string => typeof id === "string" && id.length <= 80))].slice(0, MAX_CARDS)
       : [],
     quizLevel: value.quizLevel === 2 ? 2 : 1,
-    learningLanguage: isContentLocale(value.learningLanguage) ? value.learningLanguage : null,
+    learningLanguage: isSupportedLocale(value.learningLanguage) ? value.learningLanguage : null,
     dentition: value.dentition === "permanent" ? "permanent" : "primary",
     bestFind: count(value.bestFind, 5),
     memoryWins: count(value.memoryWins, 100_000),
@@ -121,6 +138,7 @@ export function normalizeVillage(raw: unknown): VillageState {
     nightRest: value.nightRest !== false,
     bedtime: BEDTIMES.includes(value.bedtime as Bedtime) ? (value.bedtime as Bedtime) : "20:30",
     lostTeeth: normalizeLostTeeth(value.lostTeeth),
+    grownTeeth: normalizeGrownTeeth(value.grownTeeth),
     gardenBest: count(value.gardenBest, 6),
     bubbles: knownIds(value.bubbles, BUBBLE_RECIPES.map((recipe) => recipe.id)),
     bossWeeks: Array.isArray(value.bossWeeks)
@@ -192,9 +210,17 @@ export function bossHits(history: readonly BrushSession[], now: number): number 
   return history.filter((session) => session.completed && session.timeConfidence !== "approximate" && weekKey(session.startedAt) === week).length;
 }
 
-export function withLostTooth(state: VillageState, id: string, now: number): VillageState {
-  if (state.lostTeeth.some((tooth) => tooth.id === id)) return state;
-  return { ...state, lostTeeth: [...state.lostTeeth, { id, day: localDateKey(now) }] };
+/** Also for a tooth already recorded: the parent corrects the day. */
+export function withLostTooth(state: VillageState, id: string, day: string): VillageState {
+  return { ...state, lostTeeth: [...state.lostTeeth.filter((tooth) => tooth.id !== id), { id, day }] };
+}
+
+export function withGrownTooth(state: VillageState, id: string, day: string | null): VillageState {
+  return { ...state, grownTeeth: [...state.grownTeeth.filter((tooth) => tooth.id !== id), { id, day }] };
+}
+
+export function withoutGrownTooth(state: VillageState, id: string): VillageState {
+  return { ...state, grownTeeth: state.grownTeeth.filter((tooth) => tooth.id !== id) };
 }
 
 export function withoutLostTooth(state: VillageState, id: string): VillageState {

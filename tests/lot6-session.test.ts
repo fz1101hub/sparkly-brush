@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { EPISODES, nextEpisode, SEASON_TITLE } from "@/lib/learning/serial-story";
+import { SUPPORTED_LOCALES } from "@/lib/locale-types";
+import { episodePlace, EPISODES, heardAfter, nextEpisode, SEASON_TITLES } from "@/lib/learning/serial-story";
 import { stainsLeft, storyPartCue, voiceCue } from "@/lib/session-companions";
 import { sessionSongUri, tuneFor } from "@/lib/session-song";
 
@@ -32,18 +33,25 @@ describe("voce della creatura e storia a puntate (voci 7 e 8)", () => {
     expect(storyPartCue(31, 32, 120)).toBeNull();
   });
 
-  it("14 episodi completi in cinque lingue; quello saltato torna", () => {
-    expect(EPISODES).toHaveLength(14);
+  it("due stagioni di 14 episodi completi in ogni lingua; quello saltato torna", () => {
+    expect(EPISODES).toHaveLength(28);
     for (const episode of EPISODES) {
-      for (const locale of ["it", "en", "de", "fr", "es"] as const) {
+      for (const locale of SUPPORTED_LOCALES) {
         expect(episode[locale].title.length).toBeGreaterThan(3);
         expect(episode[locale].parts.every((part) => part.length > 10)).toBe(true);
       }
     }
-    expect(Object.keys(SEASON_TITLE)).toHaveLength(5);
+    expect(new Set(SEASON_TITLES.map((title) => title.it)).size).toBe(2);
     expect(nextEpisode([])).toBe(0);
     expect(nextEpisode([0, 1, 3])).toBe(2);
-    expect(nextEpisode(EPISODES.map((_, index) => index))).toBe(0);
+    // Who had heard the whole first season goes on with the second; after the last one it starts again.
+    const first = Array.from({ length: 14 }, (_, index) => index);
+    expect(nextEpisode(first)).toBe(14);
+    expect(episodePlace(14)).toEqual({ season: 1, episode: 1 });
+    expect(heardAfter(first, 14)).toHaveLength(15);
+    const all = EPISODES.map((_, index) => index);
+    expect(nextEpisode(all)).toBe(0);
+    expect(heardAfter(all, 0)).toEqual([0]);
   });
 });
 

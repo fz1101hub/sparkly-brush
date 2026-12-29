@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter, type Href } from "expo-router";
 import type { ComponentProps } from "react";
 import { StyleSheet, View } from "react-native";
@@ -6,12 +6,14 @@ import { StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
 import { EnergyPill, VillageButton, VillageCard, villageStyles } from "@/components/village-ui";
 import { useBraces } from "@/contexts/braces-context";
+import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useVillage } from "@/contexts/village-context";
 import { useColors } from "@/hooks/use-colors";
 import type { TranslationKey } from "@/lib/i18n";
 import { QUIZ_QUESTIONS } from "@/lib/learning/quiz-content";
 import { WAKE_TIME } from "@/lib/village";
+import { isBuildingShown } from "@/lib/visible-features";
 
 type Building = {
   id: string;
@@ -31,8 +33,10 @@ export function VillageSection() {
   const { t } = useI18n();
   const { state, asleep } = useVillage();
   const braces = useBraces();
+  const { hiddenFeatures } = useExtras().extras;
+  const villageShown = !hiddenFeatures.includes("village");
   const cards = QUIZ_QUESTIONS.filter((question) => state.cards.includes(question.id)).length;
-  const buildings: Building[] = [
+  const buildings = ([
     {
       id: "school",
       icon: "school",
@@ -41,6 +45,9 @@ export function VillageSection() {
       actions: [
         { label: t("village.school.quiz"), route: "/(tabs)/quiz", testID: "village-quiz" },
         { label: t("village.school.teeth"), route: "/(tabs)/tooth-names", testID: "village-tooth-names" },
+        { label: t("licence.title"), route: "/(tabs)/licence", testID: "village-licence" },
+        { label: t("tantrum.title"), route: "/(tabs)/tantrum", testID: "village-tantrum" },
+        { label: t("riddle.title"), route: "/(tabs)/day-riddle", testID: "village-riddle" },
       ],
     },
     {
@@ -50,7 +57,9 @@ export function VillageSection() {
       text: t(braces.active ? "village.dentist.textBraces" : "village.dentist.text"),
       actions: [
         { label: t("village.dentist.visit"), route: "/(tabs)/dentist-visit", testID: "village-visit" },
+        { label: t("plush.title"), route: "/(tabs)/plush-dentist", testID: "village-plush" },
         { label: t("village.dentist.braces"), route: "/(tabs)/braces", testID: "village-braces" },
+        { label: t("firstAid.title"), route: "/(tabs)/first-aid", testID: "village-first-aid" },
       ],
     },
     {
@@ -72,21 +81,35 @@ export function VillageSection() {
       icon: "fort",
       title: "village.square.title",
       text: t("village.square.text"),
-      actions: [{ label: t("village.square.open"), route: "/(tabs)/square", testID: "village-square" }],
+      actions: [
+        { label: t("village.square.open"), route: "/(tabs)/square", testID: "village-square" },
+        { label: t("hunt.title"), route: "/(tabs)/treasure-hunt", testID: "village-hunt" },
+        { label: t("visits.title"), route: "/(tabs)/creature-visits", testID: "village-visits" },
+        { label: t("tour.title"), route: "/(tabs)/world-tour", testID: "village-tour" },
+        { label: t("moon.title"), route: "/(tabs)/moon-trip", testID: "village-moon" },
+      ],
     },
     {
       id: "library",
       icon: "local-library",
       title: "village.library.title",
       text: t("village.library.text"),
-      actions: [{ label: t("village.library.open"), route: "/(tabs)/library", testID: "village-library" }],
+      actions: [
+        { label: t("village.library.open"), route: "/(tabs)/library", testID: "village-library" },
+        { label: t("theatre.title"), route: "/(tabs)/puppet-theatre", testID: "village-theatre" },
+        { label: t("comic.title"), route: "/(tabs)/comics", testID: "village-comics" },
+        { label: t("paper.title"), route: "/(tabs)/village-paper", testID: "village-paper" },
+      ],
     },
     {
       id: "mouse",
       icon: "cottage",
       title: "village.mouse.title",
       text: t("village.mouse.text", { count: state.lostTeeth.length }),
-      actions: [{ label: t("village.mouse.open"), route: "/(tabs)/tooth-mouse", testID: "village-mouse" }],
+      actions: [
+        { label: t("village.mouse.open"), route: "/(tabs)/tooth-mouse", testID: "village-mouse" },
+        { label: t("capsule.title"), route: "/(tabs)/time-capsule", testID: "village-capsule" },
+      ],
     },
     {
       id: "museum",
@@ -102,13 +125,17 @@ export function VillageSection() {
       text: t("village.market.text"),
       actions: [{ label: t("village.market.open"), route: "/(tabs)/habitat", testID: "village-market" }],
     },
-  ];
+  ] satisfies Building[]).filter((building) => isBuildingShown(building.id, hiddenFeatures));
   return (
     <View testID="village-section" style={styles.section}>
-      <Text accessibilityRole="header" style={[styles.heading, { color: colors.foreground }]}>{t("village.title")}</Text>
-      <Text style={[villageStyles.small, { color: colors.muted }]}>{t("village.intro")}</Text>
-      <EnergyPill />
-      {asleep ? (
+      {villageShown ? (
+        <>
+          <Text accessibilityRole="header" style={[styles.heading, { color: colors.foreground }]}>{t("village.title")}</Text>
+          <Text style={[villageStyles.small, { color: colors.muted }]}>{t("village.intro")}</Text>
+          <EnergyPill />
+        </>
+      ) : null}
+      {asleep && villageShown ? (
         <View testID="village-sleeping" style={[styles.night, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}>
           <MaterialIcons accessible={false} name="nights-stay" size={24} color={colors.foreground} />
           <Text style={[villageStyles.small, styles.copy, { color: colors.foreground }]}>{t("village.asleep.banner", { time: WAKE_TIME })}</Text>

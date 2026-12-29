@@ -1,5 +1,6 @@
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 
+import { DirectionView } from "@/components/direction-view";
 import { CREATURE_CELL_SIZE, CREATURE_MOUTHS } from "@/lib/creature-mouths";
 
 /** Offsets from the mouth centre, in fractions of the creature's size. */
@@ -21,7 +22,7 @@ export function NewSmileOverlay({ cell, size }: { cell: number; size: number }) 
   const centerY = (mouth.y + mouth.height / 2) * scale;
   const fontSize = Math.max(12, size * 0.13);
   return (
-    <View
+    <DirectionView direction="ltr"
       testID="creature-new-smile"
       accessible={false}
       importantForAccessibility="no-hide-descendants"
@@ -41,6 +42,6 @@ export function NewSmileOverlay({ cell, size }: { cell: number; size: number }) 
           ✨
         </Text>
       ))}
-    </View>
+    </DirectionView>
   );
 }

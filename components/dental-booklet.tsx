@@ -1,7 +1,10 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import { TextInput } from "@/components/app-text-input";
+import { DateField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
 import { useExtras } from "@/contexts/extras-context";
@@ -11,17 +14,9 @@ import { useAsyncAction } from "@/hooks/use-async-action";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useColors } from "@/hooks/use-colors";
 import { confirmDestructive } from "@/lib/dialogs";
+import { newNoteId } from "@/lib/dental-notes";
 import { localDateKey } from "@/lib/day-progress";
 import { DENTAL_RECORD_KINDS, MAX_DENTAL_NOTE, type DentalRecordKind } from "@/lib/extras";
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-function isCalendarDay(value: string): boolean {
-  if (!DAY.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-}
 
 /**
  * The dental booklet (voce 64): visits, sealants, fluoride and the orthodontist's notes, next to the
@@ -34,26 +29,20 @@ export function DentalBooklet() {
   const { t, formatDate } = useI18n();
   const { extras, apply } = useExtras();
   const { state } = useVillage();
+  const router = useRouter();
   const [kind, setKind] = useState<DentalRecordKind>("visit");
   const today = localDateKey(useCurrentDayTimestamp());
-  const [typedDay, setDay] = useState<string | null>(null);
-  const day = typedDay ?? today;
+  const [chosenDay, setDay] = useState<string | null>(null);
+  const day = chosenDay ?? today;
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const input = [styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }];
   const records = [...extras.dentalRecords].sort((first, second) => second.day.localeCompare(first.day));
 
   const add = () => {
-    const clean = day.trim();
-    if (!isCalendarDay(clean) || clean > localDateKey(Date.now())) {
-      setError(t("booklet.invalidDay"));
-      return;
-    }
-    setError(null);
     setSaving(true);
-    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    runAction(apply((previous) => ({ ...previous, dentalRecords: [...previous.dentalRecords, { id, kind, day: clean, note: note.trim() }] })).then(() => {
+    const id = newNoteId();
+    runAction(apply((previous) => ({ ...previous, dentalRecords: [...previous.dentalRecords, { id, kind, day, note: note.trim() }] })).then(() => {
       setNote("");
       setDay(null);
     }).finally(() => setSaving(false)));
@@ -66,9 +55,12 @@ export function DentalBooklet() {
         <Text testID="booklet-summary" style={[styles.text, { color: colors.foreground }]}>
           {t("booklet.summary", {
             teeth: state.lostTeeth.length,
+            grown: state.grownTeeth.length,
             visit: extras.dentistVisit ? formatDate(new Date(`${extras.dentistVisit.day}T12:00:00`).getTime(), { day: "numeric", month: "long" }) : "—",
           })}
         </Text>
+        <VillageButton testID="booklet-checkup" secondary icon="event" label={t("checkup.open")} onPress={() => router.push("/(tabs)/parent")} />
+        <VillageButton testID="booklet-teeth" secondary icon="grid-view" label={t("booklet.teeth")} onPress={() => router.push("/(tabs)/tooth-mouse")} />
       </View>
       <View testID="booklet-form" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("booklet.add")}</Text>
@@ -79,17 +71,7 @@ export function DentalBooklet() {
           onChange={setKind}
           options={DENTAL_RECORD_KINDS.map((value) => ({ value, label: t(`booklet.kind.${value}`) }))}
         />
-        <TextInput
-          testID="booklet-day"
-          accessibilityLabel={t("booklet.dayLabel")}
-          value={day}
-          onChangeText={setDay}
-          placeholder="2026-10-27"
-          placeholderTextColor={colors.muted}
-          maxLength={10}
-          keyboardType="numbers-and-punctuation"
-          style={input}
-        />
+        <DateField testID="booklet-day" label={t("booklet.dayLabel")} value={day} max={today} onChange={setDay} />
         <TextInput
           testID="booklet-note"
           accessibilityLabel={t("booklet.noteLabel")}
@@ -101,7 +83,6 @@ export function DentalBooklet() {
           multiline
           style={[input, styles.multiline]}
         />
-        {error ? <Text testID="booklet-error" accessibilityLiveRegion="polite" style={[styles.text, { color: "#BE2D4C" }]}>{error}</Text> : null}
         <VillageButton testID="booklet-save" icon="add" label={t("booklet.save")} disabled={saving} onPress={add} />
       </View>
       {records.length ? records.map((record) => (

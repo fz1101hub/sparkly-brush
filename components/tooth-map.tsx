@@ -1,12 +1,11 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 
+import { DirectionView } from "@/components/direction-view";
 import { DesignText as Text } from "@/components/design-text";
 import { useContentWidth } from "@/hooks/use-content-width";
 
 import { useI18n } from "@/contexts/locale-context";
-import { contentLocale } from "@/lib/locale-types";
 import {
-  TOOTH_NAMES,
   fdiNumber,
   isSixYearMolar,
   teethFor,
@@ -14,6 +13,7 @@ import {
   type Tooth,
   type ToothType,
 } from "@/lib/learning/tooth-names";
+import { toothLabel } from "@/lib/tooth-label";
 
 /** Pastel per kind of tooth, on a fixed light "gum" panel so it reads in every theme. */
 export const TOOTH_COLORS: Record<ToothType, string> = {
@@ -36,8 +36,11 @@ const SIZE: Record<ToothType, number> = {
   wisdom: 0.088,
 };
 
-/** "lost": a baby tooth that fell out (the mouse's house), drawn as a dashed gap. */
-export type ToothMark = "selected" | "correct" | "wrong" | "lost";
+/**
+ * "lost": a baby tooth that fell out (the mouse's house), drawn as a dashed gap; "grown": an adult
+ * tooth that came through; "stained": coloured by the disclosing tablet.
+ */
+export type ToothMark = "selected" | "correct" | "wrong" | "lost" | "grown" | "stained";
 
 /**
  * The mouth seen from the front, as when looking at a friend: the child's right side is on the
@@ -63,9 +66,7 @@ export function ToothMap({
   /** A star on the first adult molars, the new teeth to protect. */
   starSixYear?: boolean;
 }) {
-  const { t, locale: appLocale } = useI18n();
-  // Educational content in the languages it exists in (voce 71: newer UI languages read English).
-  const locale = contentLocale(appLocale);
+  const { t, locale } = useI18n();
   const { width: screen } = useContentWidth();
   const width = Math.min(screen - 48, 360);
   const height = width * 0.92;
@@ -87,7 +88,7 @@ export function ToothMap({
   };
 
   return (
-    <View
+    <DirectionView direction="ltr"
       testID="tooth-map"
       style={{ width, height, alignSelf: "center", borderRadius: width * 0.3, backgroundColor: GUM }}
     >
@@ -98,14 +99,12 @@ export function ToothMap({
         const fdi = fdiNumber(tooth, dentition);
         const star = starSixYear && isSixYearMolar(tooth, dentition);
         const label = [
-          t("toothMap.toothLabel", {
-            name: TOOTH_NAMES[locale][tooth.type],
-            arch: t(tooth.arch === "upper" ? "toothMap.upper" : "toothMap.lower"),
-            side: t(tooth.side === "right" ? "toothMap.right" : "toothMap.left"),
-          }),
+          toothLabel(tooth, locale, t),
           star ? t("toothMap.sixYear") : null,
           showFdi ? t("toothMap.fdi", { number: fdi }) : null,
           mark === "lost" ? t("toothMap.lost") : null,
+          mark === "grown" ? t("toothMap.grown") : null,
+          mark === "stained" ? t("plaque.stained") : null,
         ]
           .filter(Boolean)
           .join(", ");
@@ -115,7 +114,7 @@ export function ToothMap({
             testID={`tooth-${tooth.id}`}
             accessibilityRole="button"
             accessibilityLabel={label}
-            accessibilityState={{ selected: mark === "selected", disabled }}
+            accessibilityState={{ selected: mark === "selected" || mark === "stained", disabled }}
             disabled={disabled}
             onPress={() => onPress(tooth)}
             hitSlop={4}
@@ -127,12 +126,14 @@ export function ToothMap({
               height: size,
               borderRadius: size * 0.38,
               backgroundColor:
-                mark === "correct"
+                mark === "correct" || mark === "grown"
                   ? "#7BD88F"
                   : mark === "wrong"
                     ? "#FF9B9B"
                     : mark === "lost"
                       ? GUM
+                      : mark === "stained"
+                      ? "#C98BE8"
                       : colored
                         ? TOOTH_COLORS[tooth.type]
                         : "#FFFFFF",
@@ -143,10 +144,12 @@ export function ToothMap({
                   ? "#1D4ED8"
                   : mark === "wrong"
                     ? "#B42318"
-                    : mark === "correct"
+                    : mark === "correct" || mark === "grown"
                       ? "#17633F"
                       : mark === "lost"
                         ? "#6B7280"
+                        : mark === "stained"
+                        ? "#5B1F7A"
                         : OUTLINE,
               alignItems: "center",
               justifyContent: "center",
@@ -165,7 +168,7 @@ export function ToothMap({
           </Pressable>
         );
       })}
-    </View>
+    </DirectionView>
   );
 }
 

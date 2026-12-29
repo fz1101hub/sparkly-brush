@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -15,9 +15,10 @@ import {
 } from "@/components/village-ui";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
-import { contentLocale } from "@/lib/locale-types";
 import { useVillage } from "@/contexts/village-context";
 import { useColors } from "@/hooks/use-colors";
+import { useFamilyRecord } from "@/hooks/use-family-record";
+import { familyOptions, familyQuizRecord, pickFamilyRound, type FamilyQuestion } from "@/lib/family-quiz";
 import type { TranslationKey } from "@/lib/i18n";
 import { isRightOrder, pickQuizRound, quizOptions, type QuizLevel, type QuizOption } from "@/lib/learning/quiz";
 import type { QuizCategory, QuizQuestion } from "@/lib/learning/quiz-content";
@@ -33,7 +34,18 @@ const CATEGORY_KEYS: Record<QuizCategory, TranslationKey> = {
   world: "quiz.category.world",
 };
 
-type Round = { questions: QuizQuestion[]; options: QuizOption[][] };
+/** A question as shown, from the smile quiz or from the family's own. */
+type Shown = {
+  id: string;
+  heading: string;
+  question: string;
+  options: QuizOption[];
+  /** «Metti in ordine»: the items in the right order. */
+  order: readonly string[] | null;
+  fact: string;
+};
+/** `family`: the parents' questions, which give no museum cards. */
+type Round = { questions: Shown[]; family: boolean };
 /** `chosen`: the key of the answer tapped, or the order the items were tapped in. */
 type Answer = { correct: boolean; chosen: string[]; newCard: boolean };
 
@@ -42,9 +54,7 @@ export default function QuizScreen() {
   const runAction = useAsyncAction();
   const colors = useColors();
   const router = useRouter();
-  const { t, locale: appLocale } = useI18n();
-  // Educational content in the languages it exists in (voce 71: newer UI languages read English).
-  const locale = contentLocale(appLocale);
+  const { t, locale } = useI18n();
   const village = useVillage();
   const [round, setRound] = useState<Round | null>(null);
   const [index, setIndex] = useState(0);
@@ -52,17 +62,39 @@ export default function QuizScreen() {
   const [noEnergy, setNoEnergy] = useState(false);
   const [starting, setStarting] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
+  const familyQuestions = useFamilyRecord(familyQuizRecord)?.questions ?? [];
   const labels = useMemo(() => ({ true: t("quiz.true"), false: t("quiz.false") }), [t]);
 
-  const start = async () => {
+  const shown = (question: QuizQuestion): Shown => ({
+    id: question.id,
+    heading: t(CATEGORY_KEYS[question.category]),
+    question: question.text[locale].question,
+    options: quizOptions(question, locale, labels),
+    order: question.kind === "order" ? question.text[locale].items : null,
+    fact: question.text[locale].fact,
+  });
+  const shownFamily = (question: FamilyQuestion): Shown => ({
+    id: question.id,
+    heading: t("familyQuiz.title"),
+    question: question.question,
+    options: familyOptions(question),
+    order: null,
+    fact: question.fact || t("familyQuiz.answerIs", { answer: question.answers[0] }),
+  });
+
+  const start = async (family: boolean) => {
     setStarting(true);
     try {
       if (!(await village.spendEnergy())) {
         setNoEnergy(true);
         return;
       }
-      const questions = pickQuizRound(new Set(village.state.cards), village.state.quizLevel);
-      setRound({ questions, options: questions.map((question) => quizOptions(question, locale, labels)) });
+      setRound({
+        family,
+        questions: family
+          ? pickFamilyRound(familyQuestions).map(shownFamily)
+          : pickQuizRound(new Set(village.state.cards), village.state.quizLevel).map(shown),
+      });
       setIndex(0);
       setAnswers([]);
       setPicked([]);
@@ -75,9 +107,9 @@ export default function QuizScreen() {
   const record = (correct: boolean, chosen: string[]) => {
     if (!round || answers[index]) return;
     const question = round.questions[index];
-    const newCard = correct && !village.state.cards.includes(question.id);
+    const newCard = !round.family && correct && !village.state.cards.includes(question.id);
     setAnswers((previous) => [...previous, { correct, chosen, newCard }]);
-    if (correct) runAction(village.collectCard(question.id));
+    if (correct && !round.family) runAction(village.collectCard(question.id));
   };
 
   /** «Metti in ordine»: tap from the first to the last; tapping a placed item takes it back. */
@@ -89,8 +121,8 @@ export default function QuizScreen() {
     if (next.length === total) record(isRightOrder(next, total), next);
   };
 
-  const readAloud = (question: QuizQuestion, options: QuizOption[]) =>
-    speak([question.text[locale].question, ...options.map((option) => option.label)].join(". "), SPEECH_LANGUAGE[locale]);
+  const readAloud = ({ question, options }: Shown) =>
+    speak([question, ...options.map((option) => option.label)].join(". "), SPEECH_LANGUAGE[locale]);
 
   // Intro: level and start.
   if (!round) {
@@ -115,8 +147,24 @@ export default function QuizScreen() {
             icon="play-arrow"
             label={t("quiz.start")}
             disabled={starting || !village.ready}
-            onPress={() => runAction(start())}
+            onPress={() => runAction(start(false))}
           />
+        </VillageCard>
+        <VillageCard>
+          <Text accessibilityRole="header" style={[villageStyles.title, { color: colors.foreground }]}>{t("familyQuiz.title")}</Text>
+          {familyQuestions.length ? (
+            <>
+              <Text style={[villageStyles.body, { color: colors.foreground }]}>{t("familyQuiz.count", { count: familyQuestions.length })}</Text>
+              <VillageButton
+                testID="family-quiz-start"
+                icon="play-arrow"
+                label={t("familyQuiz.play")}
+                disabled={starting || !village.ready}
+                onPress={() => runAction(start(true))}
+              />
+            </>
+          ) : null}
+          <VillageButton testID="family-quiz-open" secondary icon="edit" label={t("familyQuiz.write")} onPress={() => router.push("/(tabs)/family-quiz")} />
         </VillageCard>
         {noEnergy ? <NoEnergyNotice /> : null}
         <Text style={[villageStyles.small, { color: colors.muted }]}>{t("quiz.reviewNote")}</Text>
@@ -135,9 +183,9 @@ export default function QuizScreen() {
             {t("quiz.result", { right, total: round.questions.length })}
           </Text>
           <Text style={[villageStyles.body, { color: colors.foreground }]}>
-            {cards ? t("quiz.newCards", { count: cards }) : t("quiz.noNewCards")}
+            {round.family ? t("familyQuiz.done") : cards ? t("quiz.newCards", { count: cards }) : t("quiz.noNewCards")}
           </Text>
-          <VillageButton testID="quiz-museum" icon="museum" label={t("quiz.openMuseum")} onPress={() => router.push("/(tabs)/museum")} />
+          {round.family ? null : <VillageButton testID="quiz-museum" icon="museum" label={t("quiz.openMuseum")} onPress={() => router.push("/(tabs)/museum")} />}
           <VillageButton secondary label={t("quiz.again")} onPress={() => setRound(null)} />
         </VillageCard>
       </VillageScreen>
@@ -145,16 +193,16 @@ export default function QuizScreen() {
   }
 
   const question = round.questions[index];
-  const options = round.options[index];
+  const { options } = question;
   const given = answers[index];
   return (
-    <VillageScreen testID="quiz-screen" eyebrow={t(CATEGORY_KEYS[question.category])} title={t("quiz.progress", { current: index + 1, total: round.questions.length })}>
+    <VillageScreen testID="quiz-screen" eyebrow={question.heading} title={t("quiz.progress", { current: index + 1, total: round.questions.length })}>
       <VillageCard>
         <Text accessibilityRole="header" style={[villageStyles.title, { color: colors.foreground }]}>
-          {question.text[locale].question}
+          {question.question}
         </Text>
-        <VillageButton secondary icon="volume-up" label={t("quiz.listen")} onPress={() => readAloud(question, options)} />
-        {question.kind === "order" ? (
+        <VillageButton secondary icon="volume-up" label={t("quiz.listen")} onPress={() => readAloud(question)} />
+        {question.order ? (
           <>
             <Text style={[villageStyles.small, { color: colors.muted }]}>{t("quiz.orderHint")}</Text>
             <View style={styles.options}>
@@ -241,17 +289,17 @@ export default function QuizScreen() {
           <Text testID="quiz-feedback" accessibilityRole="alert" style={[villageStyles.title, { color: colors.foreground }]}>
             {t(given.correct ? "quiz.right" : "quiz.almost")}
           </Text>
-          {question.kind === "order" && !given.correct ? (
+          {question.order && !given.correct ? (
             <View style={styles.rightOrder}>
               <Text style={[villageStyles.body, { color: colors.foreground, fontWeight: "800" }]}>{t("quiz.orderRight")}</Text>
-              {question.text[locale].items.map((item, itemIndex) => (
+              {question.order.map((item, itemIndex) => (
                 <Text key={item} style={[villageStyles.body, { color: colors.foreground }]}>
                   {itemIndex + 1}. {item}
                 </Text>
               ))}
             </View>
           ) : null}
-          <Text style={[villageStyles.body, { color: colors.foreground }]}>{question.text[locale].fact}</Text>
+          <Text style={[villageStyles.body, { color: colors.foreground }]}>{question.fact}</Text>
           {given.newCard ? (
             <Text style={[villageStyles.body, { color: colors.foreground, fontWeight: "800" }]}>{t("quiz.cardWon")}</Text>
           ) : null}

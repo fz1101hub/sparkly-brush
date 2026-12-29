@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter, type Href } from "expo-router";
 import { Pressable, StyleSheet } from "react-native";
 
@@ -6,6 +6,7 @@ import { DesignText as Text } from "@/components/design-text";
 import { useBrush } from "@/contexts/brush-context";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
+import { useIsRtl } from "@/contexts/locale-look-context";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { discoveryOfDay } from "@/lib/milestones";
@@ -14,6 +15,7 @@ import { speak } from "@/lib/speech";
 import { inWeek, isSummaryTime, weekStart } from "@/lib/weekly";
 import { forgottenZone } from "@/lib/handle-zones";
 import { onHoliday } from "@/lib/bedtime";
+import { isDiscoveryShown } from "@/lib/visible-features";
 import { isEvening, localDateKey } from "@/lib/day-progress";
 
 /**
@@ -23,6 +25,7 @@ import { isEvening, localDateKey } from "@/lib/day-progress";
  */
 export function HomeMotivation({ ink }: { ink: string }) {
   const { t, formatDate, locale } = useI18n();
+  const rtl = useIsRtl();
   const router = useRouter();
   const { extras, ready } = useExtras();
   const { history, demoMode } = useBrush();
@@ -35,8 +38,10 @@ export function HomeMotivation({ ink }: { ink: string }) {
   const summary = isSummaryTime(now) && !demoMode
     ? history.filter((session) => session.completed && inWeek(session, weekStart(now))).length
     : null;
-  const discovery = extras.discoveryStart ? discoveryOfDay(extras.discoveryStart, today) : null;
-  const season = seasonAt(today);
+  const discoveryToday = extras.discoveryStart ? discoveryOfDay(extras.discoveryStart, today) : null;
+  const discovery = discoveryToday && isDiscoveryShown(discoveryToday.id, extras.hiddenFeatures) ? discoveryToday : null;
+  // The season only adds stickers to the album.
+  const season = extras.hiddenFeatures.includes("album") ? null : seasonAt(today);
   const little = extras.ageGroup === "under3" || extras.ageGroup === "3to6";
   const discoveryText = discovery ? `${t("discovery.title")}: ${t(`discovery.${discovery.id}`)}` : "";
   const seasonText = season
@@ -61,7 +66,7 @@ export function HomeMotivation({ ink }: { ink: string }) {
       ) : null}
       {extras.calmMode ? (
         <Text testID="calm-schedule" accessibilityLabel={`${t("schedule.title")}: ${t(isEvening(now) ? "schedule.evening" : "schedule.morning")}`} style={[styles.schedule, { color: ink }]}>
-          {isEvening(now) ? "🌙 → 😁 → 💦 → 😴" : "😁 → 💦 → 🥣"}
+          {(isEvening(now) ? ["🌙", "😁", "💦", "😴"] : ["😁", "💦", "🥣"]).join(rtl ? " ← " : " → ")}
         </Text>
       ) : null}
       {forgotten !== null ? (

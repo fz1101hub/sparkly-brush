@@ -1,5 +1,5 @@
 import { LocalizedError } from "@/lib/localized-error";
-import type { ReminderAdapter } from "@/lib/reminders";
+import type { ReminderAdapter, ReminderTap } from "@/lib/reminders";
 
 // Web has no scheduled local notifications: reminders exist only in the installed app.
 export const reminderAdapter: ReminderAdapter = {
@@ -11,7 +11,7 @@ export const reminderAdapter: ReminderAdapter = {
 };
 
 export function subscribeReminderTap(
-  _listener: (profileId: string) => void,
+  _listener: (tap: ReminderTap) => void,
 ): () => void {
   return () => {};
 }
@@ -21,6 +21,13 @@ export async function scheduleDentistReminder(
   _profileId: string,
   _at: number | null,
   _text: { title: string; body: string; channel: string },
+): Promise<void> {}
+
+/** Web: the times of a cure stay on the Today screen. */
+export async function scheduleCureReminders(
+  _profileId: string,
+  _doses: readonly { at: number; what: string }[],
+  _text: { title: string; channel: string },
 ): Promise<void> {}
 
 /** Web: the weekly summary stays in the parent area and on Today on Sunday evening. */

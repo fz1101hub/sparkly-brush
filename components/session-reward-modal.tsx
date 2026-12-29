@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import * as Haptics from "expo-haptics";
 import { useEffect } from "react";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -26,7 +26,7 @@ import {
 /** `onClosed`: told when the child closes the reward, e.g. to show the good-night screen. */
 export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolean) => void } = {}) {
   const colors = useColors();
-  const { playSuccess } = useAudioFeedback();
+  const { playReward } = useAudioFeedback();
   const { preferences } = usePreferences();
   const { reward, discovery, progressReward, dismissReward, selected } =
     useBrushling();
@@ -35,14 +35,14 @@ export function SessionRewardModal({ onClosed }: { onClosed?: (completed: boolea
   useEffect(() => {
     if (!reward) return;
     announce(t(reward.completed ? "sessionReward.completedLabel" : "sessionReward.interruptedLabel"));
-    if (reward.completed) playSuccess();
+    if (reward.completed) playReward();
     if (!preferences.hapticsEnabled || Platform.OS === "web") return;
     void Haptics.notificationAsync(
       reward.completed
         ? Haptics.NotificationFeedbackType.Success
         : Haptics.NotificationFeedbackType.Warning,
     );
-  }, [playSuccess, preferences.hapticsEnabled, reward, t]);
+  }, [playReward, preferences.hapticsEnabled, reward, t]);
 
   if (!reward) return null;
 

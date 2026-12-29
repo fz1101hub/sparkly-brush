@@ -11,7 +11,7 @@ import type { TranslationKey } from "@/lib/i18n";
 import { speak } from "@/lib/speech";
 import { seasonAt, seasonEnd } from "@/lib/seasons";
 
-const PAGES: AlbumPage[] = [...COMMON_PAGES, "rare", "seasons", "friends", "boss"];
+const PAGES: AlbumPage[] = [...COMMON_PAGES, "rare", "seasons", "friends", "boss", "birthday"];
 
 /** The sticker album (voci 14, 15, 12 e 13), page by page; a tap reads the sticker's name. */
 export function StickerAlbum() {
@@ -20,7 +20,8 @@ export function StickerAlbum() {
   const { stats } = useBrushling();
   const { extras } = useExtras();
   const today = useCurrentDayTimestamp();
-  const view = albumView(stats.completedSessions, extras.album, extras.bossWins.length);
+  const view = albumView(stats.completedSessions, extras.album, extras.bossWins.length, extras.birthday !== null);
+  const pages = extras.birthday || extras.album.birthdays.length ? PAGES : PAGES.filter((page) => page !== "birthday");
   const little = extras.ageGroup === "under3" || extras.ageGroup === "3to6";
   const season = seasonAt(today);
   return (
@@ -42,7 +43,7 @@ export function StickerAlbum() {
           })}
         </Text>
       ) : null}
-      {PAGES.map((page) => (
+      {pages.map((page) => (
         <View key={page} testID={`album-page-${page}`} style={[styles.page, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text accessibilityRole="header" style={[styles.pageTitle, { color: colors.foreground }]}>{t(`album.page.${page}`)}</Text>
           <View style={styles.grid}>

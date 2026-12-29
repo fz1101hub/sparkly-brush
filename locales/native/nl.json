@@ -3,9 +3,13 @@
     "CFBundleDisplayName": "Sparkly Brush",
     "NSBluetoothAlwaysUsageDescription": "Sparkly Brush gebruikt Bluetooth om verbinding te maken met je Philips Sonicare for Kids en het poetsen te registreren.",
     "NSFaceIDUsageDescription": "Sparkly Brush gebruikt Face ID alleen om de ouderomgeving te openen.",
-    "NSMicrophoneUsageDescription": "Sparkly Brush gebruikt de microfoon alleen als je een bericht voor je kind opneemt.",
-    "NSCameraUsageDescription": "Sparkly Brush gebruikt de camera aan de voorkant alleen als spiegel tijdens het poetsen: er worden geen foto’s gemaakt en niets opgenomen.",
-    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush bewaart de ansichtkaart alleen in je foto’s als je ‘Bewaar afbeelding’ kiest."
+    "NSMicrophoneUsageDescription": "Sparkly Brush gebruikt de microfoon alleen als jullie een bericht of een verhaal opnemen.",
+    "NSCameraUsageDescription": "Sparkly Brush gebruikt de camera als spiegel tijdens het poetsen, zonder foto’s te maken, en om het monster te fotograferen dat je kind heeft getekend: de foto blijft op deze telefoon.",
+    "NSPhotoLibraryAddUsageDescription": "Sparkly Brush bewaart de ansichtkaart alleen in je foto’s als je ‘Bewaar afbeelding’ kiest.",
+    "NSCalendarsUsageDescription": "Sparkly Brush opent het agendaformulier alleen als je een tandartsafspraak toevoegt: je afspraken worden niet gelezen.",
+    "NSCalendarsFullAccessUsageDescription": "Sparkly Brush opent het agendaformulier alleen als je een tandartsafspraak toevoegt: je afspraken worden niet gelezen.",
+    "NSRemindersUsageDescription": "Sparkly Brush gebruikt de herinneringen van je telefoon niet.",
+    "NSRemindersFullAccessUsageDescription": "Sparkly Brush gebruikt de herinneringen van je telefoon niet."
   },
   "android": {
     "app_name": "Sparkly Brush",

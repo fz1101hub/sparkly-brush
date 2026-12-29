@@ -25,7 +25,7 @@ test.describe("manico e area genitori", () => {
 
   test("il PIN dei genitori sostituisce la moltiplicazione e si recupera se dimenticato", async ({ page }) => {
     await completeFirstRun(page);
-    await page.goto("/settings");
+    await page.goto("/settings?group=app");
     await page.getByTestId("parent-pin-input").fill("2468");
     await page.getByTestId("parent-pin-repeat").fill("2469");
     await page.getByTestId("parent-pin-save").click();
@@ -69,7 +69,7 @@ test.describe("manico e area genitori", () => {
     await page.getByTestId("profile-create").click();
     await page.getByTestId("starter-spriggo").click();
     await page.getByTestId("starter-confirm").click();
-    await page.goto("/settings");
+    await page.goto("/settings?group=brushing");
     await page.getByTestId("age-group-3to6").click();
     await expect(page.getByTestId("age-group-3to6")).toHaveAttribute("aria-checked", "true");
 

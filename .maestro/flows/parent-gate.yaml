@@ -32,6 +32,8 @@ tags:
     id: tab-family
 - tapOn:
     id: family-nav-settings
+- tapOn:
+    id: settings-group-app
 - scrollUntilVisible:
     element:
       id: parent-pin-input
@@ -67,5 +69,10 @@ tags:
 - inputText: "2468"
 - tapOn:
     id: parent-gate-confirm
-- assertVisible:
-    id: parent-lock-settings
+- tapOn:
+    id: settings-group-app
+- scrollUntilVisible:
+    element:
+      id: parent-lock-settings
+    direction: DOWN
+    timeout: 15000

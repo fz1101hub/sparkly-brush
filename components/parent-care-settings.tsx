@@ -1,8 +1,14 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
+import { TextInput } from "@/components/app-text-input";
+import { DateField, TimeField } from "@/components/date-time-field";
 import { DesignText as Text } from "@/components/design-text";
+import { NextCheckup } from "@/components/next-checkup";
+import { UsefulNumbers } from "@/components/useful-numbers";
 import { ChoiceChips, VillageButton } from "@/components/village-ui";
+import { VisitCalendar } from "@/components/visit-calendar";
 import { useExtras } from "@/contexts/extras-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useAsyncAction } from "@/hooks/use-async-action";
@@ -10,22 +16,16 @@ import { useColors } from "@/hooks/use-colors";
 import { useCurrentDayTimestamp } from "@/hooks/use-current-day";
 import { localDateKey } from "@/lib/day-progress";
 import { DENTIST_NOTICE_DAYS, type DentistNoticeDays } from "@/lib/dental-care";
+import { openQuestions } from "@/lib/dental-notes";
 import { MAX_NOTE_LENGTH } from "@/lib/extras";
 import { requestNotifications } from "@/lib/reminder-platform";
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-/** A real calendar day, written as YYYY-MM-DD. */
-function isCalendarDay(value: string): boolean {
-  if (!DAY.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-}
+/** Where the clock opens for a visit after school. */
+const USUAL_TIME = "16:30";
 
 /**
- * Family area: the next dentist visit with its reminder (voce 32) and the note shown in the
- * babysitter guide (voce 34). Both belong to the active child and are in the backup.
+ * Family area: the next dentist visit with its reminder (voce 32) and the one after it, the useful
+ * numbers and the note shown in the babysitter guide (voce 34). All belong to the active child and are in the backup.
  */
 export function ParentCareSettings() {
   // The form starts from the saved values: it waits for them.
@@ -35,35 +35,32 @@ export function ParentCareSettings() {
 function ParentCareForm() {
   const runAction = useAsyncAction();
   const colors = useColors();
+  const router = useRouter();
   const { t } = useI18n();
   const { extras, apply, ready } = useExtras();
   const [day, setDay] = useState(extras.dentistVisit?.day ?? "");
+  const [time, setTime] = useState(extras.dentistVisit?.time ?? "");
   const [notice, setNotice] = useState<DentistNoticeDays>(extras.dentistVisit?.noticeDays ?? 3);
   const [note, setNote] = useState(extras.babysitterNote);
+  const waiting = openQuestions(extras.dentistQuestions).length;
   const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const today = useCurrentDayTimestamp();
-  // A date the check accepts, whenever it is read.
-  const example = localDateKey(today + 30 * 86_400_000);
+  const today = localDateKey(useCurrentDayTimestamp());
   const input = [styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.background }];
 
+  // The calendar takes the saved visit: not one that is over, nor one the parent is changing.
+  const planned = extras.dentistVisit;
+  const inCalendar = planned !== null && planned.day >= today && planned.day === day && (planned.time ?? "") === time;
+
   const saveVisit = () => {
-    const clean = day.trim();
-    if (!isCalendarDay(clean) || clean < localDateKey(today)) {
-      setError(t("dentist.invalid", { example }));
-      setMessage(null);
-      return;
-    }
-    setError(null);
     // The reminder lifecycle schedules the notification from the saved visit.
-    runAction(apply((previous) => ({ ...previous, dentistVisit: { day: clean, noticeDays: notice } })).then(async () => {
+    runAction(apply((previous) => ({ ...previous, dentistVisit: { day, noticeDays: notice, ...(time ? { time } : {}) } })).then(async () => {
       const allowed = await requestNotifications(t("reminders.channel.normal"));
       setMessage(allowed ? t("dentist.saved") : `${t("dentist.saved")} ${t("reminderSettings.permissionOff")}`);
     }));
   };
   const clearVisit = () => {
     setDay("");
-    setError(null);
+    setTime("");
     runAction(apply((previous) => ({ ...previous, dentistVisit: null })).then(() => setMessage(null)));
   };
 
@@ -72,18 +69,25 @@ function ParentCareForm() {
       <View testID="dentist-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("dentist.title")}</Text>
         <Text style={[styles.text, { color: colors.muted }]}>{t("dentist.text")}</Text>
-        <Text style={[styles.label, { color: colors.foreground }]}>{t("dentist.dateLabel", { example })}</Text>
-        <TextInput
-          testID="dentist-date"
-          accessibilityLabel={t("dentist.dateLabel", { example })}
-          value={day}
-          onChangeText={setDay}
-          placeholder={example}
-          placeholderTextColor={colors.muted}
-          maxLength={10}
-          keyboardType="numbers-and-punctuation"
-          style={input}
+        <NextCheckup
+          onDay={(proposed) => {
+            setDay(proposed);
+            setTime("");
+            setMessage(null);
+          }}
         />
+        <Text style={[styles.label, { color: colors.foreground }]}>{t("dentist.dateLabel")}</Text>
+        <DateField testID="dentist-date" label={t("dentist.dateLabel")} value={day} min={today} onChange={setDay} />
+        {time ? (
+          <View style={styles.row}>
+            <TimeField testID="dentist-time" label={t("dentist.timeLabel")} value={time} onChange={setTime} />
+            <View style={styles.action}>
+              <VillageButton testID="dentist-time-remove" secondary label={t("dentist.timeRemove")} onPress={() => setTime("")} />
+            </View>
+          </View>
+        ) : (
+          <VillageButton testID="dentist-time-add" secondary icon="schedule" label={t("dentist.timeAdd")} onPress={() => setTime(USUAL_TIME)} />
+        )}
         <Text style={[styles.label, { color: colors.foreground }]}>{t("dentist.noticeLabel")}</Text>
         <ChoiceChips<DentistNoticeDays>
           label={t("dentist.noticeLabel")}
@@ -94,7 +98,7 @@ function ParentCareForm() {
         />
         <View style={styles.row}>
           <View style={styles.action}>
-            <VillageButton testID="dentist-save" icon="event-available" label={t("dentist.save")} disabled={!ready} onPress={saveVisit} />
+            <VillageButton testID="dentist-save" icon="event-available" label={t("dentist.save")} disabled={!ready || day < today} onPress={saveVisit} />
           </View>
           {extras.dentistVisit ? (
             <View style={styles.action}>
@@ -102,16 +106,22 @@ function ParentCareForm() {
             </View>
           ) : null}
         </View>
-        {error ? (
-          <Text accessibilityRole="alert" style={[styles.text, { color: colors.error }]}>
-            {error}
-          </Text>
-        ) : message ? (
+        {message ? (
           <Text testID="dentist-saved" accessibilityLiveRegion="polite" style={[styles.text, { color: colors.success }]}>
             {message}
           </Text>
         ) : null}
+        {inCalendar ? <VisitCalendar /> : null}
+        <VillageButton
+          testID="dentist-questions-open"
+          secondary
+          icon="help-outline"
+          label={waiting ? t("questions.toAsk", { count: waiting }) : t("questions.write")}
+          onPress={() => router.push("/(tabs)/dental-booklet")}
+        />
       </View>
+
+      <UsefulNumbers />
 
       <View testID="babysitter-settings" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("babysitter.screenTitle")}</Text>

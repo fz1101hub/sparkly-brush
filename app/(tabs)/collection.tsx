@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialIcons from "@/components/app-icon";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { DesignText as Text } from "@/components/design-text";
@@ -65,7 +65,7 @@ export default function CollectionScreen() {
             { title: t("world.exploreLink"), route: "/(tabs)/explore", testID: "world-explore" },
             { title: t("world.missionsLink"), route: "/(tabs)/missions", testID: "world-missions" },
             { title: t("album.link"), route: "/(tabs)/album", testID: "world-album" },
-          ] as const).map((item) => (
+          ] as const).filter((item) => item.testID !== "world-album" || !extras.hiddenFeatures.includes("album")).map((item) => (
             <Pressable
               key={item.route}
               testID={item.testID}
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   avatarWrap: { position: "relative" },
   lockBadge: {
     position: "absolute",
-    right: -3,
+    end: -3,
     bottom: 2,
     width: 34,
     height: 34,

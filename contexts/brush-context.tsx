@@ -37,6 +37,7 @@ import {
   type TranslationParams,
 } from "@/lib/i18n";
 import { DEFAULT_LOCALE } from "@/lib/locale-types";
+import { SavedBrushings } from "@/lib/session-merge";
 import { createSonicareClient } from "@/lib/sonicare-client";
 import { isKnownSonicareMessage, localizeSonicareMessage } from "@/lib/sonicare-message-i18n";
 import {
@@ -118,6 +119,8 @@ type BrushContextValue = {
   connect: (options?: ConnectOptions) => Promise<void>;
   /** While the siblings' shared timer runs: no second timer and no change of child. Returns the release. */
   holdForSharedTimer: () => () => void;
+  /** Adds the brushings of the other parent's phone that are not here yet; says how many. */
+  addFromOtherPhone: (sessions: readonly BrushSession[]) => Promise<number>;
   disconnect: () => Promise<void>;
   forgetToothbrush: () => Promise<void>;
   /**
@@ -942,6 +945,23 @@ export function BrushProvider({
     };
   }, []);
 
+  const addFromOtherPhone = useCallback(async (sessions: readonly BrushSession[]) => {
+    if (!sessions.length) return 0;
+    const from = Math.min(...sessions.map((session) => session.startedAt)) - 86_400_000;
+    let added = 0;
+    for (const session of sessions) {
+      // Asked again for each one: the message may hold the same brushing twice, timed and recorded.
+      const saved = new SavedBrushings(await storage.current.loadSessionsSince(from));
+      if (saved.has(session)) continue;
+      const next = await storage.current.saveSessionWithLifetime(session);
+      setRealHistory(next.recentHistory);
+      setLifetimeProgress(next.lifetimeProgress);
+      // No reward window: the child already had it on the other phone.
+      if (next.event) added += 1;
+    }
+    return added;
+  }, []);
+
   const dismissSiblingHandle = useCallback(() => setSiblingHandle(null), []);
 
   const connect = useCallback(async (options?: ConnectOptions) => {
@@ -1320,6 +1340,7 @@ export function BrushProvider({
       siblingHandle,
       dismissSiblingHandle,
       holdForSharedTimer,
+      addFromOtherPhone,
       syncLatest,
       resyncSkippingGap,
       startManual,
@@ -1356,6 +1377,7 @@ export function BrushProvider({
       siblingHandle,
       dismissSiblingHandle,
       holdForSharedTimer,
+      addFromOtherPhone,
       history,
       historyReady,
       isSavingManualSession,

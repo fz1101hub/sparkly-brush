@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { DesignText as Text } from "@/components/design-text";
@@ -8,6 +8,7 @@ import { useFamily } from "@/contexts/family-context";
 import { useI18n } from "@/contexts/locale-context";
 import { useParentGate } from "@/contexts/parent-gate-context";
 import { useColors } from "@/hooks/use-colors";
+import { loadBackupLock } from "@/lib/backup-lock";
 import { confirmDestructive } from "@/lib/dialogs";
 import { wipeFamilyData } from "@/lib/family-wipe";
 
@@ -20,12 +21,18 @@ export function FamilyWipe() {
   const restart = useAppRestart();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [locked, setLocked] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void loadBackupLock().then((record) => { if (active) setLocked(record.known.length > 0); }, () => undefined);
+    return () => { active = false; };
+  }, []);
 
   const wipe = () =>
     requireParent(() =>
       confirmDestructive({
         title: t("wipe.confirmTitle"),
-        message: t("wipe.confirmMessage"),
+        message: locked ? `${t("wipe.confirmMessage")} ${t("wipe.locked")}` : t("wipe.confirmMessage"),
         cancelLabel: t("common.cancel"),
         confirmLabel: t("wipe.button"),
         onConfirm: () => {
@@ -43,6 +50,7 @@ export function FamilyWipe() {
     <View testID="family-wipe" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.error }]}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>{t("wipe.title")}</Text>
       <Text style={[styles.text, { color: colors.muted }]}>{t("wipe.text")}</Text>
+      {locked ? <Text testID="family-wipe-locked" style={[styles.text, { color: colors.foreground }]}>{t("wipe.locked")}</Text> : null}
       <VillageButton testID="family-wipe-button" icon="delete-forever" label={t("wipe.button")} disabled={busy} onPress={wipe} />
       {failed ? (
         <Text accessibilityRole="alert" style={[styles.text, { color: colors.error }]}>

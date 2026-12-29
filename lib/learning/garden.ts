@@ -1,5 +1,6 @@
+import { contentText } from "@/lib/learning/content";
 import { shuffle } from "@/lib/learning/shuffle";
-import type { ContentLocale } from "@/lib/locale-types";
+import type { SupportedLocale } from "@/lib/locale-types";
 
 /**
  * «Orto dei cibi»: sort foods into «amici dei denti» and «ogni tanto». The two groups follow the
@@ -13,27 +14,30 @@ export type Food = {
   id: string;
   group: FoodGroup;
   picture: string;
-  name: Record<ContentLocale, string>;
+  name: Record<SupportedLocale, string>;
 };
 
-export const FOODS: readonly Food[] = [
-  { id: "cheese", group: "friend", picture: "🧀", name: { it: "Formaggio", en: "Cheese", de: "Käse", fr: "Fromage", es: "Queso" } },
-  { id: "carrot", group: "friend", picture: "🥕", name: { it: "Carota", en: "Carrot", de: "Karotte", fr: "Carotte", es: "Zanahoria" } },
-  { id: "apple", group: "friend", picture: "🍎", name: { it: "Mela", en: "Apple", de: "Apfel", fr: "Pomme", es: "Manzana" } },
-  { id: "water", group: "friend", picture: "💧", name: { it: "Acqua", en: "Water", de: "Wasser", fr: "Eau", es: "Agua" } },
-  { id: "milk", group: "friend", picture: "🥛", name: { it: "Latte", en: "Milk", de: "Milch", fr: "Lait", es: "Leche" } },
-  { id: "broccoli", group: "friend", picture: "🥦", name: { it: "Broccoli", en: "Broccoli", de: "Brokkoli", fr: "Brocoli", es: "Brócoli" } },
-  { id: "egg", group: "friend", picture: "🥚", name: { it: "Uovo", en: "Egg", de: "Ei", fr: "Œuf", es: "Huevo" } },
-  { id: "cucumber", group: "friend", picture: "🥒", name: { it: "Cetriolo", en: "Cucumber", de: "Gurke", fr: "Concombre", es: "Pepino" } },
-  { id: "candy", group: "sometimes", picture: "🍬", name: { it: "Caramelle", en: "Sweets", de: "Bonbons", fr: "Bonbons", es: "Caramelos" } },
-  { id: "lollipop", group: "sometimes", picture: "🍭", name: { it: "Lecca-lecca", en: "Lollipop", de: "Lutscher", fr: "Sucette", es: "Piruleta" } },
-  { id: "fizzy", group: "sometimes", picture: "🥤", name: { it: "Bibita gassata", en: "Fizzy drink", de: "Limonade", fr: "Soda", es: "Refresco" } },
-  { id: "chocolate", group: "sometimes", picture: "🍫", name: { it: "Cioccolato", en: "Chocolate", de: "Schokolade", fr: "Chocolat", es: "Chocolate" } },
-  { id: "cookies", group: "sometimes", picture: "🍪", name: { it: "Biscotti", en: "Biscuits", de: "Kekse", fr: "Biscuits", es: "Galletas" } },
-  { id: "donut", group: "sometimes", picture: "🍩", name: { it: "Ciambella", en: "Doughnut", de: "Donut", fr: "Beignet", es: "Dónut" } },
-  { id: "cake", group: "sometimes", picture: "🍰", name: { it: "Torta", en: "Cake", de: "Kuchen", fr: "Gâteau", es: "Pastel" } },
-  { id: "honey", group: "sometimes", picture: "🍯", name: { it: "Miele", en: "Honey", de: "Honig", fr: "Miel", es: "Miel" } },
-];
+const PLANTS = [
+  { id: "cheese", group: "friend", picture: "🧀" },
+  { id: "carrot", group: "friend", picture: "🥕" },
+  { id: "apple", group: "friend", picture: "🍎" },
+  { id: "water", group: "friend", picture: "💧" },
+  { id: "milk", group: "friend", picture: "🥛" },
+  { id: "broccoli", group: "friend", picture: "🥦" },
+  { id: "egg", group: "friend", picture: "🥚" },
+  { id: "cucumber", group: "friend", picture: "🥒" },
+  { id: "candy", group: "sometimes", picture: "🍬" },
+  { id: "lollipop", group: "sometimes", picture: "🍭" },
+  { id: "fizzy", group: "sometimes", picture: "🥤" },
+  { id: "chocolate", group: "sometimes", picture: "🍫" },
+  { id: "cookies", group: "sometimes", picture: "🍪" },
+  { id: "donut", group: "sometimes", picture: "🍩" },
+  { id: "cake", group: "sometimes", picture: "🍰" },
+  { id: "honey", group: "sometimes", picture: "🍯" },
+] as const satisfies readonly Omit<Food, "name">[];
+export type FoodId = (typeof PLANTS)[number]["id"];
+
+export const FOODS: readonly Food[] = PLANTS.map((food) => ({ ...food, name: contentText((pack) => pack.foods[food.id]) }));
 
 export const GARDEN_ROUND_SIZE = 6;
 

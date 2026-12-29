@@ -4,6 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import config from "../app.config";
 import nativeEnglish from "../locales/native/en.json";
+import { withSize } from "../plugins/with-storage-size";
+import { addBackupRules, EXTRACTION_XML, FULL_BACKUP_XML, LEFT_OUT } from "../plugins/with-android-backup-rules";
+
+import { SUPPORTED_LOCALES } from "@/lib/locale-types";
 
 function pluginOptions(name: string): Record<string, unknown> {
   const plugin = config.plugins?.find(
@@ -55,6 +59,25 @@ describe("native permission configuration", () => {
     expect(pluginOptions("expo-router")).toMatchObject({ sitemap: false });
   });
 
+  it("keeps songs and weekly files out of Google's backup, which over 25 MB saves nothing", () => {
+    expect(config.plugins).toContain("./plugins/with-android-backup-rules");
+    const manifest = { manifest: { application: [{ $: { "android:name": ".MainApplication", "android:allowBackup": "true" } }] } } as unknown as Parameters<typeof addBackupRules>[0];
+    expect((addBackupRules(manifest) as unknown as { manifest: { application: { $: Record<string, string> }[] } }).manifest.application[0].$).toEqual({
+      "android:name": ".MainApplication",
+      "android:allowBackup": "true",
+      "android:fullBackupContent": "@xml/backup_rules",
+      "android:dataExtractionRules": "@xml/data_extraction_rules",
+    });
+    // The folders are the ones the app writes in; from phone to phone everything still goes.
+    const folders = [
+      /const FOLDER = "(\w+)"/.exec(readFileSync("lib/own-song-files.native.ts", "utf8"))![1],
+      /new Directory\(Paths\.document, "(\w+)"\)/.exec(readFileSync("lib/family-backup.native.ts", "utf8"))![1],
+    ];
+    expect(LEFT_OUT).toEqual(folders);
+    for (const folder of folders) for (const xml of [FULL_BACKUP_XML, EXTRACTION_XML]) expect(xml).toContain(`<exclude domain="file" path="${folder}" />`);
+    expect(EXTRACTION_XML).not.toContain("device-transfer");
+  });
+
   it("lets the backup picker reach iCloud Drive and ships EAS profiles with remote build numbers", async () => {
     expect(config.ios?.usesIcloudStorage).toBe(true);
     expect(pluginOptions("expo-document-picker")).toMatchObject({ iCloudContainerEnvironment: "Production" });
@@ -81,7 +104,21 @@ describe("native permission configuration", () => {
     });
   });
 
-  it("uses the camera only as a mirror: no barcode scanner, no microphone of its own", () => {
+  it("reads the accelerometer without asking for anything: no step counter on either phone", () => {
+    expect(pluginOptions("expo-sensors")).toEqual({ motionPermission: false });
+    expect(config.android?.blockedPermissions).toContain("android.permission.ACTIVITY_RECOGNITION");
+    expect(config.ios?.infoPlist).not.toHaveProperty("NSMotionUsageDescription");
+  });
+
+  it("gives the family's voices and drawings room on Android, once", () => {
+    expect(config.plugins).toContain("./plugins/with-storage-size");
+    const other = { type: "property", key: "org.gradle.jvmargs", value: "-Xmx2048m" };
+    const size = { type: "property", key: "AsyncStorage_db_size_in_MB", value: "20" };
+    expect(withSize([other, { ...size, value: "6" }])).toEqual([other, size]);
+    expect(withSize(withSize([other]))).toEqual([other, size]);
+  });
+
+  it("uses the camera as a mirror and for a drawing: no barcode scanner, no microphone of its own", () => {
     const camera = pluginOptions("expo-camera");
     expect(camera).toMatchObject({
       cameraPermission: nativeEnglish.ios.NSCameraUsageDescription,
@@ -90,10 +127,24 @@ describe("native permission configuration", () => {
     });
     // Both plugins write NSMicrophoneUsageDescription: the same text, so the order does not matter.
     expect(camera.microphonePermission).toBe(pluginOptions("expo-audio").microphonePermission);
-    for (const locale of ["it", "en", "de", "fr", "es", "pt", "nl", "pl"]) {
+    for (const locale of SUPPORTED_LOCALES) {
       const strings = JSON.parse(readFileSync(`locales/native/${locale}.json`, "utf8")) as { ios: Record<string, string> };
       expect(strings.ios.NSMicrophoneUsageDescription, locale).toBeTruthy();
       expect(strings.ios.NSCameraUsageDescription, locale).toBeTruthy();
+      // The picture of the drawing is said too, not only the mirror.
+      expect(strings.ios.NSCameraUsageDescription.length, locale).toBeGreaterThan(90);
+    }
+  });
+
+  it("opens the calendar form without any calendar permission, and tells Apple why it links it", () => {
+    expect(config.android?.blockedPermissions).toEqual(expect.arrayContaining(["android.permission.READ_CALENDAR", "android.permission.WRITE_CALENDAR"]));
+    expect(config.plugins?.flat()).not.toContain("expo-calendar");
+    for (const key of ["NSCalendarsUsageDescription", "NSCalendarsFullAccessUsageDescription", "NSRemindersUsageDescription", "NSRemindersFullAccessUsageDescription"] as const) {
+      expect(config.ios?.infoPlist).toHaveProperty(key, nativeEnglish.ios[key]);
+      for (const locale of SUPPORTED_LOCALES) {
+        const strings = JSON.parse(readFileSync(`locales/native/${locale}.json`, "utf8")) as { ios: Record<string, string> };
+        expect(strings.ios[key], `${locale} ${key}`).toBeTruthy();
+      }
     }
   });
 });

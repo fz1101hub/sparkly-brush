@@ -72,11 +72,11 @@ test.describe("motivazione nel tempo", () => {
     await completeFirstRun(page);
     await page.goto("/missions");
     await expect(page.getByTestId("my-stats")).toHaveCount(0);
-    await page.goto("/settings");
+    await page.goto("/settings?group=brushing");
     await page.getByTestId("age-group-over6").click();
     await page.goto("/missions");
     await expect(page.getByTestId("my-stats")).toBeVisible();
-    await page.goto("/settings");
+    await page.goto("/settings?group=brushing");
     await page.getByTestId("age-group-3to6").click();
     await page.goto("/missions");
     await expect(page.getByTestId("my-stats")).toHaveCount(0);
