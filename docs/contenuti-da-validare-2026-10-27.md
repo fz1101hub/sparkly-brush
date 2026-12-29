@@ -1550,7 +1550,7 @@ ci sono forno, lavatrice, finestre né mensole.
 - ☐ `riddle.yesterday`: La domanda di ieri
 - ☐ `riddle.waits`: La risposta si apre dopo la spazzolata della sera.
 - ☐ `riddle.waitsYesterday`: La risposta si apre con la prima spazzolata di oggi.
-- ☐ `riddle.send`: Manda la domanda ai nonni
+- ☐ `riddle.send`: Manda la domanda a chi vuoi bene
 - ☐ `riddle.message`: L’indovinello di oggi: {question} La risposta si apre stasera, dopo i denti!
 - ☐ `riddle.wins`: Indovinelli risolti: {total}
 - ☐ `riddle.won`: L’avevi indovinato!
@@ -1943,3 +1943,13 @@ Domande per chi rilegge: titolo e testi devono andare bene anche a chi non ha cu
 compagni di classe» suona naturale e comprende tutti in ogni lingua? In tedesco, olandese, polacco e ucraino ci sono forme
 maschili e femminili: quelle scelte escludono qualcuno? In arabo si dice «أقارب» (parenti), perché «cugini» cambia parola secondo il
 lato della famiglia.
+
+### Pulsanti per mandare qualcosa (29 dicembre)
+
+Dicevano «ai nonni»: ora vanno bene anche a chi non li ha.
+
+- ☐ `paper.share` e `year.share`: Manda a chi vuoi bene
+- ☐ `riddle.send`: Manda la domanda a chi vuoi bene
+- ☐ `postcard.title`: Cartolina per una persona cara
+
+Domanda per chi rilegge: la frase suona affettuosa e adatta a un bambino, senza far pensare a un fidanzato o a un lutto?
