@@ -97,11 +97,16 @@ describe("backup di famiglia su SQLite reale", () => {
     const { getExtrasStorage, DEFAULT_EXTRAS } = await import("@/lib/extras");
     const { newHabit, markHabitDay } = await import("@/lib/habit");
     const { familyStoriesRecord } = await import("@/lib/family-stories");
+    const { comicFromIdea } = await import("@/lib/comics");
+    const { boardTrip, moonTripRecord, NO_MOON_TRIPS, withFamilySeconds } = await import("@/lib/moon-trip");
     const mine = {
       ...DEFAULT_EXTRAS, checkupMonths: 6 as const, doctorPhone: "116117", birthday: "12-27",
       dentalExpenses: [{ id: "e1", day: "2026-05-01", cents: 4550, currency: "EUR", note: "visita" }],
       habit: markHabitDay(newHabit("pacifier", "sleep", "2026-12-01"), "2026-12-02", true),
+      comics: [comicFromIdea("hiccup", { hero: { who: "bloopi", stage: 1 }, collector: "mouse" }, "c1", "2026-12-28")],
     };
+    const trip = withFamilySeconds(boardTrip(NO_MOON_TRIPS, { name: "I cugini", creature: "bloopi", stage: 1 }, { goal: 120, id: "t1" }, "crew", "2026-12-28"), "t1", 600, "2026-12-28");
+    await moonTripRecord.change(() => trip);
     await getExtrasStorage("primary").save(mine);
     await familyStoriesRecord.change((current) => ({ ...current, stories: [{ id: "s1", title: "Il drago", hero: "bloopi", locale: "it", pages: ["C’era una volta."] }] }));
     const { parseFamilyBackup } = await import("@/lib/family-backup-format");
@@ -111,9 +116,11 @@ describe("backup di famiglia su SQLite reale", () => {
     const family = await import("@/lib/family-backup.native");
     const stories = (await import("@/lib/family-stories")).familyStoriesRecord;
     const extras = await import("@/lib/extras");
+    const moon = (await import("@/lib/moon-trip")).moonTripRecord;
     // «Prova un file»: read and counted, and this phone stays empty.
     expect(await family.checkFamilyBackup(parseFamilyBackup(text))).toEqual({ children: 1, sessions: 1 });
     expect((await stories.load()).stories).toEqual([]);
+    expect((await moon.load()).trip).toBeNull();
     expect((await extras.getExtrasStorage("primary").load()).dentalExpenses).toEqual([]);
     await phone.storage.getBrushStorage("primary").initializeHistoryStorage();
     expect((await phone.storage.getBrushStorage("primary").loadHistoryBundle()).lifetimeProgress.completedSessions).toBe(0);
@@ -122,6 +129,8 @@ describe("backup di famiglia su SQLite reale", () => {
 
     await family.restoreFamilyBackup(parseFamilyBackup(text), "Emma");
     const back = await extras.getExtrasStorage("primary").load();
+    expect(back.comics).toEqual(mine.comics);
+    expect(await moon.load()).toEqual(trip);
     expect(back).toMatchObject({ checkupMonths: 6, doctorPhone: "116117", birthday: "12-27", dentalExpenses: mine.dentalExpenses, habit: mine.habit });
     expect((await stories.load()).stories.map((story) => story.title)).toEqual(["Il drago"]);
     await family.mergeFamilyBackup(parseFamilyBackup(text), { primary: { kind: "merge", into: "primary" } }, "Emma");

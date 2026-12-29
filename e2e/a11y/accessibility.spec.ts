@@ -70,6 +70,8 @@ const ADDITIONAL_ROUTES = [
   { name: "skip-diary", path: "/skip-diary", title: "Stasera no" },
   { name: "world-tour", path: "/world-tour", title: "Il giro del mondo in 80 spazzolate" },
   { name: "village-paper", path: "/village-paper", title: "Il giornale del villaggio" },
+  { name: "moon-trip", path: "/moon-trip", title: "Fino alla Luna insieme" },
+  { name: "comics", path: "/comics", title: "Il fumetto della creatura" },
 ] as const;
 
 async function scan(page: Page, testInfo: TestInfo, name: string) {
@@ -253,6 +255,21 @@ test.describe("WCAG automatic audit", () => {
     await page.getByTestId("tooth-memory-start").click();
     await page.getByTestId("memory-card-0").click();
     await scan(page, testInfo, "tooth-names-memory");
+
+    await page.goto("/comics");
+    await page.getByTestId("comic-idea-king").click();
+    await page.getByTestId("comic-tool-right").click();
+    await expect(page.getByTestId("comic-right-face-sad")).toBeVisible();
+    await scan(page, testInfo, "comic-draw");
+    await page.getByTestId("comic-mode-read").click();
+    await expect(page.getByTestId("comic-panel-4")).toBeVisible();
+    await scan(page, testInfo, "comic-read");
+
+    await page.goto("/moon-trip");
+    await page.getByTestId("moon-name").fill("Noi");
+    await page.getByTestId("moon-start").click();
+    await expect(page.getByTestId("moon-crew")).toBeVisible();
+    await scan(page, testInfo, "moon-flight");
 
     await page.goto("/braces");
     await page.getByTestId("braces-enable").click();

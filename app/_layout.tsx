@@ -32,6 +32,7 @@ import { AccessibilityModes } from "@/components/accessibility-modes";
 import { AutoBackupRunner } from "@/components/auto-backup-runner";
 import { WidgetSync } from "@/components/widget-sync";
 import { AutoConnect, ZoneTracker } from "@/components/handle-experiments";
+import { MoonTracker } from "@/components/moon-tracker";
 import { MotivationTracker } from "@/components/motivation-tracker";
 import { SessionNarrator } from "@/components/session-companion";
 import { GrownUpCompanion } from "@/components/grown-up-companion";
@@ -148,6 +149,7 @@ function ProfileLayout() {
                     <OnboardingOverlay />
                     <ReminderLifecycle />
                     <MotivationTracker />
+                    <MoonTracker />
                     <SessionNarrator />
                     <GrownUpCompanion />
                     <AutoBackupRunner />

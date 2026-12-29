@@ -4,6 +4,8 @@ import type { SeasonTexts } from "@/lib/learning/serial-story";
 import type { StoryId, StoryText } from "@/lib/learning/stories";
 import type { ToothType } from "@/lib/learning/tooth-names";
 import type { CommentaryLines, CommentatorId } from "@/lib/brush-modes";
+import type { ComicIdea, ComicIdeaText } from "@/lib/comics";
+import type { MoonStopId, MoonStopText } from "@/lib/moon-trip";
 import type { SceneId, SceneText } from "@/lib/puppet-theatre";
 import type { RiddleId, RiddleText } from "@/lib/riddles";
 import type { ExcuseId, TantrumLines } from "@/lib/tantrum";
@@ -35,4 +37,7 @@ export type ContentPack = {
   /** The invented corners of the village paper, one of each every week. */
   paperWeather: readonly string[];
   paperAds: readonly string[];
+  /** What there is between the Earth and the Moon, and the ready jokes of the comic. */
+  moon: Record<MoonStopId, MoonStopText>;
+  comics: Record<ComicIdea, ComicIdeaText>;
 };

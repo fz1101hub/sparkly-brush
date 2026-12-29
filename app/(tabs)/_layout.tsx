@@ -74,6 +74,8 @@ export default function TabLayout() {
       <Tabs.Screen name="skip-diary" options={{ href: null }} />
       <Tabs.Screen name="world-tour" options={{ href: null }} />
       <Tabs.Screen name="village-paper" options={{ href: null }} />
+      <Tabs.Screen name="moon-trip" options={{ href: null }} />
+      <Tabs.Screen name="comics" options={{ href: null }} />
     </Tabs>
   );
 }

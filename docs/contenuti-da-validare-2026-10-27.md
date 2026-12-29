@@ -1797,3 +1797,149 @@ delle lingue vengono dai dati Unicode (CLDR) e non sono scritti a mano (`lib/wor
 - ☐ Scambio due bolle piccole con una grande. Trattare con delicatezza.
 - ☐ Smarrito sbadiglio in biblioteca: chi lo vede stia attento, è contagioso.
 - ☐ La lumaca avvisa che la posta di ieri arriva domani.
+
+## 18. Nona serie di funzioni (28 dicembre 2026)
+
+Nessun testo nuovo di salute, tranne una frase: alla tappa della stazione spaziale si ricorda che il **nostro** dentifricio
+si sputa. ☐ Da confermare con il dentista insieme al resto.
+
+### Curiosità sullo spazio
+
+Le pagine di GPS.gov, ESA ed EASA non si aprono in automatico: i numeri sono stati confermati dai risultati di ricerca, non
+rileggendo la pagina intera.
+
+| Km dalla Terra | Titolo | Testo | Da dove viene |
+|---:|---|---|---|
+| 0 | ☐ Si parte! | Tre, due, uno… via! Ogni spazzolata spinge il razzo un po’ più su. | — |
+| 100 | ☐ Comincia lo spazio | Quassù il cielo è nero anche quando c’è il Sole. | [EASA](https://www.easa.europa.eu/en/faq/142994): la linea di Kármán, 100 km, è una convenzione |
+| 400 | ☐ La stazione spaziale | Qui vivono gli astronauti. Anche loro si lavano i denti, ma senza lavandino: quasi tutti usano un dentifricio speciale che si può inghiottire. Il nostro, invece, si sputa! | [Agenzia spaziale canadese](https://www.asc-csa.gc.ca/eng/astronauts/living-hygiene.asp) e [Sky at Night](https://skyatnightmagazine.com/space-missions/how-astronauts-shower-wash-keep-clean-in-space) per il dentifricio; la quota (circa 400 km) viene da una fonte secondaria |
+| 20.200 | ☐ I satelliti delle strade | Sono loro a dire alle auto e ai telefoni dove si trovano. | [GPS.gov](https://www.gps.gov/node/198) |
+| 35.786 | ☐ Il satellite che sta fermo | Gira di pari passo con la Terra: visto da casa, sembra sempre nello stesso punto del cielo. | [ESA](https://www.esa.int/Our_Activities/Launchers/Types_of_orbits) |
+| 100.000 | ☐ Una Terra piccola così | Da qui la Terra sembra grande come un’arancia tenuta a braccio teso. | calcolo nostro: un’arancia di 8 cm a 65 cm dagli occhi |
+| 192.200 | ☐ Metà strada! | Tanta strada avete fatto, tanta ne resta. Forza, la Luna si avvicina! | metà di 384.400 |
+| 300.000 | ☐ Un secondo di luce | La luce è velocissima: dalla Terra fin qui ci mette un secondo solo. | calcolo nostro: la luce fa 299.792 km al secondo |
+| 346.000 | ☐ La Luna vi chiama | Da qui in poi la Luna tira più della Terra: il razzo comincia a cadere verso di lei. | calcolo nostro: punto in cui le due attrazioni sono uguali |
+| 384.400 | ☐ Sulla Luna! | Nel 1969 i primi astronauti ad atterrare ci misero quattro giorni. Voi siete arrivati fin qui a colpi di spazzolino. | [Royal Museums Greenwich](https://www.rmg.co.uk/stories/space-astronomy/how-far-away-moon) per la distanza media; [NASA](https://www.nasa.gov/mission/apollo-11/) per Apollo 11: partenza il 16 luglio 1969, atterraggio il 20 |
+
+### Le sei storielle del fumetto
+
+Scritte da noi. Da far rileggere a chi parla la lingua: contano il ritmo e la battuta finale, non la traduzione alla lettera.
+
+- ☐ **Il razzo spazzolino**: «Pronti al decollo! Allacciate le cinture!» / «Da quassù le stelle sembrano tutti denti puliti.» / «Giù le mani! Questo biscotto l’ho visto prima io!» / «Missione compiuta: biscotto salvo e denti puliti.»
+- ☐ **Il biscotto scomparso**: «Qui c’era un biscotto. Adesso ci sono solo tre briciole.» / «Apri la bocca, per favore. È un’indagine.» / «Non l’ho mangiato! L’ho solo assaggiato fino alla fine.» / «Caso risolto. E adesso tutti a lavarsi i denti!»
+- ☐ **Il singhiozzo**: «Hic! Aiuto! Hic! Non riesco a smettere!» / «Trattieni il respiro e conta fino a dieci.» / «BUH!» / «È passato! Grazie! … Hic.»
+- ☐ **Il dente ballerino**: «Il mio dente balla. Secondo me ha sentito una canzone.» / «Ballò a colazione, ballò a merenda, ballò tutto il giorno.» / «Plop! È saltato giù dal palco!» / «Che ballerino! Stanotte lo porto in tournée.»
+- ☐ **Il re senza corona**: «Sono il re del castello, ma ho perso la corona!» / «Com’è fatta? È d’oro? Ha i diamanti?» / «È di cioccolato. Ed era buonissima.» / «Allora, maestà, adesso serve lo spazzolino reale.»
+- ☐ **La gita al mare**: «Ho preso tutto: secchiello, paletta e spazzolino.» / «Poi arrivò un’onda grande così.» / «Si è portata via lo spazzolino! Torna qui!» / «Niente paura: lo sta usando un pesce. Ha un sorriso splendido!»
+
+### Testi in italiano (le altre dieci lingue sono da far rileggere a chi le parla)
+
+- ☐ `moon.title`: Fino alla Luna insieme
+- ☐ `moon.short`: Fino alla Luna
+- ☐ `moon.text`: Cugini, amici, compagni di classe: tutti sullo stesso razzo. Ogni spazzolata è carburante e, quando i minuti di tutti insieme bastano, si atterra sulla Luna. Si può partire anche da soli.
+- ☐ `moon.crewName`: Come si chiama il vostro equipaggio?
+- ☐ `moon.crewExample`: Per esempio: I pirati felici
+- ☐ `moon.crewHint`: Lo vedono tutte le famiglie a bordo: meglio un nome di fantasia, senza cognome.
+- ☐ `moon.prepare`: Preparate un razzo
+- ☐ `moon.minutes`: {count} minuti
+- ☐ `moon.days`: Con {children} bambini che si lavano i denti mattina e sera ci vogliono circa {days} {days|giorno|giorni}; con {many}, circa {fewer} {fewer|giorno|giorni}.
+- ☐ `moon.start`: Si parte!
+- ☐ `moon.km`: {km} km su {total}
+- ☐ `moon.waiting`: Il razzo è sulla rampa: parte con la prossima spazzolata.
+- ☐ `moon.next`: Prossima tappa a {km} km dalla Terra.
+- ☐ `moon.landed`: Siamo sulla Luna!
+- ☐ `moon.landedText`: Ce l’avete fatta tutti insieme. Una pietra di Luna è vostra.
+- ☐ `moon.again`: Un altro viaggio
+- ☐ `moon.log`: Diario di bordo
+- ☐ `moon.at`: {km} km
+- ☐ `moon.crews`: Chi c’è a bordo
+- ☐ `moon.you`: Siete voi
+- ☐ `moon.latest`: Ultime notizie: {date}
+- ☐ `moon.alone`: Per ora ci siete solo voi, e il razzo vola lo stesso. Se volete compagnia, mandate il messaggio a cugini, amici o compagni di classe.
+- ☐ `moon.rename`: Cambia nome
+- ☐ `moon.together`: Qui non ci sono classifiche: si vede solo quanta strada avete fatto insieme.
+- ☐ `moon.send`: Il messaggio per gli altri
+- ☐ `moon.sendText`: La prima volta è un invito a salire. Poi mandatelo una volta alla settimana: porta agli altri i vostri minuti. A bordo c’è posto per {max} famiglie: ci sta anche una classe intera.
+- ☐ `moon.sendLanded`: Date la notizia: con questo messaggio il razzo atterra anche da loro.
+- ☐ `moon.sendButton`: Manda il messaggio
+- ☐ `moon.messageTitle`: 🚀 {name}: il nostro razzo è a {km} km dalla Terra. La Luna è a {total} km!
+- ☐ `moon.messageLanded`: 🌕 {name}: il nostro razzo è arrivato sulla Luna!
+- ☐ `moon.messageHow`: Per salire a bordo o caricare i nostri minuti: copiate tutto il messaggio e incollatelo in Sparkly Brush, nella parte Mondo, «Fino alla Luna insieme».
+- ☐ `moon.receive`: Avete ricevuto un messaggio?
+- ☐ `moon.joined`: Nuovi a bordo: {names}.
+- ☐ `moon.gain`: Il razzo sale di {km} km.
+- ☐ `moon.load`: Carica il carburante
+- ☐ `moon.loaded`: Fatto! È tutto nel razzo.
+- ☐ `moon.invite`: Vi aspettano a bordo: {names}.
+- ☐ `moon.nameFirst`: Prima scrivete qui sopra il nome del vostro equipaggio.
+- ☐ `moon.board`: Saliamo a bordo!
+- ☐ `moon.change`: Cambia razzo
+- ☐ `moon.changeText`: Lasciate il razzo di adesso e salite su quello del messaggio. Da oggi i vostri minuti vanno lì.
+- ☐ `moon.leave`: Scendi dal razzo
+- ☐ `moon.leaveText`: I minuti già dati restano agli altri. Per risalire basta un loro messaggio.
+- ☐ `moon.stones`: Pietre di Luna: {count}
+- ☐ `moon.reward`: Il razzo è a {km} km dalla Terra
+- ☐ `moon.note`: Nel messaggio ci sono i nomi degli equipaggi, le creature, i minuti e le date; i nomi dei bambini no. Non passa da un nostro server e non è cifrato: chi lo riceve può farlo vedere ad altri. Contano le spazzolate finite, fino a due minuti la mattina e due la sera per ogni bambino. Se in famiglia usate due telefoni, mandate i messaggi da uno solo.
+- ☐ `moon.problem.missing`: Qui manca il codice del razzo: copiate tutto il messaggio.
+- ☐ `moon.problem.over`: Questo viaggio è già arrivato sulla Luna.
+- ☐ `moon.problem.full`: A bordo non c’è più posto: ci sono già {max} famiglie.
+- ☐ `moon.problem.same`: Niente di nuovo: questi minuti sono già nel razzo.
+- ☐ `moon.inBackup`: Viaggi sulla Luna: {count}
+- ☐ `find.words.moon`: razzo, spazio, cugini, amici, compagni, classe, scuola, famiglie, messaggio, insieme, villaggio
+- ☐ `comic.title`: Il fumetto della creatura
+- ☐ `comic.text`: Quattro vignette da comporre: il posto, i personaggi con la faccia che fanno e le battute. Poi il fumetto si legge, si stampa o si manda.
+- ☐ `comic.new`: Un fumetto nuovo
+- ☐ `comic.newText`: Parti da una storiella già pronta e cambia quello che vuoi, oppure comincia da zero.
+- ☐ `comic.empty`: Comincia da zero
+- ☐ `comic.full`: Hai già {max} fumetti: per farne un altro, cancellane uno.
+- ☐ `comic.yours`: I tuoi fumetti
+- ☐ `comic.untitled`: Senza titolo
+- ☐ `comic.note`: I fumetti restano su questo telefono e nei tuoi backup.
+- ☐ `comic.all`: Tutti i fumetti
+- ☐ `comic.draw`: Componi
+- ☐ `comic.read`: Leggi
+- ☐ `comic.which`: Quale vignetta?
+- ☐ `comic.panel`: Vignetta {number}
+- ☐ `comic.words`: Le parole
+- ☐ `comic.who`: Chi parla?
+- ☐ `comic.story`: Chi racconta
+- ☐ `comic.write`: Scrivi una battuta
+- ☐ `comic.readyLines`: Oppure scegline una pronta:
+- ☐ `comic.where`: Dove siamo?
+- ☐ `comic.left`: A sinistra
+- ☐ `comic.right`: A destra
+- ☐ `comic.nobody`: Nessuno
+- ☐ `comic.faceOf`: La faccia di {name}
+- ☐ `comic.prop`: Un oggetto
+- ☐ `comic.nothing`: Niente
+- ☐ `comic.name`: Il titolo
+- ☐ `comic.mouse`: Topolino
+- ☐ `comic.fairy`: Fatina
+- ☐ `comic.by`: di {name}
+- ☐ `comic.print`: Stampa il fumetto
+- ☐ `comic.fileName`: fumetto
+- ☐ `comic.removeTitle`: Cancellare il fumetto?
+- ☐ `comic.removeText`: «{title}» si cancella per sempre.
+- ☐ `comic.place.bathroom`: Bagno
+- ☐ `comic.place.bedroom`: Cameretta
+- ☐ `comic.place.kitchen`: Cucina
+- ☐ `comic.place.park`: Parco
+- ☐ `comic.place.beach`: Spiaggia
+- ☐ `comic.place.forest`: Bosco
+- ☐ `comic.place.space`: Spazio
+- ☐ `comic.place.castle`: Castello
+- ☐ `comic.face.happy`: Sorride
+- ☐ `comic.face.laugh`: Ride
+- ☐ `comic.face.wow`: Si stupisce
+- ☐ `comic.face.sad`: Piange
+- ☐ `comic.face.angry`: Si arrabbia
+- ☐ `comic.face.sleepy`: Dorme
+- ☐ `comic.face.scared`: Ha paura
+- ☐ `comic.face.wink`: Fa l’occhiolino
+- ☐ `find.words.comic`: vignette, disegno, storia, battute, ridere, stampa, nonni, villaggio
+- ☐ `comic.share`: Manda il fumetto
+
+Domande per chi rilegge: titolo e testi devono andare bene anche a chi non ha cugini, fratelli o compagni vicini. «Cugini, amici,
+compagni di classe» suona naturale e comprende tutti in ogni lingua? In tedesco, olandese, polacco e ucraino ci sono forme
+maschili e femminili: quelle scelte escludono qualcuno? In arabo si dice «أقارب» (parenti), perché «cugini» cambia parola secondo il
+lato della famiglia.

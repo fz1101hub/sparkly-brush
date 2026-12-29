@@ -40,6 +40,7 @@ import { joinGrownUps, mergeExtras, mergePlanProblem, mergeVillage, type MergePl
 import { loadFamilyProfiles, saveFamilyProfiles } from "@/lib/family-profiles";
 import { familyQuizRecord, joinFamilyQuiz } from "@/lib/family-quiz";
 import { familyStoriesRecord, joinFamilyStories } from "@/lib/family-stories";
+import { joinMoonTrips, moonTripRecord } from "@/lib/moon-trip";
 import { familyStoryKey, isFamilyStoryKey } from "@/lib/home-voices";
 import { changeGrownUps, loadGrownUps, mergeGrownUps } from "@/lib/grown-ups";
 import { runRestoreOperation } from "@/lib/history-operation";
@@ -109,6 +110,7 @@ export async function buildFamilyBackup(defaultName: string): Promise<FamilyBack
     familyQuiz: await familyQuizRecord.load(),
     familyStories: await familyStoriesRecord.load(),
     homeVoices: await saveReadings(),
+    moonTrips: await moonTripRecord.load(),
   };
 }
 
@@ -267,9 +269,10 @@ export async function restoreFamilyBackup(backup: FamilyBackupFile, defaultName:
 }
 
 /** What the parents made for everyone; adding it twice changes nothing. */
-async function addFamilyContents({ familyQuiz, familyStories, homeVoices }: FamilyBackupFile): Promise<void> {
+async function addFamilyContents({ familyQuiz, familyStories, homeVoices, moonTrips }: FamilyBackupFile): Promise<void> {
   if (familyQuiz) await familyQuizRecord.change((current) => joinFamilyQuiz(current, familyQuiz));
   if (familyStories) await familyStoriesRecord.change((current) => joinFamilyStories(current, familyStories));
+  if (moonTrips) await moonTripRecord.change((current) => joinMoonTrips(current, moonTrips));
   if (!homeVoices) return;
   // A story there was no room for: its recordings would have nothing to be read from.
   const { stories } = await familyStoriesRecord.load();

@@ -110,6 +110,10 @@ Da eseguire con lo stesso report, una riga per piattaforma. Le funzioni marcate 
 | Saluti del giro del mondo | Da eseguire | Da eseguire | Il tasto «Ascolta» compare solo per le lingue che il telefono sa leggere e pronuncia il saluto in quella lingua, non con la voce italiana; le bandiere si vedono tutte |
 | Passaporto e giornale da stampare | Da eseguire | Da eseguire | Stampa e PDF danno **una sola pagina** A4 ciascuno, anche con ottanta timbri e cinque notizie |
 | Giornale ai nonni | Da eseguire | Da eseguire | «Manda ai nonni» crea un’immagine intera e leggibile, non tagliata, che arriva con WhatsApp e con la posta; con il blocco genitori attivo chiede il codice |
+| Fino alla Luna insieme | Da eseguire | Da eseguire | Il messaggio mandato con WhatsApp e con la posta, copiato intero e incollato nell’altro telefono, si legge anche da Android a iPhone e viceversa; dopo il carico i chilometri sono uguali sui due telefoni |
+| Luna: manico e più bambini | Da eseguire | Da eseguire | Le spazzolate arrivate dal manico e quelle degli altri bambini della famiglia spingono il razzo entro pochi secondi dalla sincronizzazione, una volta sola |
+| Fumetto sullo schermo | Da eseguire | Da eseguire | Le facce nuove coprono bene quella originale su tutte le creature, senza bordi; il mostro fotografato non è rovesciato; il testo sta nella nuvoletta anche con i caratteri grandi del telefono |
+| Fumetto da mandare e stampare | Da eseguire | Da eseguire | L’immagine contiene tutte e quattro le vignette, intere e leggibili; stampa e PDF danno **una sola pagina** A4 orizzontale; con il blocco genitori attivo chiede il codice prima di mandare |
 | Tante voci e foto insieme (Android) | Non serve | Da eseguire | Con due bambini, tre capsule a voce, un messaggio, un mostro e molte storie l’app salva ancora tutto: lo spazio è stato portato a 20 MB (`plugins/with-storage-size.js`) |
 | Compleanno | Da eseguire | Da eseguire | Mettendo la data di oggi la Home porta alla festa; una spazzolata completa, anche con il manico, dà la figurina, una sola |
 

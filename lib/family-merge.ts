@@ -160,6 +160,7 @@ export function mergeExtras(mine: Extras, theirs: Extras): Extras {
     skipDiary: mergeSkipDiaries(mine.skipDiary, theirs.skipDiary),
     tour: mergeTours(mine.tour, theirs.tour),
     band: mergeBands(mine.band, theirs.band),
+    comics: unionBy(mine.comics, theirs.comics, (item) => item.id),
     birthday: mine.birthday ?? theirs.birthday,
     creatureNames: { ...theirs.creatureNames, ...mine.creatureNames },
     ageGroup: mine.ageGroup ?? theirs.ageGroup,

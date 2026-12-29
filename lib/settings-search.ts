@@ -75,6 +75,8 @@ export const SETTINGS_INDEX: readonly SettingsEntry[] = [
   { id: "skip", title: "skip.title", words: "find.words.skip", route: "/(tabs)/skip-diary" },
   { id: "tour", title: "tour.title", words: "find.words.tour", route: "/(tabs)/world-tour" },
   { id: "paper", title: "paper.title", words: "find.words.paper", route: "/(tabs)/village-paper" },
+  { id: "moon", title: "moon.title", words: "find.words.moon", route: "/(tabs)/moon-trip" },
+  { id: "comic", title: "comic.title", words: "find.words.comic", route: "/(tabs)/comics" },
   { id: "band", title: "band.title", words: "find.words.band", route: "/(tabs)/brush-modes" },
   { id: "expenses", title: "expenses.title", words: "find.words.expenses", route: "/(tabs)/dental-booklet" },
   { id: "checkup", title: "checkup.open", words: "find.words.checkup", route: "/(tabs)/parent" },

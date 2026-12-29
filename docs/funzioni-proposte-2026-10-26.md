@@ -194,6 +194,21 @@ del bagno»), sviluppate nelle undici lingue.
 | 8 | Il dado della buonanotte | ☐ Non scelta. |
 | — | La banda dello spazzolino | ☑ In «Spazzolate speciali». Ogni zona fa entrare uno strumento e alla fine suona tutta la banda. Quattro strumenti da subito, altri sei dopo 3, 7, 12, 18, 25 e 33 spazzolate; si sceglie chi suona e in che ordine. La musica la fa l’app: dieci parti nella stessa tonalità e sugli stessi accordi, quindi stanno bene insieme in qualsiasi combinazione. Nessun file scaricato, nessun diritto d’autore da pagare. Prende il posto della canzone e tace in modalità tranquilla. |
 
+## Nona serie di proposte (28 dicembre 2026)
+
+Otto proposte; la famiglia ha scelto la 6 e la 8, sviluppate nelle undici lingue.
+
+| # | Proposta | Stato |
+|---:|---|---|
+| 1 | Una cosa nuova alla volta | ☐ Non scelta. |
+| 2 | Chi mi accompagna stasera? | ☐ Non scelta. |
+| 3 | Il filo un pezzetto per volta | ☐ Non scelta. |
+| 4 | Il foglio per la scuola | ☐ Non scelta. |
+| 5 | Le belle statuine | ☐ Non scelta. |
+| 6 | Fino alla Luna insieme (era «con i cugini») | ☑ Cugini, amici o compagni di classe: fino a trenta famiglie spingono lo stesso razzo con i minuti di spazzolata (120, 240, 480 o 1200 minuti in tutto), e si arriva anche da soli. Nome e testi non danno per scontato che ci siano dei cugini. Conta ogni bambino, fino a due minuti la mattina e due la sera. Nessun server: ci si scambia un messaggio da incollare, che fa da invito e da aggiornamento. Lo stesso messaggio non conta due volte, neanche se arriva tardi o passa di telefono in telefono. Nessuna classifica: si vede solo la strada fatta insieme. Dieci tappe con una curiosità sullo spazio; all’arrivo resta una pietra di Luna. |
+| 7 | L’intervista ai nonni | ☐ Non scelta. |
+| 8 | Il fumetto della creatura | ☑ Quattro vignette: otto posti, la creatura del bambino e quelle già incontrate, il mostro (il suo, se l’ha disegnato), topolino e fatina, otto facce, dodici oggetti. Si parte da sei storielle pronte da cambiare o da zero; le battute si scrivono o si scelgono. Si legge, si ascolta con le voci dei personaggi, si manda come immagine o PDF (serve un grande) e si stampa in un foglio A4. |
+
 ## Durante i due minuti
 
 | # | Funzione | Descrizione | Impegno | Note |

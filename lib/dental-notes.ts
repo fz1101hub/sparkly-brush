@@ -30,7 +30,8 @@ const isId = (value: unknown): value is string => typeof value === "string" && v
 
 /** One line, no control characters. */
 export function cleanLine(value: unknown, max: number): string {
-  return typeof value === "string" ? value.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, max) : "";
+  // Cut in the middle, an emoji leaves half a character: it cannot be shown nor put in a code.
+  return typeof value === "string" ? value.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, max).replace(/\p{Cs}/gu, "").trimEnd() : "";
 }
 
 const isPlace = (value: unknown): value is MouthPlace =>

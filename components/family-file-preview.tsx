@@ -53,6 +53,7 @@ export function FamilyFilePreview({ backup, lock, disabled, replaceOnly = false,
     { id: "quiz", count: backup.familyQuiz?.questions.length, line: "familyQuiz.inBackup", room: room?.quiz },
     { id: "stories", count: backup.familyStories?.stories.length, line: "familyStories.inBackup", room: room?.stories },
     { id: "voices", count: backup.homeVoices?.length, line: "homeVoices.inBackup", room: room?.voices },
+    { id: "moon", count: backup.moonTrips && backup.moonTrips.landings.length + (backup.moonTrips.trip && !backup.moonTrips.trip.landedOn ? 1 : 0), line: "moon.inBackup", room: null },
   ] as const;
 
   const replace = () => confirmDestructive({

@@ -4,6 +4,7 @@ import { normalizeFamilyQuiz, type FamilyQuiz } from "@/lib/family-quiz";
 import { normalizeFamilyStories, type FamilyStories } from "@/lib/family-stories";
 import { normalizeGrownUps, type GrownUps } from "@/lib/grown-ups";
 import { normalizeSavedReadings, type SavedReading } from "@/lib/home-voices";
+import { normalizeMoonTrips, type MoonTrips } from "@/lib/moon-trip";
 import { PRIMARY_PROFILE_ID } from "@/lib/profile-scope";
 
 /**
@@ -26,6 +27,8 @@ export type FamilyBackupFile = {
   familyQuiz?: FamilyQuiz;
   familyStories?: FamilyStories;
   homeVoices?: SavedReading[];
+  /** The trip to the Moon with other families; missing in older files. */
+  moonTrips?: MoonTrips;
 };
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -71,6 +74,7 @@ export function familyBackupFrom(raw: unknown): FamilyBackupFile {
     ...(value.familyQuiz !== undefined ? { familyQuiz: normalizeFamilyQuiz(value.familyQuiz) } : {}),
     ...(value.familyStories !== undefined ? { familyStories: normalizeFamilyStories(value.familyStories) } : {}),
     ...(value.homeVoices !== undefined ? { homeVoices: normalizeSavedReadings(value.homeVoices) } : {}),
+    ...(value.moonTrips !== undefined ? { moonTrips: normalizeMoonTrips(value.moonTrips) } : {}),
   };
 }
 

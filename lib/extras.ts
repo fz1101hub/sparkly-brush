@@ -5,6 +5,7 @@ import { ZONE_COUNT, type ZoneSeconds } from "@/lib/handle-zones";
 import { normalizeBirthday } from "@/lib/birthday";
 import { cleanCreatureName } from "@/lib/creature-name";
 import { DEFAULT_BAND, normalizeBand, type BrushBand } from "@/lib/brush-band";
+import { normalizeComics, type Comic } from "@/lib/comics";
 import { normalizeSentVisits, normalizeVisits, type CreatureVisit } from "@/lib/creature-visits";
 import { BEDTIME_ITEMS, type BedtimeDone, type BedtimeItem } from "@/lib/bedtime";
 import { EPISODES } from "@/lib/learning/serial-story";
@@ -172,6 +173,8 @@ export type Extras = {
   skipDiary: SkipDiary | null;
   tour: WorldTour | null;
   band: BrushBand;
+  /** The comics the child put together. */
+  comics: Comic[];
   /** «Già fatto» on a reminder: today's brushings recorded by the parent without the phone. */
   offlineToday: { day: string; morning: boolean; evening: boolean } | null;
 };
@@ -249,6 +252,7 @@ export const DEFAULT_EXTRAS: Extras = {
   skipDiary: null,
   tour: null,
   band: DEFAULT_BAND,
+  comics: [],
   offlineToday: null,
 };
 
@@ -391,6 +395,7 @@ export function normalizeExtras(raw: unknown): Extras {
     skipDiary: normalizeSkipDiary(value.skipDiary),
     tour: normalizeTour(value.tour),
     band: normalizeBand(value.band),
+    comics: normalizeComics(value.comics),
     offlineToday:
       value.offlineToday && dayKeyOrNull(value.offlineToday.day)
         ? { day: value.offlineToday.day, morning: value.offlineToday.morning === true, evening: value.offlineToday.evening === true }
