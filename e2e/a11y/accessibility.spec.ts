@@ -74,6 +74,12 @@ const ADDITIONAL_ROUTES = [
   { name: "comics", path: "/comics", title: "Il fumetto della creatura" },
 ] as const;
 
+/** A share of the screens for each test, so that new screens add tests and not minutes to one test. */
+const ROUTES_PER_TEST = 16;
+const ROUTE_GROUPS = Array.from({ length: Math.ceil(ADDITIONAL_ROUTES.length / ROUTES_PER_TEST) }, (_, group) =>
+  ADDITIONAL_ROUTES.slice(group * ROUTES_PER_TEST, (group + 1) * ROUTES_PER_TEST),
+);
+
 async function scan(page: Page, testInfo: TestInfo, name: string) {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   await mkdir("artifacts/playwright/axe", { recursive: true });
@@ -124,20 +130,6 @@ async function waitForActiveModal(page: Page) {
   await expect(
     page.locator('[aria-modal="true"][role="dialog"]'),
   ).toBeVisible();
-}
-
-async function scanAdditionalRoutes(
-  page: Page,
-  testInfo: TestInfo,
-  prefix: string,
-) {
-  for (const route of ADDITIONAL_ROUTES) {
-    await page.goto(route.path);
-    await expect(
-      page.getByText(route.title, { exact: true }).first(),
-    ).toBeVisible();
-    await scan(page, testInfo, `${prefix}${route.name}`);
-  }
 }
 
 async function scanBackupComparison(
@@ -213,8 +205,17 @@ test.describe("WCAG automatic audit", () => {
     await expect(page.getByTestId("backup-screen")).toBeVisible();
     await scan(page, testInfo, "backup");
     await scanBackupComparison(page, testInfo, "");
+  });
 
-    await scanAdditionalRoutes(page, testInfo, "");
+  ROUTE_GROUPS.forEach((routes, group) => {
+    test(`le altre schermate, gruppo ${group + 1}: da ${routes[0].name} a ${routes[routes.length - 1].name}`, async ({ page }, testInfo) => {
+      await completeFirstRun(page);
+      for (const route of routes) {
+        await page.goto(route.path);
+        await expect(page.getByText(route.title, { exact: true }).first()).toBeVisible();
+        await scan(page, testInfo, route.name);
+      }
+    });
   });
 
   test("village activities in play", async ({ page }, testInfo) => {
